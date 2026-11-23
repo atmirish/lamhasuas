@@ -184,4 +184,6 @@ section{padding:0 0 84px}
 .hero .ctas .big .bi{font-size:30px;line-height:1}
 @media (max-width:520px){.hero .ctas{grid-template-columns:repeat(3,1fr)!important;gap:10px}.hero .ctas .big{height:96px;font-size:18px;padding:12px 4px}.hero .ctas .big .bi{font-size:26px}}
 
+.hhead{display:flex;align-items:flex-end;gap:14px;margin-bottom:6px}.hhead h1{margin:0 0 10px}.hhead .kid{width:132px;height:auto;flex:none}.kid-arm{transform-box:view-box;transform-origin:72px 140px;animation:kidwave 2.2s ease-in-out .3s 1}@keyframes kidwave{0%,100%{transform:rotate(0)}20%,50%{transform:rotate(-10deg)}35%,65%{transform:rotate(6deg)}}@media (max-width:560px){.hhead{gap:8px}.hhead .kid{width:70px}.hhead h1{font-size:clamp(40px,12vw,56px)}}@media (prefers-reduced-motion:reduce){.kid-arm{animation:none}}
+
 .h1hand{display:inline-block;transform-origin:70% 90%;animation:wave 2.4s ease-in-out 1}@keyframes wave{0%,100%{transform:rotate(0)}15%,45%{transform:rotate(14deg)}30%,60%{transform:rotate(-8deg)}}@media (prefers-reduced-motion:reduce){.h1hand{animation:none}}
