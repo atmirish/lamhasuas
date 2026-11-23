@@ -1,3 +1,3 @@
-# Explore Óg
+# Lámha Suas
 
-Learning games for Irish primary schools: Explore Geography (Ireland and Europe), Explore Maths and Explore Gaeilge. Every game has a Learn mode and a Play mode.
+Learning games for Irish primary schools: Geography (Ireland and Europe), Maths and Gaeilge. Every game has a Learn mode and a Play mode.

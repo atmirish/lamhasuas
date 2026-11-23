@@ -183,3 +183,5 @@ section{padding:0 0 84px}
 .hero .ctas .big{flex-direction:column;gap:6px;padding:16px 6px 14px;height:112px;white-space:nowrap;font-size:23px;line-height:1}
 .hero .ctas .big .bi{font-size:30px;line-height:1}
 @media (max-width:520px){.hero .ctas{grid-template-columns:repeat(3,1fr)!important;gap:10px}.hero .ctas .big{height:96px;font-size:18px;padding:12px 4px}.hero .ctas .big .bi{font-size:26px}}
+
+.h1hand{display:inline-block;transform-origin:70% 90%;animation:wave 2.4s ease-in-out 1}@keyframes wave{0%,100%{transform:rotate(0)}15%,45%{transform:rotate(14deg)}30%,60%{transform:rotate(-8deg)}}@media (prefers-reduced-motion:reduce){.h1hand{animation:none}}
