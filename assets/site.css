@@ -192,6 +192,20 @@ section{padding:0 0 84px}
 @media (max-width:560px){.hero .ctas{grid-template-columns:repeat(2,minmax(0,1fr))!important;max-width:none}.hero .ctas .big{font-size:19px;padding:12px 6px}
   .top .nav{display:none!important}}
 
+/* privacy and contact pages */
+.policy{max-width:760px}
+.policy h3{font-family:var(--display);font-weight:400;font-size:24px;margin:26px 0 6px}
+.policy p{font-size:18px;line-height:1.6;margin:0 0 10px}
+.policy .plain{list-style:none;padding:0;margin:8px 0 14px;font-size:19px;line-height:1.6}
+.policy .plain li{margin:0 0 8px}
+.policy .kids{background:#fff4cf;border:var(--line);border-radius:22px;padding:6px 24px 14px;margin:10px 0 28px;box-shadow:var(--ledge)}
+.policy .big-email{font-family:var(--display);font-size:clamp(26px,6vw,38px);margin:4px 0 14px}
+.policy a{color:var(--ink)}
+.foot a{color:inherit}
+/* closing "Where will you go first?" row: four subjects */
+.closing .ctas{grid-template-columns:repeat(4,minmax(0,1fr))!important;max-width:1000px;margin-left:auto;margin-right:auto}
+@media (max-width:820px){.closing .ctas{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+
 .hhead{display:flex;align-items:flex-end;gap:14px;margin-bottom:6px}.hhead h1{margin:0 0 10px}.hhead .kid{width:132px;height:auto;flex:none}.kid-arm{transform-box:view-box;transform-origin:72px 140px;animation:kidwave 2.2s ease-in-out .3s 1}@keyframes kidwave{0%,100%{transform:rotate(0)}20%,50%{transform:rotate(-10deg)}35%,65%{transform:rotate(6deg)}}@media (max-width:560px){.hhead{gap:8px}.hhead .kid{width:70px}.hhead h1{font-size:clamp(40px,12vw,56px)}}@media (prefers-reduced-motion:reduce){.kid-arm{animation:none}}
 
 .h1hand{display:inline-block;transform-origin:70% 90%;animation:wave 2.4s ease-in-out 1}@keyframes wave{0%,100%{transform:rotate(0)}15%,45%{transform:rotate(14deg)}30%,60%{transform:rotate(-8deg)}}@media (prefers-reduced-motion:reduce){.h1hand{animation:none}}
