@@ -501,6 +501,7 @@ mark.tw{background:color-mix(in srgb,var(--tw) 30%,#fff);border-bottom:4px solid
 .dict{background:#fff;border:3px solid var(--ink,#16324f);border-radius:12px;padding:12px 16px;max-width:520px;margin:0 auto}.dtop{display:flex;justify-content:space-between;border-bottom:3px solid var(--ink,#16324f);padding-bottom:6px;margin-bottom:8px;font-size:22px}.dict.small .dtop{border:none;margin:0;padding:0}
 .ow{display:block;font-size:20px;margin-top:4px}.ow u{color:#e5604e}
 @media (max-width:560px){.sentbig{font-size:21px;padding:12px}.tense3{grid-template-columns:1fr}.passage p{font-size:17px}.tapw{font-size:19px;padding:10px 12px}.ltile{width:48px;height:48px;font-size:30px}.slot{width:44px;height:50px;font-size:30px}.abcl{width:34px;height:38px;font-size:20px}.goal{font-size:17px;padding:6px 12px}.opts .goal{font-size:18px}}
+#lc{width:100%;align-self:stretch}#lc .ecard{box-sizing:border-box;width:100%}
 
 .pill[hidden]{display:none}a.pill{text-decoration:none;color:var(--ink)}
 </style>
@@ -801,7 +802,7 @@ function learnGrammar(){
   const types=['noun','verb','adj','adv','pron'];
   const tabs=types.map(k=>({k,t:WT[k].t})).concat([{k:'tense',t:'Past, present, future'}]);
   const pool=GRAM_JR.concat(GRAM_SR);
-  const ex=[]; types.forEach(k=>pool.filter(x=>x[1]===k).slice(0,3).forEach((x,i)=>ex.push([k,i]))); [0,1,2].forEach(i=>ex.push(['tense',i]));
+  const ex=[]; types.forEach(k=>pool.filter(x=>x[1]===k).forEach((x,i)=>ex.push([k,i]))); [0,1,2].forEach(i=>ex.push(['tense',i]));
   tabbed('Every word has a job. Pick a word type to see what it does, then look for it in the sentences.',tabs,(k,sub)=>{
     sub=sub||0;
     if(k==='tense'){ const T={past:['Past','It already happened (yesterday, last week). Many past verbs end in -ed.','#8b6fd6'],present:['Present','It is happening now or happens every day.','#2fa66a'],future:['Future','It will happen later. Look for "will".','#4a9fe0']};
@@ -895,7 +896,7 @@ function playRead(){
 // =====================================================================
 function learnSpell(){
   const tabs=[{k:'fam',t:'🐣 Word families'},{k:'tricky',t:'🦅 Tricky words'},{k:'homo',t:'🦅 Sound-alikes'},{k:'plural',t:'🦅 Plurals'}];
-  const ex=[...FAMILIES.map((_,i)=>['fam',i]),...SPELL_SR.slice(0,6).map((_,i)=>['tricky',i]),...[0,3,6].map(i=>['homo',i]),...PLURALS.slice(0,4).map((_,i)=>['plural',i])];
+  const ex=[...FAMILIES.map((_,i)=>['fam',i]),...SPELL_SR.map((_,i)=>['tricky',i]),...[0,3,6,9].map(i=>['homo',i]),...PLURALS.map((_,i)=>['plural',i])];
   tabbed('Spelling tricks for every class. Word families help younger children; older children learn tricky words, sound-alikes and plurals.',tabs,(k,sub)=>{ sub=sub||0;
     if(k==='fam'){ $('#lc').innerHTML=`<div class="ecard"><div class="fams">${FAMILIES.map(([e,ws],i)=>`<div class="fam ${i===sub?'on':''}"><h4>${e}</h4>${ws.map(w=>`<span>${w.slice(0,w.length-e.length+1)}<b>${e.slice(1)}</b></span>`).join('')}</div>`).join('')}</div></div>`;
       return say(`Words in the <b>${FAMILIES[sub][0]}</b> family all end the same way: ${FAMILIES[sub][1].join(', ')}. Change the first letter to make a new word!`); }
@@ -939,7 +940,7 @@ function playSpell(){
 // =====================================================================
 function learnWordplay(){
   const tabs=[{k:'rhyme',t:'🐣 Rhymes'},{k:'opp',t:'🐣 Opposites'},{k:'syn',t:'🦅 Same and opposite'},{k:'pre',t:'🦅 Prefixes'}];
-  const ex=[...RHYME.slice(0,6).map((_,i)=>['rhyme',i]),...OPP_JR.slice(0,6).map((_,i)=>['opp',i]),...SYN.slice(0,5).map((_,i)=>['syn',i]),...PREFIX.slice(0,5).map((_,i)=>['pre',i])];
+  const ex=[...RHYME.map((_,i)=>['rhyme',i]),...OPP_JR.map((_,i)=>['opp',i]),...SYN.map((_,i)=>['syn',i]),...PREFIX.map((_,i)=>['pre',i])];
   tabbed('Play with words: rhymes and opposites for younger classes, then synonyms, antonyms and prefixes.',tabs,(k,sub)=>{ sub=sub||0;
     if(k==='rhyme'){ $('#lc').innerHTML=`<div class="ecard"><div class="wcards">${RHYME.map((r,i)=>`<div class="${i===sub?'on':''}">${pic(r[1],40)}<b>${r[0]}</b><small>${r[2].join(', ')}</small></div>`).join('')}</div></div>`;
       return say(`Rhyming words end with the same sound: <b>${RHYME[sub][0]}</b>, ${RHYME[sub][2].join(', ')}.`); }
@@ -977,7 +978,7 @@ function playWordplay(){
 // =====================================================================
 function learnAbc(){
   const tabs=[{k:'alpha',t:'🐣 The alphabet'},{k:'second',t:'🦅 Second letters'},{k:'guide',t:'🦅 Dictionary guide words'}];
-  const ex=[...[0,4,8,12,18,25].map(i=>['alpha',i]),...[0,1,4].map(i=>['second',i]),...[0,1,2].map(i=>['guide',i])];
+  const ex=[...[...ABC].map((_,i)=>['alpha',i]),...ABC_SR_SETS.map((_,i)=>['second',i]),...GUIDE.map((_,i)=>['guide',i])];
   tabbed('Alphabetical order helps you find words in a dictionary, an index or a class list.',tabs,(k,sub)=>{ sub=sub||0;
     if(k==='alpha'){ const L=ABC[sub], w=ABC_JR_WORDS.find(x=>x[0][0]===L);
       $('#lc').innerHTML=`<div class="ecard"><div class="abcstrip">${[...ABC].map((c,i)=>`<button class="abcl ${i===sub?'on':''}" data-i="${i}">${c}</button>`).join('')}</div><div class="abcbig">${pic(w?w[1]:'🔤',80)}<div><b class="big">${L.toUpperCase()} ${L}</b><span>${w?w[0]:'x-ray'}</span></div></div></div>`;
