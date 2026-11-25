@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://lamhasuas.com/sitemap.xml
+Sitemap: https://lamhasuas.ie/sitemap.xml
