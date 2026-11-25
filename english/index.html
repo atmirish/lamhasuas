@@ -811,6 +811,7 @@ function tabbed(intro, tabs, drawTab, examples, exLabel, applyEx){
   $$('[data-c]').forEach(b=>b.onclick=()=>{ if(!(bar&&bar.jump(ex=>ex[0]===b.dataset.c))) show(b.dataset.c); });
   if(examples&&examples.length) bar=exampleBar('#stage',examples,ex=>{ show(ex[0],ex[1]); },exLabel);
   else show(cur);
+  window.exJump=pred=>bar&&bar.jump(pred);
 }
 const mark=(s,col)=>s.replace(/\*(.+?)\*/g,`<mark class="tw" style="--tw:${col||'#ffd34d'}">$1</mark>`);
 const target=s=>(s.match(/\*(.+?)\*/)||[])[1];
@@ -935,7 +936,7 @@ function learnSpell(){
     $('#lc').innerHTML=`<div class="ecard"><table class="ptab"><tr><th>One</th><th>More than one</th><th>Rule</th></tr>${PLURALS.map((x,i)=>`<tr class="${i===sub?'on':''}"><td>${x[0]}</td><td><b>${x[1]}</b></td><td>${x[4]}</td></tr>`).join('')}</table></div>`;
     say(`<b>${PLURALS[sub][0]} → ${PLURALS[sub][1]}</b>. ${PLURALS[sub][4]}`);
   },ex,([k,i])=>k==='fam'?`Family ${FAMILIES[i][0]}`:k==='tricky'?SPELL_SR[i][0]:k==='homo'?HOMO_GROUPS[i].map(x=>x[0]).join(' / '):k==='rules'?`Rule: ${RULES[i].t}`:`${PLURALS[i][0]} → ${PLURALS[i][1]}`);
-  window.learnSpellRule=i=>{ const b=$$('.exbar [data-ex]'); let guard=0; const cur=()=>{ const m=$('.exbar').innerText.match(/Example (\\d+)/); return m?+m[1]:0; }; const target=ex.findIndex(e=>e[0]==='rules'&&e[1]===i)+1; while(cur()!==target&&guard++<80){ $(cur()<target?'[data-ex="1"]':'[data-ex="-1"]').click(); } };
+  window.learnSpellRule=i=>{ window.exJump(e=>e[0]==='rules'&&e[1]===i); };
 }
 function playSpell(){
   const N=jr()?8:10;
