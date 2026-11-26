@@ -1,11 +1,9 @@
 import { checkToken, cookie } from './_auth.js';
 import { KID } from './_kid.js';
 
-// Games that need a class code. Hubs, Maths, Gaeilge and the teacher pages stay free.
-const LOCKED = [
-  { re: /^\/geography\/(ireland|europe)(\/|\/index\.html)?$/, back: '/geography/', subject: 'Geography' },
-  { re: /^\/history\/(ireland|rome)(\/|\/index\.html)?$/, back: '/history/', subject: 'History' },
-];
+// Whole pages that need a class code. None now: each app has free games, and Play on
+// the others is gated in the page (assets/plan.js) using /api/status.
+const LOCKED = [];
 
 export async function onRequest(ctx) {
   const url = new URL(ctx.request.url);
