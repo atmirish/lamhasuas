@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://gc.zgo.at; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://atmirish.goatcounter.com; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://atmirish.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="manifest" href="../icons/manifest.webmanifest">
+<meta name="theme-color" content="#16324f">
+<meta name="apple-mobile-web-app-title" content="Lámha Suas">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>School codes · Lámha Suas admin</title>
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+body{background:#e3f1ec}
+.wrap{max-width:1100px}
+.card{background:#fff;border:3px solid var(--ink);border-radius:20px;box-shadow:0 5px 0 var(--ink);padding:18px 20px;margin:18px 0}
+.card h2{font-family:var(--display);font-weight:400;font-size:26px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+label{display:block;font-weight:700;font-size:14px;margin-bottom:4px}
+input,select{width:100%;box-sizing:border-box;font:16px/1.2 var(--body,system-ui);padding:9px 10px;border:2px solid var(--ink);border-radius:10px;background:#fff}
+.hint{font-size:13px;opacity:.75;margin:4px 0 0}
+.btn{font-family:var(--display);font-size:17px;background:#fff;border:3px solid var(--ink);border-radius:12px;box-shadow:0 3px 0 var(--ink);padding:8px 14px;cursor:pointer;color:var(--ink)}
+.btn.primary{background:#f6c445}.btn.small{font-size:14px;padding:5px 9px;box-shadow:0 2px 0 var(--ink)}
+.btn:focus-visible{outline:3px solid #1f7fb8;outline-offset:2px}
+.msg{min-height:22px;font-weight:700;margin:10px 0 0}.msg.no{color:#b3261e}.msg.ok{color:#1e7b34}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 8px;border-bottom:2px solid #e6ece9;vertical-align:top}
+th{font-size:13px;text-transform:none;opacity:.75}
+td.code{font-family:var(--display);font-size:18px;white-space:nowrap}
+.pill{display:inline-block;border:2px solid var(--ink);border-radius:999px;padding:1px 9px;font-size:13px;font-weight:700}
+.on{background:#bfe8c4}.off{background:#f6c9c0}.exp{background:#f9eeda}.full{background:#fde2a7}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.tscroll{overflow-x:auto}
+.newcode{background:#fff6d6;border:3px dashed var(--ink);border-radius:16px;padding:14px;margin-top:14px}
+.newcode b{font-family:var(--display);font-size:30px;font-weight:400}
+textarea{width:100%;box-sizing:border-box;min-height:170px;font:15px/1.45 var(--body,system-ui);padding:10px;border:2px solid var(--ink);border-radius:10px}
+.top-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="../" aria-label="Lámha Suas home"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="26" r="20" fill="#16324f"/><circle cx="24" cy="24" r="20" fill="#ffc933" stroke="#16324f" stroke-width="3"/><path d="M17 36 L17 22 Q17 19 19.5 19 Q22 19 22 22 V14 Q22 11 24.5 11 Q27 11 27 14 V15 Q27 12.5 29.5 12.5 Q32 12.5 32 15 V18 Q32 15.5 34 15.5 Q36 15.5 36 18 V28 Q36 36 28 37 L23 37 Q19 37 17 33 L12 26 Q11 24 13 23 Q15 22 16.5 24 Z" fill="#f2c49c" stroke="#16324f" stroke-width="2.2" stroke-linejoin="round"/><path d="M22 22 V26 M27 15 V25 M32 18 V25" stroke="#16324f" stroke-width="1.6" stroke-linecap="round"/><path d="M8 12 l3 3 M24 3 v4 M40 12 l-3 3" stroke="#16324f" stroke-width="2.4" stroke-linecap="round"/></svg>Lámha Suas</a>
+    <nav class="nav" aria-label="Admin"><button class="btn small" id="signOut" hidden>Sign out</button></nav>
+  </header>
+
+  <main>
+    <h1 style="font-family:var(--display);font-weight:400;font-size:44px;margin:10px 0 0">School codes</h1>
+
+    <section class="card" id="signin" hidden>
+      <h2>Sign in</h2>
+      <form id="fSign" autocomplete="off">
+        <label for="adminKey">Admin key</label>
+        <div style="display:flex;gap:10px;flex-wrap:wrap"><input id="adminKey" type="password" style="max-width:320px" required><button class="btn primary" type="submit">Sign in</button></div>
+        <p class="hint">The admin key is the LS_ADMIN setting in Cloudflare.</p>
+        <p class="msg" id="mSign" role="status"></p>
+      </form>
+    </section>
+
+    <section class="card" id="setup" hidden>
+      <h2>Setup needed</h2>
+      <p id="setupText"></p>
+    </section>
+
+    <div id="app" hidden>
+      <section class="card">
+        <h2>Add a school</h2>
+        <form id="fNew" autocomplete="off">
+          <div class="grid">
+            <div><label for="nSchool">School name, as shown in the games</label><input id="nSchool" placeholder="Scoil Mhuire, Ballinteer" required maxlength="80"></div>
+            <div><label for="nRoll">Roll number</label><input id="nRoll" placeholder="12345A" maxlength="12"></div>
+            <div><label for="nEmail">Contact email</label><input id="nEmail" type="email" placeholder="principal@school.ie" maxlength="120"></div>
+            <div><label for="nPlan">Plan</label>
+              <select id="nPlan">
+                <option value="small" data-limit="40">Small school (up to 4 teachers)</option>
+                <option value="medium" data-limit="100" selected>Medium school (5 to 12 teachers)</option>
+                <option value="large" data-limit="200">Large school (13+ teachers)</option>
+                <option value="teacher" data-limit="5">One teacher</option>
+                <option value="trial" data-limit="10">Free trial</option>
+              </select></div>
+            <div><label for="nLimit">Device limit</label><input id="nLimit" type="number" min="0" max="5000" value="100"><p class="hint">0 means no limit.</p></div>
+            <div><label for="nExp">Works until</label><input id="nExp" type="date"></div>
+          </div>
+          <p style="margin:14px 0 0"><button class="btn primary" type="submit">Create code</button></p>
+          <p class="msg" id="mNew" role="status"></p>
+        </form>
+        <div class="newcode" id="newBox" hidden>
+          <p style="margin:0 0 4px">New code for <span id="newSchool"></span>:</p>
+          <b id="newCode"></b>
+          <p style="margin:12px 0 4px;font-weight:700">Email to send the school</p>
+          <textarea id="newEmail" readonly></textarea>
+          <p style="margin:8px 0 0"><button class="btn small" id="copyEmail" type="button">Copy email</button> <span class="msg" id="mCopy"></span></p>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="top-row"><h2 style="margin:0">All schools</h2><button class="btn small" id="reload" type="button">Refresh</button></div>
+        <p class="msg" id="mList" role="status"></p>
+        <div class="tscroll"><table>
+          <thead><tr><th>Code</th><th>School</th><th>Plan</th><th>Devices</th><th>Works until</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="rows"><tr><td colspan="7">Loading…</td></tr></tbody>
+        </table></div>
+      </section>
+    </div>
+  </main>
+</div>
+<script>
+(function(){
+var $=function(s){return document.querySelector(s)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function api(path,opts){opts=opts||{};opts.headers={'content-type':'application/json'};opts.credentials='same-origin';return fetch(path,opts).then(function(r){return r.json().then(function(j){j._status=r.status;return j})})}
+function nextAug(){var d=new Date(),y=d.getFullYear(),a=y+'-08-31';return d.toISOString().slice(0,10)<=a?a:(y+1)+'-08-31'}
+$('#nExp').value=nextAug();
+$('#nPlan').onchange=function(){$('#nLimit').value=this.selectedOptions[0].dataset.limit};
+var PLAN={small:'Small',medium:'Medium',large:'Large',teacher:'One teacher',trial:'Trial',school:'School'};
+
+function start(){
+  api('/api/admin/me').then(function(m){
+    if(!m.keySet){show('setup');$('#setupText').textContent='Add an LS_ADMIN setting (your admin key) to this Cloudflare Pages project, then reload this page.';return}
+    if(!m.kv){show('setup');$('#setupText').textContent='Connect the LS_KV storage to this Cloudflare Pages project, then reload this page.';return}
+    if(!m.admin){show('signin');$('#adminKey').focus();return}
+    show('app');$('#signOut').hidden=false;load();
+  }).catch(function(){show('setup');$('#setupText').textContent="Couldn't reach the admin service. Check the internet connection and reload."});
+}
+function show(id){['signin','setup','app'].forEach(function(x){$('#'+x).hidden=(x!==id)})}
+
+$('#fSign').onsubmit=function(e){e.preventDefault();$('#mSign').className='msg';$('#mSign').textContent='Checking…';
+  api('/api/admin/login',{method:'POST',body:JSON.stringify({key:$('#adminKey').value})}).then(function(j){
+    $('#adminKey').value='';
+    if(j.ok){start()}else{$('#mSign').className='msg no';$('#mSign').textContent="That key didn't work."}})};
+$('#signOut').onclick=function(){api('/api/admin/login',{method:'DELETE'}).then(function(){location.reload()})};
+
+function status(r,today){
+  if(r.active===false)return '<span class="pill off">Switched off</span>';
+  if(r.expires&&r.expires<today)return '<span class="pill exp">Expired</span>';
+  if(r.limit&&r.devices>=r.limit)return '<span class="pill full">Full</span>';
+  return '<span class="pill on">Active</span>';
+}
+function load(){
+  $('#mList').textContent='';
+  api('/api/admin/codes').then(function(j){
+    if(!j.ok){$('#mList').className='msg no';$('#mList').textContent=j.reason==='signin'?'Sign in again.':"Couldn't load the codes.";return}
+    if(!j.codes.length){$('#rows').innerHTML='<tr><td colspan="7">No schools yet. Add one above.</td></tr>';return}
+    $('#rows').innerHTML=j.codes.map(function(r){
+      return '<tr><td class="code">'+esc(r.code)+'</td><td><b>'+esc(r.school)+'</b>'+(r.roll?'<br><small>Roll '+esc(r.roll)+'</small>':'')+(r.email?'<br><small>'+esc(r.email)+'</small>':'')+'</td>'+
+        '<td>'+esc(PLAN[r.plan]||r.plan)+'</td><td>'+(r.devices||0)+(r.limit?' of '+r.limit:'')+(r.lastUsed?'<br><small>last '+esc(r.lastUsed)+'</small>':'')+'</td>'+
+        '<td>'+esc(r.expires||'')+'</td><td>'+status(r,j.today)+'</td>'+
+        '<td><div class="acts"><button class="btn small" data-a="toggle" data-c="'+esc(r.code)+'" data-on="'+(r.active!==false)+'">'+(r.active===false?'Switch on':'Switch off')+'</button>'+
+        '<button class="btn small" data-a="limit" data-c="'+esc(r.code)+'" data-l="'+(r.limit||0)+'">Change limit</button>'+
+        '<button class="btn small" data-a="reset" data-c="'+esc(r.code)+'">Reset devices</button>'+
+        '<button class="btn small" data-a="email" data-c="'+esc(r.code)+'" data-s="'+esc(r.school)+'" data-e="'+esc(r.expires||'')+'">Email text</button></div></td></tr>';
+    }).join('');
+  });
+}
+$('#reload').onclick=load;
+$('#rows').onclick=function(e){
+  var b=e.target.closest('button[data-a]');if(!b)return;var c=b.dataset.c,body={action:'update',code:c};
+  if(b.dataset.a==='toggle'){var on=b.dataset.on==='true';if(on&&!confirm('Switch off '+c+'? Every device using it will be locked again.'))return;body.active=!on}
+  else if(b.dataset.a==='limit'){var v=prompt('New device limit for '+c+' (0 means no limit):',b.dataset.l);if(v===null)return;body.limit=v}
+  else if(b.dataset.a==='reset'){if(!confirm('Reset the device count for '+c+' to 0? Devices already unlocked keep working.'))return;body.resetDevices=true}
+  else if(b.dataset.a==='email'){showEmail(c,b.dataset.s,b.dataset.e);return}
+  api('/api/admin/codes',{method:'POST',body:JSON.stringify(body)}).then(load);
+};
+function emailText(code,school,exp){
+  var d=exp?new Date(exp+'T12:00:00Z').toLocaleDateString('en-IE',{day:'numeric',month:'long',year:'numeric'}):'';
+  return 'Hello,\n\nThank you for choosing Lámha Suas for '+school+'.\n\nYour class code is: '+code+'\n\nTo unlock every game:\n1. Go to lamhasuas.ie and open any game.\n2. Press Play, then choose "Teachers: unlock with a class code".\n3. Type in '+code+'. Do this once on each computer, tablet or whiteboard.\n\nThe games will then show "Unlocked for '+school+'".'+(d?' The code works until '+d+'.':'')+'\n\nPlease keep the code within the school.\n\nIf you have any questions, just reply to this email.\n\nLámha Suas\nhello@lamhasuas.ie';
+}
+function showEmail(code,school,exp){$('#newBox').hidden=false;$('#newSchool').textContent=school;$('#newCode').textContent=code;$('#newEmail').value=emailText(code,school,exp);$('#mCopy').textContent='';$('#newBox').scrollIntoView({behavior:'smooth',block:'center'})}
+$('#copyEmail').onclick=function(){var t=$('#newEmail');t.select();(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(function(){$('#mCopy').className='msg ok';$('#mCopy').textContent='Copied'}).catch(function(){document.execCommand('copy');$('#mCopy').className='msg ok';$('#mCopy').textContent='Copied'})};
+$('#fNew').onsubmit=function(e){e.preventDefault();$('#mNew').className='msg';$('#mNew').textContent='Creating…';
+  api('/api/admin/codes',{method:'POST',body:JSON.stringify({action:'create',school:$('#nSchool').value,roll:$('#nRoll').value,email:$('#nEmail').value,plan:$('#nPlan').value,limit:$('#nLimit').value,expires:$('#nExp').value})}).then(function(j){
+    if(!j.ok){$('#mNew').className='msg no';$('#mNew').textContent=j.reason||"Couldn't create the code.";return}
+    $('#mNew').className='msg ok';$('#mNew').textContent='Code created';showEmail(j.code.code,j.code.school,j.code.expires);$('#fNew').reset();$('#nExp').value=nextAug();$('#nLimit').value=100;load();
+  })};
+start();
+})();
+</script>
+<div id="lsTestBan" style="position:fixed;left:0;bottom:0;z-index:99999;background:#c0392b;color:#fff;font:700 13px/1 system-ui,sans-serif;padding:7px 12px;border-top-right-radius:10px;pointer-events:none">TEST SITE</div>
+</body>
+</html>

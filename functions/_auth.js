@@ -1,4 +1,6 @@
-// Shared access helpers. TEST values are used only when the env vars are not set.
+// Shared access helpers.
+// Class codes live in Cloudflare KV (binding LS_KV) as  code:<CODE> -> {school, roll, email, plan, limit, devices, expires, active, created}.
+// Codes in the LS_CODES env var (or the TEST code when nothing is set) still work, with no device limit.
 const TEST_SECRET = 'lamhasuas-test-only-secret-change-me';
 const TEST_CODES = { 'TEST-1234': 'test' };          // code -> code id
 
@@ -6,31 +8,71 @@ export function codes(env) {
   try { if (env && env.LS_CODES) return JSON.parse(env.LS_CODES); } catch (e) {}
   return TEST_CODES;
 }
-export const norm = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^(.{4})(.+)$/, '$1-$2');
+export const norm = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^([A-Z]{2,6}|.{4})(\d.*)$/, '$1-$2');
 
 const enc = new TextEncoder();
 const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 async function key(env) {
   return crypto.subtle.importKey('raw', enc.encode((env && env.LS_SECRET) || TEST_SECRET), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
 }
-async function sig(env, msg) { return b64u(await crypto.subtle.sign('HMAC', await key(env), enc.encode(msg))); }
-
-export async function makeToken(env, id, days = 365) {
-  const exp = Math.floor(Date.now() / 1000) + days * 86400;
-  return `v1.${exp}.${id}.${await sig(env, exp + '.' + id)}`;
+export async function sig(env, msg) { return b64u(await crypto.subtle.sign('HMAC', await key(env), enc.encode(msg))); }
+export function same(a, b) {
+  a = String(a || ''); b = String(b || '');
+  if (a.length !== b.length) return false;
+  let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return d === 0;
 }
+
+// today's date as YYYY-MM-DD (Irish schools: a code runs to 31 August)
+export const today = () => new Date().toISOString().slice(0, 10);
+export function nextAugust31(from = new Date()) {
+  const y = from.getUTCFullYear(), aug31 = `${y}-08-31`;
+  return from.toISOString().slice(0, 10) <= aug31 ? aug31 : `${y + 1}-08-31`;
+}
+
+// Look a code up: KV first, then the env/test list. Returns a record or null.
+export async function findCode(env, code) {
+  if (!code) return null;
+  if (env && env.LS_KV) {
+    const r = await env.LS_KV.get('code:' + code, 'json');
+    if (r) return r;
+  }
+  const id = codes(env)[code];
+  return id ? { code, school: id === 'test' ? 'Test school' : '', limit: 0, devices: 0, active: true, expires: '', env: true } : null;
+}
+export function usable(rec) {
+  if (!rec) return 'none';
+  if (rec.active === false) return 'off';
+  if (rec.expires && rec.expires < today()) return 'expired';
+  if (rec.limit && rec.devices >= rec.limit) return 'full';
+  return 'ok';
+}
+
+export async function makeToken(env, code, dev, expires) {
+  let exp = Math.floor(Date.now() / 1000) + 365 * 86400;
+  if (expires) exp = Math.min(exp, Math.floor(Date.parse(expires + 'T23:59:59Z') / 1000));
+  return `v2.${exp}.${code}.${dev}.${await sig(env, ['v2', exp, code, dev].join('.'))}`;
+}
+// Returns the code's record when the cookie is good and the code is still on, else null.
 export async function checkToken(env, tok) {
   const p = String(tok || '').split('.');
-  if (p.length !== 4 || p[0] !== 'v1') return false;
-  const [, exp, id, s] = p;
-  if (+exp < Date.now() / 1000) return false;
-  if (!Object.values(codes(env)).includes(id)) return false;      // revoked code -> locked again
-  const good = await sig(env, exp + '.' + id);
-  if (good.length !== s.length) return false;
-  let d = 0; for (let i = 0; i < s.length; i++) d |= good.charCodeAt(i) ^ s.charCodeAt(i);
-  return d === 0;
+  if (p.length !== 5 || p[0] !== 'v2') return null;
+  const [, exp, code, dev, s] = p;
+  if (+exp < Date.now() / 1000) return null;
+  if (!same(await sig(env, ['v2', exp, code, dev].join('.')), s)) return null;
+  const rec = await findCode(env, code);
+  const u = usable(rec);
+  if (u !== 'ok' && u !== 'full') return null;          // a full code still works on devices already unlocked
+  return rec;
 }
 export function cookie(req, name) {
   const m = (req.headers.get('Cookie') || '').match(new RegExp('(?:^|;\\s*)' + name + '=([^;]+)'));
   return m ? m[1] : null;
+}
+export const json = (o, s = 200, h = {}) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...h } });
+
+// Admin: the LS_ADMIN env var is the admin key. The cookie holds a signature of it, never the key itself.
+export async function isAdmin(env, req) {
+  if (!env || !env.LS_ADMIN) return false;
+  return same(cookie(req, 'ls_admin'), await sig(env, 'admin:' + env.LS_ADMIN));
 }

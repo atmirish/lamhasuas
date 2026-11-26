@@ -18,7 +18,7 @@
   var LS = window.LSPLAN = { free: free, unlocked: false, cur: null };
   var ready = fetch('/api/status', { cache: 'no-store', credentials: 'same-origin' })
     .then(function(r){ return r.ok ? r.json() : { unlocked: false }; })
-    .then(function(j){ LS.unlocked = !!j.unlocked; decorate(); })
+    .then(function(j){ LS.unlocked = !!j.unlocked; LS.school = j.school || ''; decorate(); })
     .catch(function(){ LS.unlocked = false; });
 
   function locked(key){ return !LS.unlocked && free.indexOf(key) < 0 && key !== 'passport'; }
@@ -40,6 +40,8 @@
     '.lsbox input{font:700 19px/1 inherit;letter-spacing:.08em;text-transform:uppercase;text-align:center;width:170px;padding:9px;border:3px solid var(--ink,#16324f);border-radius:12px}' +
     '.lsbox .lsmsg{min-height:22px;font-weight:700;font-size:15px;margin:4px 0 0}.lsbox .lsmsg.no{color:#b3261e}.lsbox .lsmsg.ok{color:#1e7b34}' +
     '.lsbox a.lsprice{display:inline-block;margin-top:6px;font-weight:700;color:var(--ink,#16324f)}' +
+    '.lsschool{position:fixed;right:12px;bottom:12px;z-index:40;background:#fff;color:var(--ink,#16324f);border:3px solid var(--ink,#16324f);border-radius:999px;box-shadow:0 3px 0 var(--ink,#16324f);padding:6px 12px;font-weight:700;font-size:14px;max-width:calc(100vw - 24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}' +
+    '@media print{.lsschool{display:none}}' +
     '.modeswitch button.lslocked::after,#ready.lslocked::after,#playNow.lslocked::after{content:" \\1F512";font-size:.8em}';
   document.head.appendChild(css);
 
@@ -66,9 +68,13 @@
       fetch('/api/unlock', { method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({ code: c.value }) })
         .then(function(r){ return r.json(); })
         .then(function(j){
-          if (j.ok) { LS.unlocked = true; m.className = 'lsmsg ok'; m.textContent = 'Unlocked! Every game is open on this device.'; decorate();
+          if (j.ok) { LS.unlocked = true; LS.school = j.school || ''; m.className = 'lsmsg ok'; m.textContent = 'Unlocked! Every game is open on this device.'; decorate();
                       setTimeout(function(){ closeModal(); window.openGame(key, 'play'); }, 900); }
-          else { m.className = 'lsmsg no'; m.textContent = "That code didn't work. Check it and try again."; g.disabled = false; c.select(); }
+          else { m.className = 'lsmsg no'; m.textContent = ({
+                   full: 'This code is already on as many devices as its plan allows. Ask your school to contact Lámha Suas.',
+                   expired: 'This code has expired. Ask your school to renew its plan.',
+                   off: 'This code has been switched off. Ask your school to contact Lámha Suas.'
+                 })[j.reason] || "That code didn't work. Check it and try again."; g.disabled = false; c.select(); }
         })
         .catch(function(){ m.className = 'lsmsg no'; m.textContent = 'Something went wrong. Check the internet connection and try again.'; g.disabled = false; });
     });
@@ -102,6 +108,11 @@
       s.textContent = want === 'free' ? 'Free' : '🔒 School plan';
       host.appendChild(s);
     });
+    var lab = document.querySelector('.lsschool');
+    if (LS.unlocked && LS.school) {
+      if (!lab) { lab = document.createElement('div'); lab.className = 'lsschool'; lab.setAttribute('role', 'note'); document.body.appendChild(lab); }
+      var t = '🔓 Unlocked for ' + LS.school; if (lab.textContent !== t) lab.textContent = t;
+    } else if (lab) lab.remove();
     var lk = LS.cur && locked(LS.cur);
     document.querySelectorAll('.modeswitch [data-m="play"],#ready,#playNow').forEach(function(b){ b.classList.toggle('lslocked', !!lk); });
   }
