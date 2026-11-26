@@ -160,7 +160,7 @@ $('#rows').onclick=function(e){
   var b=e.target.closest('button[data-a]');if(!b)return;var c=b.dataset.c,body={action:'update',code:c};
   if(b.dataset.a==='toggle'){var on=b.dataset.on==='true';if(on&&!confirm('Switch off '+c+'? Every device using it will be locked again.'))return;body.active=!on}
   else if(b.dataset.a==='limit'){var v=prompt('New device limit for '+c+' (0 means no limit):',b.dataset.l);if(v===null)return;body.limit=v}
-  else if(b.dataset.a==='reset'){if(!confirm('Reset the device count for '+c+' to 0? Devices already unlocked keep working.'))return;body.resetDevices=true}
+  else if(b.dataset.a==='reset'){if(!confirm('Reset '+c+'? Every device using it is locked and the count goes back to 0. Teachers can then unlock with the same code again.'))return;body.resetDevices=true}
   else if(b.dataset.a==='email'){showEmail(c,b.dataset.s,b.dataset.e);return}
   api('/api/admin/codes',{method:'POST',body:JSON.stringify(body)}).then(load);
 };

@@ -1,4 +1,4 @@
-import { isAdmin, json, norm, nextAugust31, today } from '../../_auth.js';
+import { isAdmin, json, norm, nextAugust31, today, countDevices } from '../../_auth.js';
 // GET: list every school code.  POST {action:'create'|'update', ...}: add or change one.
 const STOP = new Set(['SCOIL','SCOILE','NATIONAL','SCHOOL','NS','N','S','ST','SAINT','THE','OF','AND','PRIMARY','JUNIOR','SENIOR','GAELSCOIL','CHOLMCILLE','NA','AN','BOYS','GIRLS','MIXED']);
 function prefix(name) {
@@ -13,7 +13,7 @@ export async function onRequest({ request, env }) {
     const out = []; let cursor;
     do {
       const l = await env.LS_KV.list({ prefix: 'code:', cursor });
-      for (const k of l.keys) { const r = await env.LS_KV.get(k.name, 'json'); if (r) out.push(r); }
+      for (const k of l.keys) { const r = await env.LS_KV.get(k.name, 'json'); if (r) { r.devices = await countDevices(env, r.code); out.push(r); } }
       cursor = l.list_complete ? null : l.cursor;
     } while (cursor);
     out.sort((a, b) => (b.created || '').localeCompare(a.created || ''));
@@ -44,7 +44,15 @@ export async function onRequest({ request, env }) {
     if ('limit' in b) rec.limit = Math.max(0, Math.min(5000, parseInt(b.limit, 10) || 0));
     if ('expires' in b && /^\d{4}-\d{2}-\d{2}$/.test(b.expires)) rec.expires = b.expires;
     if ('school' in b && clean(b.school, 80)) rec.school = clean(b.school, 80);
-    if (b.resetDevices) rec.devices = 0;
+    if (b.resetDevices) {
+      let cursor;
+      do {
+        const l = await env.LS_KV.list({ prefix: `dev:${code}:`, cursor });
+        await Promise.all(l.keys.map(k => env.LS_KV.delete(k.name)));
+        cursor = l.list_complete ? null : l.cursor;
+      } while (cursor);
+      rec.devices = 0;
+    }
     await env.LS_KV.put('code:' + code, JSON.stringify(rec));
     return json({ ok: true, code: rec });
   }

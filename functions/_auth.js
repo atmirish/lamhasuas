@@ -44,8 +44,21 @@ export function usable(rec) {
   if (!rec) return 'none';
   if (rec.active === false) return 'off';
   if (rec.expires && rec.expires < today()) return 'expired';
-  if (rec.limit && rec.devices >= rec.limit) return 'full';
   return 'ok';
+}
+
+// Devices are counted from their own records (dev:<CODE>:<id>), so the count is always true.
+export async function countDevices(env, code) {
+  let n = 0, cursor;
+  do {
+    const l = await env.LS_KV.list({ prefix: `dev:${code}:`, cursor });
+    n += l.keys.length; cursor = l.list_complete ? null : l.cursor;
+  } while (cursor);
+  return n;
+}
+export function parseToken(tok) {
+  const p = String(tok || '').split('.');
+  return p.length === 5 && p[0] === 'v2' ? { code: p[2], dev: p[3] } : null;
 }
 
 export async function makeToken(env, code, dev, expires) {
@@ -61,8 +74,8 @@ export async function checkToken(env, tok) {
   if (+exp < Date.now() / 1000) return null;
   if (!same(await sig(env, ['v2', exp, code, dev].join('.')), s)) return null;
   const rec = await findCode(env, code);
-  const u = usable(rec);
-  if (u !== 'ok' && u !== 'full') return null;          // a full code still works on devices already unlocked
+  if (usable(rec) !== 'ok') return null;
+  if (env && env.LS_KV && !rec.env && !(await env.LS_KV.get(`dev:${code}:${dev}`))) return null;   // device was locked or reset
   return rec;
 }
 export function cookie(req, name) {
