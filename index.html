@@ -28,7 +28,7 @@
   <header class="top">
     <a class="brand" href="./" aria-label="Lámha Suas home"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="26" r="20" fill="#16324f"/><circle cx="24" cy="24" r="20" fill="#ffc933" stroke="#16324f" stroke-width="3"/><path d="M17 36 L17 22 Q17 19 19.5 19 Q22 19 22 22 V14 Q22 11 24.5 11 Q27 11 27 14 V15 Q27 12.5 29.5 12.5 Q32 12.5 32 15 V18 Q32 15.5 34 15.5 Q36 15.5 36 18 V28 Q36 36 28 37 L23 37 Q19 37 17 33 L12 26 Q11 24 13 23 Q15 22 16.5 24 Z" fill="#f2c49c" stroke="#16324f" stroke-width="2.2" stroke-linejoin="round"/><path d="M22 22 V26 M27 15 V25 M32 18 V25" stroke="#16324f" stroke-width="1.6" stroke-linecap="round"/><path d="M8 12 l3 3 M24 3 v4 M40 12 l-3 3" stroke="#16324f" stroke-width="2.4" stroke-linecap="round"/></svg>Lámha Suas</a>
     <nav class="nav" aria-label="Main">
-      <a class="pill" href="unlock/">🔑 Class code</a>
+      <a class="pill lskey" id="lsKeyHome" href="unlock/?back=/" aria-label="Unlock with a class code" title="Unlock with a class code"><span aria-hidden="true">🔒</span></a>
       <a class="pill hide-s" href="teachers/">For teachers</a>
     </nav>
   </header>
@@ -188,6 +188,8 @@
   </main>
   <p class="foot">Made in Ireland for curious kids. · <a href="privacy/">Privacy</a> · <a href="contact/">Contact</a> · <a href="/unlock/">🔑 Class code</a></p>
 </div>
+<script>fetch('/api/status',{cache:'no-store'}).then(function(r){return r.ok?r.json():{}}).then(function(j){if(!j.unlocked)return;var k=document.getElementById('lsKeyHome'),l='Unlocked'+(j.school?' for '+j.school:'')+'. Press to lock this device';k.firstChild.textContent='🔓';k.title=l;k.setAttribute('aria-label',l);k.style.background='#bfe8c4';}).catch(function(){});</script>
+<style>a.pill.lskey{font-size:20px;line-height:1}</style>
 <div id="lsTestBan" style="position:fixed;left:0;bottom:0;z-index:99999;background:#c0392b;color:#fff;font:700 13px/1 system-ui,sans-serif;padding:7px 12px;border-top-right-radius:10px;pointer-events:none">TEST SITE</div>
 </body>
 </html>

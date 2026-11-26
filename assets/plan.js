@@ -42,7 +42,7 @@
     '.lsbox a.lsprice{display:inline-block;margin-top:6px;font-weight:700;color:var(--ink,#16324f)}' +
     '.lsschool{position:fixed;right:12px;bottom:12px;z-index:40;background:#fff;color:var(--ink,#16324f);border:3px solid var(--ink,#16324f);border-radius:999px;box-shadow:0 3px 0 var(--ink,#16324f);padding:6px 12px;font-weight:700;font-size:14px;max-width:calc(100vw - 24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}' +
     '@media print{.lsschool{display:none}}' +
-    'a.pill.lskey{text-decoration:none;color:var(--ink,#16324f)}@media (max-width:760px){a.pill.lskey .lskt{display:none}}@media (max-width:520px){a.pill.lskey{display:none}}' +
+    'a.pill.lskey{text-decoration:none;color:var(--ink,#16324f);font-size:20px;line-height:1;min-width:0;justify-content:center}a.pill.lskey[data-st=on]{background:#bfe8c4}' +
     '.modeswitch button.lslocked::after,#ready.lslocked::after,#playNow.lslocked::after{content:" \\1F512";font-size:.8em}';
   document.head.appendChild(css);
 
@@ -115,12 +115,20 @@
       var t = '🔓 Unlocked for ' + LS.school; if (lab.textContent !== t) lab.textContent = t;
     } else if (lab) lab.remove();
     var home = document.getElementById('homeTop'), key = document.querySelector('.lskey');
-    if (!LS.unlocked && home && !key) {
+    if (home && !key) {
       key = document.createElement('a'); key.className = 'pill lskey';
       key.href = '/unlock/?back=' + encodeURIComponent(location.pathname);
-      key.innerHTML = '<span aria-hidden="true">🔑</span><span class="lskt"> Class code</span>'; key.setAttribute('aria-label', 'Class code');
       home.parentNode.insertBefore(key, home);
-    } else if (LS.unlocked && key) key.remove();
+    }
+    if (key) {
+      var st = LS.unlocked ? 'on' : 'off';
+      if (key.dataset.st !== st) {
+        key.dataset.st = st;
+        key.innerHTML = '<span aria-hidden="true">' + (LS.unlocked ? '🔓' : '🔒') + '</span>';
+        var lbl = LS.unlocked ? ('Unlocked' + (LS.school ? ' for ' + LS.school : '') + '. Press to lock this device') : 'Unlock with a class code';
+        key.setAttribute('aria-label', lbl); key.title = lbl;
+      }
+    }
     var lk = LS.cur && locked(LS.cur);
     document.querySelectorAll('.modeswitch [data-m="play"],#ready,#playNow').forEach(function(b){ b.classList.toggle('lslocked', !!lk); });
   }

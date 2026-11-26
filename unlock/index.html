@@ -106,7 +106,7 @@ function submit(){
     .catch(function(){ m.className='umsg no'; m.textContent='Something went wrong. Check the internet connection and try again.'; b.disabled=false; });
 }
 $('#forget').onclick=function(){ if(!confirm('Lock this device? You will need the class code again to unlock it.'))return;
-  fetch('/api/forget',{method:'POST'}).then(function(){ $('#c').value=''; show(null); }); };
+  fetch('/api/forget',{method:'POST'}).then(function(){ $('#c').value=''; show(null); if(back){ $('#m').className='umsg ok'; $('#m').textContent='This device is locked. Going back…'; setTimeout(function(){ location.href=back; },1200); } }); };
 })();
 </script>
 <div id="lsTestBan" style="position:fixed;left:0;bottom:0;z-index:99999;background:#c0392b;color:#fff;font:700 13px/1 system-ui,sans-serif;padding:7px 12px;border-top-right-radius:10px;pointer-events:none">TEST SITE</div>
