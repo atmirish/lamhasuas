@@ -1,0 +1,32 @@
+import { norm, findCode, usable, json, countDevices, managerHash, same, newCode, deleteDevices, today } from '../_auth.js';
+
+// Manage my school: the principal sends the class code and the school manager key.
+// POST {code, key, action: 'info' | 'lockall' | 'newcode'}
+export async function onRequestPost({ request, env }) {
+  if (!env.LS_KV) return json({ ok: false, reason: 'unavailable' }, 503);
+  let b = {};
+  try { b = await request.json(); } catch (e) {}
+  const code = norm(b.code);
+  const rec = code ? await env.LS_KV.get('code:' + code, 'json') : null;
+  if (!rec || !rec.mgrHash || !same(rec.mgrHash, await managerHash(env, b.key))) {
+    await new Promise(r => setTimeout(r, 1000));                 // slow down guessing
+    return json({ ok: false, reason: 'wrong' }, 401);
+  }
+  const info = async (r, c) => ({ ok: true, code: c, school: r.school, devices: await countDevices(env, c), limit: r.limit || 0,
+    expires: r.expires || '', lastUsed: r.lastUsed || '', status: usable(r), plan: r.plan || '' });
+  if (b.action === 'lockall') {
+    await deleteDevices(env, code); rec.devices = 0;
+    await env.LS_KV.put('code:' + code, JSON.stringify(rec));
+    return json({ ...(await info(rec, code)), done: 'lockall' });
+  }
+  if (b.action === 'newcode') {
+    if (rec.active === false) return json({ ok: false, reason: 'off' }, 403);
+    const c2 = await newCode(env, rec.school);
+    await deleteDevices(env, code);
+    const r2 = { ...rec, code: c2, devices: 0, replaced: code, changed: today() };
+    await env.LS_KV.put('code:' + c2, JSON.stringify(r2));
+    await env.LS_KV.delete('code:' + code);
+    return json({ ...(await info(r2, c2)), done: 'newcode', old: code });
+  }
+  return json(await info(rec, code));
+}

@@ -89,3 +89,34 @@ export async function isAdmin(env, req) {
   if (!env || !env.LS_ADMIN) return false;
   return same(cookie(req, 'ls_admin'), await sig(env, 'admin:' + env.LS_ADMIN));
 }
+
+// ---- codes and school manager keys ----
+const STOP = new Set(['SCOIL','SCOILE','NATIONAL','SCHOOL','NS','N','S','ST','SAINT','THE','OF','AND','PRIMARY','JUNIOR','SENIOR','GAELSCOIL','NA','AN','BOYS','GIRLS','MIXED']);
+export function prefix(name) {
+  const words = String(name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z ]/g, ' ').split(/\s+/).filter(Boolean);
+  const w = words.find(x => !STOP.has(x) && x.length >= 3) || words[0] || 'SCOIL';
+  return w.slice(0, 5).padEnd(4, 'X');
+}
+export async function newCode(env, school) {
+  for (let i = 0; i < 30; i++) {
+    const c = prefix(school) + '-' + String(1000 + Math.floor(Math.random() * 9000));
+    if (!(await env.LS_KV.get('code:' + c))) return c;
+  }
+  throw new Error('no free code');
+}
+const KEYCH = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';            // no 0/O, 1/I/L
+export function newManagerKey() {
+  const b = crypto.getRandomValues(new Uint8Array(10));
+  const k = Array.from(b, x => KEYCH[x % KEYCH.length]).join('');
+  return k.slice(0, 5) + '-' + k.slice(5);
+}
+export const normKey = k => String(k || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^(.{5})(.+)$/, '$1-$2');
+export async function managerHash(env, key) { return sig(env, 'mgr:' + normKey(key)); }
+export async function deleteDevices(env, code) {
+  let cursor;
+  do {
+    const l = await env.LS_KV.list({ prefix: `dev:${code}:`, cursor });
+    await Promise.all(l.keys.map(k => env.LS_KV.delete(k.name)));
+    cursor = l.list_complete ? null : l.cursor;
+  } while (cursor);
+}

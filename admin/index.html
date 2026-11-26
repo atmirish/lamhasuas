@@ -90,6 +90,8 @@ textarea{width:100%;box-sizing:border-box;min-height:170px;font:15px/1.45 var(--
         <div class="newcode" id="newBox" hidden>
           <p style="margin:0 0 4px">New code for <span id="newSchool"></span>:</p>
           <b id="newCode"></b>
+          <p id="newKeyLine" style="margin:10px 0 0" hidden>School manager key (for the principal only): <b id="newKey" style="font-size:22px"></b><br><small>This is the only time you'll see this key. It's in the email below. If it's lost, press "New manager key" for the school.</small></p>
+          <p id="noKeyLine" style="margin:10px 0 0;font-size:14px" hidden>The manager key isn't shown again after it's made, so it's not in this email. Press "New manager key" to make a new one if the principal needs it.</p>
           <p style="margin:12px 0 4px;font-weight:700">Email to send the school</p>
           <textarea id="newEmail" readonly></textarea>
           <p style="margin:8px 0 0"><button class="btn small" id="copyEmail" type="button">Copy email</button> <span class="msg" id="mCopy"></span></p>
@@ -147,10 +149,11 @@ function load(){
     $('#rows').innerHTML=j.codes.map(function(r){
       return '<tr><td class="code">'+esc(r.code)+'</td><td><b>'+esc(r.school)+'</b>'+(r.roll?'<br><small>Roll '+esc(r.roll)+'</small>':'')+(r.email?'<br><small>'+esc(r.email)+'</small>':'')+'</td>'+
         '<td>'+esc(PLAN[r.plan]||r.plan)+'</td><td>'+(r.devices||0)+(r.limit?' of '+r.limit:'')+(r.lastUsed?'<br><small>last '+esc(r.lastUsed)+'</small>':'')+'</td>'+
-        '<td>'+esc(r.expires||'')+'</td><td>'+status(r,j.today)+'</td>'+
+        '<td>'+esc(r.expires||'')+'</td><td>'+status(r,j.today)+(r.hasManagerKey?'':'<br><small>No manager key</small>')+(r.replaced?'<br><small>Replaced '+esc(r.replaced)+' on '+esc(r.changed||'')+'</small>':'')+'</td>'+
         '<td><div class="acts"><button class="btn small" data-a="toggle" data-c="'+esc(r.code)+'" data-on="'+(r.active!==false)+'">'+(r.active===false?'Switch on':'Switch off')+'</button>'+
         '<button class="btn small" data-a="limit" data-c="'+esc(r.code)+'" data-l="'+(r.limit||0)+'">Change limit</button>'+
         '<button class="btn small" data-a="reset" data-c="'+esc(r.code)+'">Reset devices</button>'+
+        '<button class="btn small" data-a="mkey" data-c="'+esc(r.code)+'" data-s="'+esc(r.school)+'" data-e="'+esc(r.expires||'')+'">New manager key</button>'+
         '<button class="btn small" data-a="email" data-c="'+esc(r.code)+'" data-s="'+esc(r.school)+'" data-e="'+esc(r.expires||'')+'">Email text</button></div></td></tr>';
     }).join('');
   });
@@ -162,18 +165,19 @@ $('#rows').onclick=function(e){
   else if(b.dataset.a==='limit'){var v=prompt('New device limit for '+c+' (0 means no limit):',b.dataset.l);if(v===null)return;body.limit=v}
   else if(b.dataset.a==='reset'){if(!confirm('Reset '+c+'? Every device using it is locked and the count goes back to 0. Teachers can then unlock with the same code again.'))return;body.resetDevices=true}
   else if(b.dataset.a==='email'){showEmail(c,b.dataset.s,b.dataset.e);return}
+  else if(b.dataset.a==='mkey'){if(!confirm('Make a new manager key for '+c+'? The old key stops working.'))return;body.newManagerKey=true;api('/api/admin/codes',{method:'POST',body:JSON.stringify(body)}).then(function(j){if(j.ok)showEmail(j.code.code,j.code.school,j.code.expires,j.managerKey);load()});return}
   api('/api/admin/codes',{method:'POST',body:JSON.stringify(body)}).then(load);
 };
-function emailText(code,school,exp){
+function emailText(code,school,exp,mkey){
   var d=exp?new Date(exp+'T12:00:00Z').toLocaleDateString('en-IE',{day:'numeric',month:'long',year:'numeric'}):'';
-  return 'Hello,\n\nThank you for choosing Lámha Suas for '+school+'.\n\nYour class code is: '+code+'\n\nTo unlock every game:\n1. Go to lamhasuas.ie and open any game.\n2. Press Play, then choose "Teachers: unlock with a class code".\n3. Type in '+code+'. Do this once on each computer, tablet or whiteboard.\n\nThe games will then show "Unlocked for '+school+'".'+(d?' The code works until '+d+'.':'')+'\n\nPlease keep the code within the school.\n\nIf you have any questions, just reply to this email.\n\nLámha Suas\nhello@lamhasuas.ie';
+  return 'Hello,\n\nThank you for choosing Lámha Suas for '+school+'.\n\nYour class code is: '+code+'\n\nTo unlock every game:\n1. Go to lamhasuas.ie and open any game.\n2. Press Play, then choose "Teachers: unlock with a class code".\n3. Type in '+code+'. Do this once on each computer, tablet or whiteboard.\n\nThe games will then show "Unlocked for '+school+'".'+(d?' The code works until '+d+'.':'')+'\n\nPlease keep the code within the school.'+(mkey?'\n\nFOR THE PRINCIPAL ONLY\nYour school manager key is: '+mkey+'\nAt lamhasuas.ie/school you can enter the class code and this key to see how many devices are using the code, lock them all, or get a new class code if it has been shared outside the school. Please keep this key private and don\'t share it with other staff.':'')+'\n\nIf you have any questions, just reply to this email.\n\nLámha Suas\nhello@lamhasuas.ie';
 }
-function showEmail(code,school,exp){$('#newBox').hidden=false;$('#newSchool').textContent=school;$('#newCode').textContent=code;$('#newEmail').value=emailText(code,school,exp);$('#mCopy').textContent='';$('#newBox').scrollIntoView({behavior:'smooth',block:'center'})}
+function showEmail(code,school,exp,mkey){$('#newBox').hidden=false;$('#newSchool').textContent=school;$('#newCode').textContent=code;$('#newKeyLine').hidden=!mkey;$('#newKey').textContent=mkey||'';$('#noKeyLine').hidden=!!mkey;$('#newEmail').value=emailText(code,school,exp,mkey);$('#mCopy').textContent='';$('#newBox').scrollIntoView({behavior:'smooth',block:'center'})}
 $('#copyEmail').onclick=function(){var t=$('#newEmail');t.select();(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(function(){$('#mCopy').className='msg ok';$('#mCopy').textContent='Copied'}).catch(function(){document.execCommand('copy');$('#mCopy').className='msg ok';$('#mCopy').textContent='Copied'})};
 $('#fNew').onsubmit=function(e){e.preventDefault();$('#mNew').className='msg';$('#mNew').textContent='Creating…';
   api('/api/admin/codes',{method:'POST',body:JSON.stringify({action:'create',school:$('#nSchool').value,roll:$('#nRoll').value,email:$('#nEmail').value,plan:$('#nPlan').value,limit:$('#nLimit').value,expires:$('#nExp').value})}).then(function(j){
     if(!j.ok){$('#mNew').className='msg no';$('#mNew').textContent=j.reason||"Couldn't create the code.";return}
-    $('#mNew').className='msg ok';$('#mNew').textContent='Code created';showEmail(j.code.code,j.code.school,j.code.expires);$('#fNew').reset();$('#nExp').value=nextAug();$('#nLimit').value=100;load();
+    $('#mNew').className='msg ok';$('#mNew').textContent='Code created';showEmail(j.code.code,j.code.school,j.code.expires,j.managerKey);$('#fNew').reset();$('#nExp').value=nextAug();$('#nLimit').value=100;load();
   })};
 start();
 })();
