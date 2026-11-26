@@ -655,39 +655,55 @@ function closeModal(){ $('#modal').classList.add('hidden'); }
 
 // ---------- map ----------
 
-// Provincial crests, drawn simply for children (shield 40 x 48)
-const CREST_SHIELD='M2 2H38V22C38 35 29 42 20 46C11 42 2 35 2 22Z';
+// Provincial crests, drawn from their heraldic descriptions (shield 40 x 48)
+//  Leinster: Vert, a harp Or, stringed Argent
+//  Munster:  Azure, three antique crowns Or (2 and 1)
+//  Connacht: Per pale Argent and Azure, a demi-eagle displayed Sable (beaked and legged Or) joined to the line;
+//            on the blue, issuing from the line, an arm embowed vested Argent, the hand holding a sword erect
+//  Ulster:   Or, a cross Gules, on an inescutcheon Argent a dexter hand erect, palm forward, couped at the wrist Gules
+const CREST_SHIELD='M2 2H38V21C38 34.5 29.5 42 20 46C10.5 42 2 34.5 2 21Z';
 function crestSVG(k){
-  const I='#16324f', G='#f2c230', W='#fffdf7';
+  const I='#16324f', G='#f2c230', W='#fffdf7', R='#c8242b', B='#1f5fae';
   let a='';
-  if(k==='leinster'){            // gold harp on green
+  if(k==='leinster'){
     a=`<path d="${CREST_SHIELD}" fill="#1f8a4c"/>
-      <path d="M14 34 L14 12 Q22 8 29 15 Q31 18 27 19 L17 31 Z" fill="none" stroke="${G}" stroke-width="3.2" stroke-linejoin="round"/>
-      <path d="M17 15 V30 M20 14 V27 M23 14.5 V23.5 M26 16 V20" stroke="${W}" stroke-width="1.2"/>
-      <path d="M12 35 H18" stroke="${G}" stroke-width="3" stroke-linecap="round"/>`;
-  } else if(k==='munster'){      // three gold crowns on blue
-    const crown=(x,y)=>`<path d="M${x-6} ${y+4} L${x-6} ${y-3} L${x-3} ${y} L${x} ${y-5} L${x+3} ${y} L${x+6} ${y-3} L${x+6} ${y+4} Z" fill="${G}" stroke="${I}" stroke-width="1" stroke-linejoin="round"/>`;
-    a=`<path d="${CREST_SHIELD}" fill="#1f5fae"/>${crown(12,13)}${crown(28,13)}${crown(20,29)}`;
-  } else if(k==='connacht'){     // half eagle on white, arm with sword on blue
+      <g stroke="${W}" stroke-width=".75" stroke-linecap="round"><path d="M16 12.3 V34.9"/><path d="M18 11.8 V31.1"/><path d="M20 11.4 V27.2"/><path d="M22 10.8 V23.4"/><path d="M24 10.2 V19.6"/><path d="M26 9.6 V15.7"/><path d="M28 9.2 V11.9"/></g>
+      <path d="M12.4 13.2 C9 18.4 8.6 27.2 11 33.2 C12.4 36.8 14 38.6 16.2 39.4" fill="none" stroke="${I}" stroke-width="4.4" stroke-linecap="round"/>
+      <path d="M12.4 13.2 C9 18.4 8.6 27.2 11 33.2 C12.4 36.8 14 38.6 16.2 39.4" fill="none" stroke="${G}" stroke-width="2.8" stroke-linecap="round"/>
+      <path d="M31.2 9.6 C28.2 6.4 24.4 9.4 21 10.6 C17.6 11.8 14.2 11.6 12.2 13.4" fill="none" stroke="${I}" stroke-width="4" stroke-linecap="round"/>
+      <path d="M31.2 9.6 C28.2 6.4 24.4 9.4 21 10.6 C17.6 11.8 14.2 11.6 12.2 13.4" fill="none" stroke="${G}" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M14.4 38.4 L29.2 9.4 L33 10.6 L18.6 39.8 Z" fill="${G}" stroke="${I}" stroke-width=".9" stroke-linejoin="round"/>
+      <path d="M17 37.6 L30.4 11.4" stroke="#c99a1a" stroke-width=".7"/>
+      <circle cx="31.4" cy="9.2" r="1.6" fill="${G}" stroke="${I}" stroke-width=".8"/>`;
+  } else if(k==='munster'){
+    const crown=(x,y)=>`<path d="M${x-6.6} ${y} L${x-7.4} ${y-6} L${x-4.4} ${y-0.7} L${x-3.1} ${y-7.2} L${x-1.4} ${y-0.9} L${x} ${y-8} L${x+1.4} ${y-0.9} L${x+3.1} ${y-7.2} L${x+4.4} ${y-0.7} L${x+7.4} ${y-6} L${x+6.6} ${y} L${x+6.6} ${y+2.8} Q${x} ${y+5.6} ${x-6.6} ${y+2.8} Z" fill="${G}" stroke="${I}" stroke-width=".9" stroke-linejoin="round"/><path d="M${x-6.6} ${y} Q${x} ${y+2.8} ${x+6.6} ${y}" fill="none" stroke="${I}" stroke-width=".7"/><path d="M${x-6} ${y+2.6} Q${x} ${y+4.6} ${x+6} ${y+2.6}" fill="none" stroke="#c99a1a" stroke-width=".8"/>`;
+    a=`<path d="${CREST_SHIELD}" fill="${B}"/>${crown(11.4,15)}${crown(28.6,15)}${crown(20,32)}`;
+  } else if(k==='connacht'){
     a=`<path d="${CREST_SHIELD}" fill="${W}"/>
-      <path d="M20 2H38V22C38 35 29 42 20 46Z" fill="#1f5fae"/>
-      <path d="M20 9 Q14 9 13 14 L6 11 Q7 17 12 19 L6 21 Q9 25 14 24 L11 30 Q16 30 19 26 L20 40 Z" fill="${I}"/>
-      <circle cx="17" cy="12.5" r="1" fill="${W}"/>
-      <path d="M29 5 L30.4 7 V20 H27.6 V7 Z" fill="#dfe5ea" stroke="${I}" stroke-width=".8" stroke-linejoin="round"/>
-      <path d="M25 20.5 H33" stroke="${G}" stroke-width="2.2" stroke-linecap="round"/>
-      <path d="M29 24 V32.5 H34.5" fill="none" stroke="${I}" stroke-width="6.6" stroke-linejoin="round"/>
-      <path d="M29 24 V32.5 H34.5" fill="none" stroke="${W}" stroke-width="4.4" stroke-linejoin="round"/>
-      <rect x="26.4" y="21.2" width="5.2" height="4.6" rx="1.8" fill="#f3c7a6" stroke="${I}" stroke-width=".8"/>`;
-  } else {                       // ulster: red cross on gold, red hand on white
+      <path d="M20 2H38V21C38 34.5 29.5 42 20 46Z" fill="${B}"/>
+      <path d="M19.8 13 L14 9.4 L9 6.8 L4.6 5.4 L6.2 8 L3.8 9 L6.4 10.6 L3.6 12 L6.6 13.4 L4 15 L7.2 16.2 L4.8 18 L8.2 19 L6.4 21.2 L9.8 21.6 L8.8 23.8 L12.2 23.4 L12 25.8 L15.2 24.6 L15.8 27 L19.8 25.2 Z" fill="${I}"/>
+      <path d="M19.8 6.6 C17.8 6 15.6 6.8 14.8 8.6 C14.4 10 15.4 11.6 17 12.2 L19.8 13.4 Z" fill="${I}"/>
+      <path d="M17.8 8.2 L19.8 9.2 L17.8 10.4 Z" fill="${G}"/>
+      <circle cx="16.8" cy="8.9" r=".75" fill="${W}"/>
+      <path d="M19.8 25 L16.2 27.2 L14.8 30.2 L17 31.6 L14.2 34 L16.6 35 L14.6 37.6 L17.4 38 L16.2 40.8 L19.8 40.4 Z" fill="${I}"/>
+      <path d="M16.6 29.4 L11.6 31.4" stroke="${G}" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M11.8 31.4 L9.4 30.4 M11.8 31.4 L9.6 32.6 M11.8 31.4 L10.8 33.6" stroke="${G}" stroke-width="1" stroke-linecap="round"/>
+      <path d="M32.6 20.4 L23.4 5.6" stroke="${I}" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M32.6 20.4 L23.4 5.6" stroke="#e3e8ec" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M20 20.2 C24 20 28 20.4 31.6 21 L31.4 25 C28 25.4 24 25.6 20 25.8 Z" fill="${W}" stroke="${I}" stroke-width=".8" stroke-linejoin="round"/>
+      <path d="M29.6 20.8 L29.4 25.2" stroke="${I}" stroke-width=".6"/>
+      <path d="M30 21.6 L34.2 19" stroke="${G}" stroke-width="1.6" stroke-linecap="round"/>
+      <circle cx="33" cy="22.6" r="2" fill="#f1c4a2" stroke="${I}" stroke-width=".7"/>
+      <circle cx="34.5" cy="25" r="1" fill="${G}" stroke="${I}" stroke-width=".5"/>`;
+  } else {
     a=`<path d="${CREST_SHIELD}" fill="${G}"/>
-      <path d="M17 2H23V45.2Q20 46.5 17 45.2Z M2 17H38V23H2Z" fill="#c8242b"/>
-      <path d="M13 15H27V25C27 30 23 33 20 34C17 33 13 30 13 25Z" fill="${W}" stroke="${I}" stroke-width="1"/>
-      <path d="M17.5 30 V22 M19.3 29 V19.5 M21.1 29 V19.8 M22.9 29.5 V21.2" stroke="#c8242b" stroke-width="1.7" stroke-linecap="round"/>
-      <path d="M17 30 Q16.5 26 15.5 24.5" stroke="#c8242b" stroke-width="1.7" stroke-linecap="round" fill="none"/>
-      <path d="M17.2 29 Q20 31.5 23 29.5 V26 H17.2 Z" fill="#c8242b"/>`;
+      <path d="M16.6 2H23.4V45C22.3 45.5 21.1 45.8 20 46C18.9 45.8 17.7 45.5 16.6 45Z M2 15.6H38V22.4H2Z" fill="${R}"/>
+      <path d="M12.4 12.6H27.6V23.6C27.6 29 24 32.4 20 34C16 32.4 12.4 29 12.4 23.6Z" fill="${W}" stroke="${I}" stroke-width=".9"/>
+      <path d="M17.6 29.6 L17.4 24.2 C16.8 22.8 15.8 21.4 15.4 20.4 C15 19.4 16 18.8 16.7 19.6 L17.7 21.2 L17.5 16.4 C17.5 15.4 18.9 15.4 18.9 16.4 L19 21 L19 15.4 C19 14.4 20.4 14.4 20.4 15.4 L20.5 21 L20.6 15.8 C20.6 14.8 22 14.8 22 15.8 L22 21.4 L22.2 17.2 C22.2 16.3 23.5 16.3 23.5 17.2 L23.4 24.6 C23.3 26.4 22.8 27.8 22.4 29.6 Z" fill="${R}"/>`;
   }
   return a+`<path d="${CREST_SHIELD}" fill="none" stroke="${I}" stroke-width="2.4" stroke-linejoin="round"/>`;
 }
+
 function mapSVG({clickable=false, labels=false, provinceTint=false, colorDisc=false, provLines=false, crests=false}={}){
   const pad=18;
   let s=`<svg viewBox="${-pad} ${-pad/2} ${MAP.w+pad*2} ${MAP.h+pad}" class="${clickable?'clickable':''}" id="map">`;
