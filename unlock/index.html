@@ -88,15 +88,23 @@ function show(school){
   if(on) $('#who').textContent='🔓 Unlocked for '+(school||'your school');
   else $('#c').focus();
 }
-fetch('/api/status',{cache:'no-store'}).then(function(r){return r.ok?r.json():{unlocked:false}}).then(function(j){show(j.unlocked?(j.school||''):null)}).catch(function(){show(null)});
+var back=new URLSearchParams(location.search).get('back')||'';
+if(!/^\/[A-Za-z0-9\/_-]*$/.test(back)||back.indexOf('//')===0) back='';
+if(back){ var bl=document.createElement('a'); bl.className='ubtn'; bl.href=back; bl.textContent='Back to the games'; bl.id='backBtn'; var us=document.querySelector('.usubj'); us.parentNode.insertBefore(bl,us); }
+function done(school){ show(school); if(back) setTimeout(function(){ location.href=back; },1200); }
+fetch('/api/status',{cache:'no-store'}).then(function(r){return r.ok?r.json():{unlocked:false}}).then(function(j){
+  if(j.unlocked){ show(j.school||''); return; }
+  show(null);
+}).catch(function(){show(null)});
 var MSG={full:'This code is already on as many devices as its plan allows. Ask your school to contact Lámha Suas.',expired:'This code has expired. Ask your school to renew its plan.',off:'This code has been switched off. Contact Lámha Suas at hello@lamhasuas.ie.'};
-$('#f').addEventListener('submit',function(e){
-  e.preventDefault(); var b=$('#b'),m=$('#m'); b.disabled=true; m.className='umsg'; m.textContent='Checking…';
+$('#f').addEventListener('submit',function(e){ e.preventDefault(); submit(); });
+function submit(){
+  var b=$('#b'),m=$('#m'); b.disabled=true; m.className='umsg'; m.textContent='Checking…';
   fetch('/api/unlock',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:$('#c').value})})
     .then(function(r){return r.json()})
-    .then(function(j){ if(j.ok){ m.textContent=''; show(j.school||''); } else { m.className='umsg no'; m.textContent=MSG[j.reason]||"That code didn't work. Check it and try again."; b.disabled=false; $('#c').select(); } })
+    .then(function(j){ if(j.ok){ m.textContent=''; done(j.school||''); } else { m.className='umsg no'; m.textContent=MSG[j.reason]||"That code didn't work. Check it and try again."; b.disabled=false; $('#c').select(); } })
     .catch(function(){ m.className='umsg no'; m.textContent='Something went wrong. Check the internet connection and try again.'; b.disabled=false; });
-});
+}
 $('#forget').onclick=function(){ if(!confirm('Lock this device? You will need the class code again to unlock it.'))return;
   fetch('/api/forget',{method:'POST'}).then(function(){ $('#c').value=''; show(null); }); };
 })();
