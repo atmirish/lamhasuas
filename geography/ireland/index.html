@@ -139,6 +139,7 @@ button.pill:active{transform:translateY(3px);box-shadow:0 0 0 var(--ink)}
 .prov{color:#fff;font-family:var(--display);font-size:22px;padding:16px 8px 14px;border-radius:18px;border:var(--line);box-shadow:var(--ledge);transition:transform .08s,box-shadow .08s;text-shadow:0 2px 0 rgba(22,50,79,.35)}
 .prov:hover{transform:translateY(-1px);box-shadow:0 6px 0 var(--ink)}
 .prov:active{transform:translateY(5px);box-shadow:0 0 0 var(--ink)}
+.prov{display:flex;align-items:center;justify-content:center;gap:9px}.prov .pcrest{width:34px;height:41px;flex:none;filter:drop-shadow(0 2px 0 rgba(22,50,79,.35))}.prov .pname{display:block;text-align:left}
 .prov small{display:block;font-family:var(--body);font-size:13px;font-weight:600;opacity:.95;text-shadow:none}
 .prov.leinster{background:var(--leinster)}.prov.munster{background:var(--munster)}.prov.connacht{background:var(--connacht)}.prov.ulster{background:var(--ulster)}
 .shake{animation:shake .4s}
@@ -336,6 +337,7 @@ button.pill:active{transform:translateY(3px);box-shadow:0 0 0 var(--ink)}
   .play .provs{grid-template-columns:repeat(4,1fr);gap:6px}
   .play .prov{font-size:15px;padding:9px 2px 8px;border-radius:12px;box-shadow:0 3px 0 var(--ink)}
   .play .prov small{display:none}
+  .play .prov{flex-direction:column;gap:3px}.play .prov .pcrest{width:24px;height:29px}.play .prov .pname{text-align:center}
   .play #choices{grid-template-columns:repeat(3,1fr)!important}
   .play #choices .prov,.play #choices .btn{font-size:14px!important;padding:9px 3px;border-radius:12px;box-shadow:0 3px 0 var(--ink);line-height:1.1}
   .play .pipline{gap:6px}
@@ -878,7 +880,7 @@ function playSort(){
   shell(`<div class="card">${progressDots(N)}
       <div style="margin-top:12px" class="prompt-k">Which province is this county in?</div>
       <div class="prompt" id="q"></div></div>
-    <div class="provs" id="provs">${Object.entries(PROV).map(([k,v])=>`<button class="prov ${k}" data-p="${k}">${v.name}<small>${v.ga}</small></button>`).join('')}</div>
+    <div class="provs" id="provs">${Object.entries(PROV).map(([k,v])=>`<button class="prov ${k}" data-p="${k}"><svg class="pcrest" viewBox="0 0 40 48" aria-hidden="true">${crestSVG(k)}</svg><span class="pname">${v.name}<small>${v.ga}</small></span></button>`).join('')}</div>
     <div id="factSlot"></div>`, {labels:false, provLines:true, crests:true});
   function ask(){
     tries=0; markProg(i,'now');
@@ -1572,7 +1574,7 @@ const PROV_FACT = {
 function learnSort(){
   resetLearn();
   learnShell('The four provinces','Tap a province to light it up, or tap any county to see which province it belongs to.',{clickable:true, provLines:true, crests:true},
-    `<div class="provs" style="margin-top:10px">${Object.entries(PROV).map(([k,v])=>`<button class="prov ${k}" data-p="${k}">${v.name}<small>${v.ga}</small></button>`).join('')}</div>`);
+    `<div class="provs" style="margin-top:10px">${Object.entries(PROV).map(([k,v])=>`<button class="prov ${k}" data-p="${k}"><svg class="pcrest" viewBox="0 0 40 48" aria-hidden="true">${crestSVG(k)}</svg><span class="pname">${v.name}<small>${v.ga}</small></span></button>`).join('')}</div>`);
   const showProv=k=>{
     COUNTIES.forEach(n=>{ const el=countyEl(n); if(C[n][0]===k){ el.style.fill=PROV[k].hex; learnLabel(n); } });
     info(`<div style="display:flex;gap:12px;align-items:flex-start"><svg viewBox="0 0 40 48" width="46" height="55" aria-hidden="true" style="flex:none">${crestSVG(k)}</svg><div><h4 style="color:${PROV[k].hex}">${PROV[k].name} <span style="font-size:15px;color:var(--ink-soft)">· in Irish: ${PROV[k].ga}</span></h4><p>${PROV_FACT[k]}</p></div></div>`);
