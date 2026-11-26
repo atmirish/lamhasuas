@@ -46,8 +46,9 @@
     '.lsbox input{font:700 19px/1 inherit;letter-spacing:.08em;text-transform:uppercase;text-align:center;width:170px;padding:9px;border:3px solid var(--ink,#16324f);border-radius:12px}' +
     '.lsbox .lsmsg{min-height:22px;font-weight:700;font-size:15px;margin:4px 0 0}.lsbox .lsmsg.no{color:#b3261e}.lsbox .lsmsg.ok{color:#1e7b34}' +
     '.lsbox a.lsprice{display:inline-block;margin-top:6px;font-weight:700;color:var(--ink,#16324f)}' +
-    '.lsschool{position:fixed;right:12px;bottom:12px;z-index:40;background:#fff;color:var(--ink,#16324f);border:3px solid var(--ink,#16324f);border-radius:999px;box-shadow:0 3px 0 var(--ink,#16324f);padding:6px 12px;font-weight:700;font-size:14px;max-width:calc(100vw - 24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}' +
+    '.lsschool{position:fixed;left:12px;bottom:12px;z-index:40;background:#fff;color:var(--ink,#16324f);border:3px solid var(--ink,#16324f);border-radius:999px;box-shadow:0 3px 0 var(--ink,#16324f);padding:6px 12px;font-weight:700;font-size:14px;max-width:calc(100vw - 24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}' +
     '@media print{.lsschool{display:none}}' +
+    (/\.pages\.dev$/.test(location.hostname) ? '.lsschool{bottom:44px}' : '') +
     'a.pill.lskey{text-decoration:none;color:var(--ink,#16324f);font-size:20px;line-height:1;min-width:0;justify-content:center}a.pill.lskey[data-st=on]{background:#bfe8c4}' +
     '.modeswitch button.lslocked::after,#ready.lslocked::after,#playNow.lslocked::after{content:" \\1F512";font-size:.8em}';
   document.head.appendChild(css);
