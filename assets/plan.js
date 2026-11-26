@@ -22,7 +22,13 @@
     .catch(function(){ LS.unlocked = false; });
 
   function locked(key){ return !LS.unlocked && free.indexOf(key) < 0 && key !== 'passport'; }
-  function title(key){ try { return (GAMES[key] && GAMES[key].title) || key; } catch(e){ return key; } }
+  var TITLES = {};
+  function title(key){
+    try { if (typeof GAMES !== 'undefined' && GAMES[key] && GAMES[key].title) return GAMES[key].title; } catch(e){}
+    var h = document.querySelector('[data-go="' + key + '"] h3');
+    if (h) TITLES[key] = h.textContent.trim();
+    return TITLES[key] || key.charAt(0).toUpperCase() + key.slice(1);
+  }
 
   // style
   var css = document.createElement('style');
@@ -100,6 +106,7 @@
   function decorate(){
     document.querySelectorAll('[data-go]').forEach(function(b){
       var k = b.dataset.go; if (k === 'passport') return;
+      var h3 = b.querySelector('h3'); if (h3 && !TITLES[k]) TITLES[k] = h3.textContent.trim();
       var host = b.querySelector('.art') || b, old = host.querySelector('.lsbadge');
       var want = LS.unlocked ? '' : (free.indexOf(k) >= 0 ? 'free' : 'lock');
       if (old && old.dataset.k === want) return;
