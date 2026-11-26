@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://gc.zgo.at; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://atmirish.goatcounter.com; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://atmirish.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="manifest" href="../icons/manifest.webmanifest">
+<meta name="theme-color" content="#16324f">
+<meta name="apple-mobile-web-app-title" content="Lámha Suas">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Unlock with a class code · Lámha Suas</title>
+<meta name="description" content="Teachers: type your school's class code once to unlock every Lámha Suas game on this computer, tablet or whiteboard.">
+<link rel="stylesheet" href="../assets/site.css?v=0d16da5c">
+<style>
+.ucard{background:#fff;border:3px solid var(--ink);border-radius:24px;box-shadow:0 6px 0 var(--ink);padding:26px 24px;max-width:560px;margin:10px 0 0}
+.ucard h2{font-family:var(--display);font-weight:400;font-size:30px;margin:0 0 8px}
+.ucard p{font-size:17px;line-height:1.5;margin:0 0 12px}
+.uform{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 4px}
+.uform input{font:700 22px/1 var(--body,system-ui);letter-spacing:.08em;text-transform:uppercase;text-align:center;width:220px;padding:12px 10px;border:3px solid var(--ink);border-radius:14px}
+.uform input:focus{outline:4px solid #f6c445;outline-offset:2px}
+.ubtn{font-family:var(--display);font-size:20px;background:#f6c445;color:var(--ink);border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);padding:11px 20px;cursor:pointer;text-decoration:none;display:inline-block}
+.ubtn.plain{background:#fff;font-size:17px;padding:8px 14px}
+.ubtn:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+.ubtn[disabled]{opacity:.6;cursor:wait}
+.umsg{min-height:24px;font-weight:700;margin:6px 0 0}.umsg.no{color:#b3261e}.umsg.ok{color:#1e7b34}
+.usubj{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.ustate{display:inline-block;background:#bfe8c4;border:3px solid var(--ink);border-radius:999px;padding:4px 14px;font-weight:700;margin-bottom:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="../" aria-label="Lámha Suas home"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="26" r="20" fill="#16324f"/><circle cx="24" cy="24" r="20" fill="#ffc933" stroke="#16324f" stroke-width="3"/><path d="M17 36 L17 22 Q17 19 19.5 19 Q22 19 22 22 V14 Q22 11 24.5 11 Q27 11 27 14 V15 Q27 12.5 29.5 12.5 Q32 12.5 32 15 V18 Q32 15.5 34 15.5 Q36 15.5 36 18 V28 Q36 36 28 37 L23 37 Q19 37 17 33 L12 26 Q11 24 13 23 Q15 22 16.5 24 Z" fill="#f2c49c" stroke="#16324f" stroke-width="2.2" stroke-linejoin="round"/><path d="M22 22 V26 M27 15 V25 M32 18 V25" stroke="#16324f" stroke-width="1.6" stroke-linecap="round"/><path d="M8 12 l3 3 M24 3 v4 M40 12 l-3 3" stroke="#16324f" stroke-width="2.4" stroke-linecap="round"/></svg>Lámha Suas</a>
+    <nav class="nav" aria-label="Main">
+      <a class="pill" href="../english/">✏️ English</a>
+      <a class="pill" href="../gaeilge/">☘️ Gaeilge</a>
+      <a class="pill" href="../maths/">🔢 Maths</a>
+      <a class="pill" href="../geography/">🌍 Geography</a>
+      <a class="pill" href="../history/">🏛️ History</a>
+      <a class="pill hide-s" href="../teachers/">For teachers</a>
+    </nav>
+  </header>
+
+  <main class="policy">
+  <div class="phead">
+    <h1>Unlock with a class code</h1>
+    <p>Type your school's class code once on each computer, tablet or whiteboard. Every game in every subject then opens on that device.</p>
+  </div>
+
+  <section class="ucard" id="locked" aria-labelledby="h-l">
+    <h2 id="h-l">🔑 Enter your class code</h2>
+    <form class="uform" id="f" autocomplete="off">
+      <label for="c" style="position:absolute;left:-9999px">Class code</label>
+      <input id="c" placeholder="ABCD-1234" maxlength="12" autocapitalize="characters" spellcheck="false" required>
+      <button class="ubtn" id="b" type="submit">Unlock</button>
+    </form>
+    <p class="umsg" id="m" role="status" aria-live="polite"></p>
+    <p style="font-size:15px;margin-top:10px">No code yet? Two games in every set are free to play. <a href="../schools/">See school plans</a>.</p>
+    <p style="font-size:15px;margin-top:4px">Principal? <a href="../school/">Manage your school's devices</a>.</p>
+  </section>
+
+  <section class="ucard" id="unlocked" hidden aria-labelledby="h-u">
+    <span class="ustate" id="who">🔓 Unlocked</span>
+    <h2 id="h-u">Every game is open on this device</h2>
+    <p>Pick a subject to get started.</p>
+    <div class="usubj">
+      <a class="ubtn plain" href="../english/">✏️ English</a>
+      <a class="ubtn plain" href="../gaeilge/">☘️ Gaeilge</a>
+      <a class="ubtn plain" href="../maths/">🔢 Maths</a>
+      <a class="ubtn plain" href="../geography/">🌍 Geography</a>
+      <a class="ubtn plain" href="../history/">🏛️ History</a>
+    </div>
+    <p style="font-size:15px;margin-top:18px">Principal? <a href="../school/">Manage your school's devices</a>.</p>
+    <p style="font-size:15px;margin-top:18px">Using a shared or home computer? <button class="ubtn plain" id="forget" type="button" style="font-size:15px;padding:5px 10px">Lock this device</button></p>
+  </section>
+  </main>
+  <p class="foot">Made in Ireland for curious kids. · <a href="../privacy/">Privacy</a> · <a href="../contact/">Contact</a> · <a href="/unlock/">🔑 Class code</a></p>
+</div>
+<script>
+(function(){
+var $=function(s){return document.querySelector(s)};
+function show(school){
+  var on=school!==null;
+  $('#locked').hidden=on; $('#unlocked').hidden=!on;
+  if(on) $('#who').textContent='🔓 Unlocked for '+(school||'your school');
+  else $('#c').focus();
+}
+var back=new URLSearchParams(location.search).get('back')||'';
+if(!/^\/[A-Za-z0-9\/_-]*$/.test(back)||back.indexOf('//')===0) back='';
+if(back){ var bl=document.createElement('a'); bl.className='ubtn'; bl.href=back; bl.textContent='Back to the games'; bl.id='backBtn'; var us=document.querySelector('.usubj'); us.parentNode.insertBefore(bl,us); }
+function done(school){ show(school); if(back) setTimeout(function(){ location.href=back; },1200); }
+fetch('/api/status',{cache:'no-store'}).then(function(r){return r.ok?r.json():{unlocked:false}}).then(function(j){
+  if(j.unlocked){ show(j.school||''); return; }
+  show(null);
+}).catch(function(){show(null)});
+var MSG={full:'This code is already on as many devices as its plan allows. Ask your school to contact Lámha Suas.',expired:'This code has expired. Ask your school to renew its plan.',off:'This code has been switched off. Contact Lámha Suas at hello@lamhasuas.ie.'};
+$('#f').addEventListener('submit',function(e){ e.preventDefault(); submit(); });
+function submit(){
+  var b=$('#b'),m=$('#m'); b.disabled=true; m.className='umsg'; m.textContent='Checking…';
+  fetch('/api/unlock',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:$('#c').value})})
+    .then(function(r){return r.json()})
+    .then(function(j){ if(j.ok){ m.textContent=''; done(j.school||''); } else { m.className='umsg no'; m.textContent=MSG[j.reason]||"That code didn't work. Check it and try again."; b.disabled=false; $('#c').select(); } })
+    .catch(function(){ m.className='umsg no'; m.textContent='Something went wrong. Check the internet connection and try again.'; b.disabled=false; });
+}
+$('#forget').onclick=function(){ if(!confirm('Lock this device? You will need the class code again to unlock it.'))return;
+  fetch('/api/forget',{method:'POST'}).then(function(){ $('#c').value=''; show(null); if(back){ $('#m').className='umsg ok'; $('#m').textContent='This device is locked. Going back…'; setTimeout(function(){ location.href=back; },1200); } }); };
+})();
+</script>
+<script data-goatcounter="https://atmirish.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
