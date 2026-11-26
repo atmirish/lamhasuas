@@ -614,6 +614,7 @@ function learnShell(title, intro, mapOpts, extra=''){
   shell(`<div class="card"><h3 class="learn-h">${title}</h3><div class="prompt-k">${intro}</div>${extra}<div class="resetrow"><button class="btn small resetmap" id="resetMap" title="Clear the map and start this Learn page again">↺ Reset map</button></div></div><div id="infoSlot"></div>
     <button class="btn primary playnow" id="playNow">✋ Lámha suas! Let's play</button>`, mapOpts);
   $('#playNow').onclick=()=>openGame(CUR_GAME,'play');
+  { const cb=document.querySelector('#clearNames,#clearCaps'), rb=$('#resetMap'); if(cb&&rb){ const row=rb.parentNode; cb.after(rb); cb.hidden=true; row.remove(); } }
   $('#resetMap').onclick=()=>{ openGame(CUR_GAME,'learn'); try{ say('Fresh map! Ready to start again.','happy'); }catch(e){} };
 }
 function info(html, inline){ $('#infoSlot').innerHTML=`<div class="card fact${inline?' inline':''}" id="factCard"><button class="sheet-x" aria-label="Close">✕</button>${html}</div>`;

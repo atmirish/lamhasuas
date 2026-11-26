@@ -1497,6 +1497,7 @@ function learnShell(title, intro, mapOpts, extraHTML=''){
     <div id="infoSlot"></div>
     <button class="btn primary playnow" id="playNow">✋ Lámha suas! Let's play</button>`, mapOpts);
   $('#playNow').onclick=()=>openGame(CUR_GAME,'play');
+  { const cb=document.querySelector('#clearNames,#clearCaps'), rb=$('#resetMap'); if(cb&&rb){ const row=rb.parentNode; cb.after(rb); cb.hidden=true; row.remove(); } }
   $('#resetMap').onclick=()=>{ openGame(CUR_GAME,'learn'); try{ say('Fresh map! Ready to start again.','happy'); }catch(e){} };
 }
 function info(html, inline){
