@@ -138,6 +138,8 @@ button.pill:active{transform:translateY(3px);box-shadow:0 0 0 var(--ink)}
 .prov{color:#fff;font-family:var(--display);font-size:22px;padding:16px 8px 14px;border-radius:18px;border:var(--line);box-shadow:var(--ledge);transition:transform .08s,box-shadow .08s;text-shadow:0 2px 0 rgba(22,50,79,.35)}
 .prov:hover{transform:translateY(-1px);box-shadow:0 6px 0 var(--ink)}
 .prov:active{transform:translateY(5px);box-shadow:0 0 0 var(--ink)}
+.prov{display:flex;align-items:center;justify-content:center;gap:9px}.prov .pcrest{width:34px;height:41px;flex:none;filter:drop-shadow(0 2px 0 rgba(22,50,79,.35))}.prov .pname{display:block;text-align:left}
+.provs.nocrest .pcrest{display:none}
 .prov small{display:block;font-family:var(--body);font-size:13px;font-weight:600;opacity:.95;text-shadow:none}
 .prov.leinster{background:var(--leinster)}.prov.munster{background:var(--munster)}.prov.connacht{background:var(--connacht)}.prov.ulster{background:var(--ulster)}
 .shake{animation:shake .4s}
@@ -335,6 +337,7 @@ button.pill:active{transform:translateY(3px);box-shadow:0 0 0 var(--ink)}
   .play .provs{grid-template-columns:repeat(4,1fr);gap:6px}
   .play .prov{font-size:15px;padding:9px 2px 8px;border-radius:12px;box-shadow:0 3px 0 var(--ink)}
   .play .prov small{display:none}
+  .play .prov{flex-direction:column;gap:3px}.play .prov .pcrest{width:24px;height:29px}.play .prov .pname{text-align:center}
   .play #choices{grid-template-columns:repeat(3,1fr)!important}
   .play #choices .prov,.play #choices .btn{font-size:14px!important;padding:9px 3px;border-radius:12px;box-shadow:0 3px 0 var(--ink);line-height:1.1}
   .play .pipline{gap:6px}
@@ -744,7 +747,7 @@ function svgPoint(evt){ const svg=$('#map'); const pt=svg.createSVGPoint(); pt.x
 
 function levelHelp(){
   const rows=[
-    ['🧺 Province Sort','8 counties','16 counties'],
+    ['🧺 Province Sort','6 counties, 2 crests','12 counties, 4 crests'],
     ['🔎 County Finder','6 well-known counties. The map is coloured by province, with a hint.','All 32 counties against the clock. No colours or hints. Beat your best time!'],
     ['🗺️ Landmark Hunt','6 riddles. Tap the right pin.','8 riddles. No pins: tap the spot on the map.'],
     ['💬 Cúpla Focal','4 pairs a round, with picture clues.','6 pairs a round, using all 32 county names.'],
@@ -782,7 +785,7 @@ function home(){
     <div class="hero-mapm">${phoneMapSVG()}</div>
   </section>
   <section class="modes">
-    <button class="mode m1" data-go="sort"><div class="art"><span class="tag">Provinces</span>${ICON.sort}</div><div class="body"><h3>Province Sort</h3><p>Which of the four provinces does each county belong to?</p></div></button>
+    <button class="mode m1" data-go="sort"><div class="art"><span class="tag">Provinces</span>${ICON.sort}</div><div class="body"><h3>Province Sort</h3><p>Which of the four provinces does each county, and each crest, belong to?</p></div></button>
     <button class="mode m2" data-go="find"><div class="art"><span class="tag">Counties</span>${ICON.find}</div><div class="body"><h3>County Finder</h3><p>Tap the county you're asked for. Can you find all 32?</p></div></button>
     <button class="mode m3" data-go="hunt"><div class="art"><span class="tag">Landmarks</span>${ICON.hunt}</div><div class="body"><h3>Landmark Hunt</h3><p>Solve the riddle and find the famous place on the map.</p></div></button>
     <button class="mode m6" data-go="focal"><div class="art"><span class="tag">Gaeilge</span>${ICON.focal}</div><div class="body"><h3>Cúpla Focal</h3><p>Match Irish words and county names to their English meaning.</p></div></button>
@@ -870,40 +873,69 @@ function factCard(n, nextFn, last){
 }
 
 // ---- Province Sort ----
+const CREST_FACT={
+  leinster:'Leinster\'s crest is a gold harp with silver strings on green. The harp has been a symbol of Ireland for hundreds of years.',
+  munster:'Munster\'s crest is three gold crowns on blue. No one is sure what the crowns stand for. One idea is three old parts of Munster: Thomond, Desmond and Ormond.',
+  connacht:'Connacht\'s crest is half a black eagle and an arm holding a sword. It was drawn on a map of Galway made in 1651, so it is over 370 years old!',
+  ulster:'Ulster\'s crest is a red cross on gold with the Red Hand of Ulster in the middle. The cross came from the de Burgh family, who were Earls of Ulster.'
+};
+function crestCard(k, last){
+  return `<div class="card fact" id="factCard"><div style="display:flex;gap:12px;align-items:flex-start"><svg viewBox="0 0 40 48" width="50" height="60" aria-hidden="true" style="flex:none">${crestSVG(k)}</svg>
+    <div><h4 style="color:${PROV[k].hex}">${PROV[k].name} <span style="font-size:15px;color:var(--ink-soft)">· ${PROV[k].ga}</span></h4><p>${CREST_FACT[k]}</p></div></div>
+    <button class="btn primary" id="nextBtn">${last?'See my score 🎉':'Next ➜'}</button></div>`;
+}
 function playSort(){
   const N = S.level==='junior'?8:16;
-  const qs = shuffle(COUNTIES).slice(0,N);
+  const nCrest = S.level==='junior'?2:4;                       // some rounds ask about a crest instead of a county
+  const counties = shuffle(COUNTIES).slice(0,N-nCrest).map(n=>({t:'county',n}));
+  const crests = shuffle(Object.keys(PROV)).slice(0,nCrest).map(p=>({t:'crest',p}));
+  const qs = counties.slice();
+  crests.forEach(c=>{ const at=1+Math.floor(Math.random()*qs.length); qs.splice(at,0,c); });   // never the first question
   let i=0, score=0, tries=0;
   shell(`<div class="card">${progressDots(N)}
-      <div style="margin-top:12px" class="prompt-k">Which province is this county in?</div>
+      <div style="margin-top:12px" class="prompt-k" id="qk">Which province is this county in?</div>
       <div class="prompt" id="q"></div></div>
-    <div class="provs" id="provs">${Object.entries(PROV).map(([k,v])=>`<button class="prov ${k}" data-p="${k}">${v.name}<small>${v.ga}</small></button>`).join('')}</div>
+    <div class="provs" id="provs">${Object.entries(PROV).map(([k,v])=>`<button class="prov ${k}" data-p="${k}"><svg class="pcrest" viewBox="0 0 40 48" aria-hidden="true">${crestSVG(k)}</svg><span class="pname">${v.name}<small>${v.ga}</small></span></button>`).join('')}</div>
     <div id="factSlot"></div>`, {labels:false, provLines:true, crests:true});
+  const crestMode=on=>{ $('#provs').classList.toggle('nocrest',on); const g=$('#crests'); if(g) g.style.display=on?'none':''; };
   function ask(){
-    tries=0; markProg(i,'now');
-    const n=qs[i]; $('#q').innerHTML=`${label(n)}<small>Look for the flashing county on the map</small>`;
-    countyEl(n).classList.add('target'); $('#factSlot').innerHTML=''; $('#provs').classList.remove('hidden');
-    say(i===0?'Every county belongs to one of four provinces. Tap the right one!':'Which province is <b>'+label(n)+'</b> in?','happy');
+    tries=0; markProg(i,'now'); $('#factSlot').innerHTML=''; $('#provs').classList.remove('hidden');
+    const q=qs[i];
+    if(q.t==='crest'){
+      crestMode(true);
+      $('#qk').textContent='Which province does this crest belong to?';
+      $('#q').innerHTML=`<svg viewBox="0 0 40 48" width="96" height="115" role="img" aria-label="A province crest" style="display:block;margin:4px auto 0">${crestSVG(q.p)}</svg>`;
+      say('Here\'s a crest! Which province does it belong to?','happy');
+    } else {
+      crestMode(false);
+      const n=q.n; $('#qk').textContent='Which province is this county in?';
+      $('#q').innerHTML=`${label(n)}<small>Look for the flashing county on the map</small>`;
+      countyEl(n).classList.add('target');
+      say(i===0?'Every county belongs to one of four provinces. Tap the right one!':'Which province is <b>'+label(n)+'</b> in?','happy');
+    }
+  }
+  function solved(q, right){
+    if(q.t==='county'){ const n=q.n, el=countyEl(n); el.classList.remove('target'); fillCounty(n, PROV[right].hex); addLabel(n); discover(n); }
+    crestMode(false);
   }
   function answer(p, btn){
-    const n=qs[i], right=C[n][0];
+    const q=qs[i], right = q.t==='crest' ? q.p : C[q.n][0];
     if(p===right){
       if(tries===0) score++;
-      yay(); const el=countyEl(n); el.classList.remove('target'); fillCounty(n, PROV[right].hex); addLabel(n); discover(n);
-      markProg(i, tries===0?'ok':'no');
+      yay(); solved(q,right); markProg(i, tries===0?'ok':'no');
       say(praise(),'happy'); reveal();
     } else {
       tries++; nope(); btn.classList.remove('shake'); void btn.offsetWidth; btn.classList.add('shake');
       if(tries>=2){
-        const el=countyEl(n); el.classList.remove('target'); fillCounty(n, PROV[right].hex); addLabel(n); discover(n);
-        markProg(i,'no'); say(`It's in <b>${PROV[right].name}</b>. You'll get it next time!`,'think'); reveal();
-      } else say(`Not quite! Hint: this county is in the <b>${PROV[right].dir}</b> of Ireland.`,'think');
+        solved(q,right); markProg(i,'no');
+        say(q.t==='crest'?`That's the crest of <b>${PROV[right].name}</b>. You'll get it next time!`:`It's in <b>${PROV[right].name}</b>. You'll get it next time!`,'think'); reveal();
+      } else say(q.t==='crest'?`Not quite! Look closely at the pictures on the crest and try again.`:`Not quite! Hint: this county is in the <b>${PROV[right].dir}</b> of Ireland.`,'think');
     }
   }
   function reveal(){
     $('#provs').classList.add('hidden');
-    const last = i===N-1;
-    $('#factSlot').innerHTML=factCard(qs[i],null,last);
+    const last = i===N-1, q=qs[i];
+    $('#factSlot').innerHTML = q.t==='crest' ? crestCard(q.p,last) : factCard(q.n,null,last);
     $('#nextBtn').onclick=()=>{ tone([500],.06); if(last) finish('sort',score,N); else { i++; ask(); } };
   }
   $('#provs').querySelectorAll('.prov').forEach(b=>b.onclick=()=>answer(b.dataset.p,b));
@@ -1571,7 +1603,7 @@ const PROV_FACT = {
 function learnSort(){
   resetLearn();
   learnShell('The four provinces','Tap a province to light it up, or tap any county to see which province it belongs to.',{clickable:true, provLines:true, crests:true},
-    `<div class="provs" style="margin-top:10px">${Object.entries(PROV).map(([k,v])=>`<button class="prov ${k}" data-p="${k}">${v.name}<small>${v.ga}</small></button>`).join('')}</div>`);
+    `<div class="provs" style="margin-top:10px">${Object.entries(PROV).map(([k,v])=>`<button class="prov ${k}" data-p="${k}"><svg class="pcrest" viewBox="0 0 40 48" aria-hidden="true">${crestSVG(k)}</svg><span class="pname">${v.name}<small>${v.ga}</small></span></button>`).join('')}</div>`);
   const showProv=k=>{
     COUNTIES.forEach(n=>{ const el=countyEl(n); if(C[n][0]===k){ el.style.fill=PROV[k].hex; learnLabel(n); } });
     info(`<div style="display:flex;gap:12px;align-items:flex-start"><svg viewBox="0 0 40 48" width="46" height="55" aria-hidden="true" style="flex:none">${crestSVG(k)}</svg><div><h4 style="color:${PROV[k].hex}">${PROV[k].name} <span style="font-size:15px;color:var(--ink-soft)">· in Irish: ${PROV[k].ga}</span></h4><p>${PROV_FACT[k]}</p></div></div>`);
