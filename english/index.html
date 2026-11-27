@@ -521,6 +521,22 @@ mark.tw{background:color-mix(in srgb,var(--tw) 30%,#fff);border-bottom:4px solid
 .hi{color:#e5604e;background:#fff4cf;padding:0 3px;border-radius:4px}
 @media (max-width:560px){.ostory li{font-size:16px}.ocard{font-size:15px}}
 .opts:has(.ocards){display:block;width:100%}.ocards.pics{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+mark.chg{background:#ffe066;color:#16324f;border-radius:5px;padding:0 2px;box-shadow:inset 0 -3px 0 #f2b705}
+s.gone{color:#e5604e;text-decoration-thickness:3px}
+u.says{text-decoration:none;color:#1d7a4c;border-bottom:4px solid #1d7a4c}
+.rbig{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px;background:#fff8dc;border:3px solid #ffd34d;border-radius:16px;padding:14px 16px;margin:0 0 14px;font-size:40px;font-weight:800;letter-spacing:.5px}
+.rbig .rfrom{color:#4a5d70;font-weight:700}.rbig .rarr{color:#e5604e}
+.rex>button{background:#fff;border:2px solid #e3e7ec;border-radius:12px;padding:10px;text-align:center;font:inherit;color:inherit;cursor:pointer}
+.rex>button.on{border-color:#16324f;background:#eaf3ff;box-shadow:0 0 0 2px #16324f inset}
+.rex>button:focus-visible,.ptab tr:focus-visible{outline:3px solid #2b7bd6;outline-offset:2px}
+.rnot{margin-top:14px;border-top:2px dashed #e3e7ec;padding-top:12px}
+.rnot h5{margin:0 0 8px;font-size:18px;color:#16324f}
+.rnot>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.rnot>div>div{background:#f4f6f9;border-radius:12px;padding:8px 10px}
+.rnot span{color:#4a5d70}.rnot b{font-size:20px}.rnot small{display:block;color:#4a5d70;font-size:14px;margin-top:2px}
+.ptab tr[data-p]{cursor:pointer}.ptab small.same{color:#1d7a4c;font-weight:700}
+@media (max-width:560px){.rbig{font-size:28px;gap:8px;padding:10px}}
+@media (max-width:560px){.rex{grid-template-columns:repeat(3,1fr);gap:6px}.rex>button{padding:6px 4px}.rex b{font-size:18px}.rex span{font-size:12px}.rnot>div{grid-template-columns:1fr 1fr;gap:6px}.rnot b{font-size:17px}}
 
 .pill[hidden]{display:none}a.pill{text-decoration:none;color:var(--ink)}
 </style>
@@ -677,15 +693,22 @@ const HOMO_GROUPS=[[['their','belongs to them: their coats'],['there','a place: 
   [['see','with your eyes: I see you'],['sea','the ocean: swim in the sea']]];
 // spelling rules: each example = [start word, right, wrong1, wrong2, ending added ('' = which spelling is right)]
 const RULES=[
- {k:'magic',t:'Magic e',lv:'jr',d:'Put a silent e on the end and the vowel says its name.',ex:[['hop','hope','hoep','hopp','e'],['kit','kite','kiet','kitt','e'],['cub','cube','cueb','cubb','e'],['tap','tape','taep','tapp','e'],['pin','pine','pien','pinn','e'],['not','note','noet','nott','e']]},
- {k:'double',t:'Double it',d:'A short vowel and one consonant at the end? Double the consonant before -ing or -ed.',ex:[['run','running','runing','runeing','ing'],['hop','hopped','hoped','hopt','ed'],['swim','swimming','swiming','swimeing','ing'],['stop','stopped','stoped','stopt','ed'],['sit','sitting','siting','siteing','ing'],['clap','clapped','claped','clapt','ed']]},
- {k:'drope',t:'Drop the e',d:'A word ending in a silent e drops the e before -ing.',ex:[['make','making','makeing','makking','ing'],['hope','hoping','hopeing','hopping','ing'],['ride','riding','rideing','ridding','ing'],['write','writing','writeing','writting','ing'],['smile','smiling','smileing','smilling','ing'],['dance','dancing','danceing','dansing','ing']]},
- {k:'yi',t:'y to i',d:'A consonant then y? Change the y to i before -ly, -ed, -er or -est.',ex:[['happy','happily','happyly','happly','ly'],['cry','cried','cryed','crid','ed'],['easy','easily','easyly','easly','ly'],['carry','carried','carryed','caried','ed'],['funny','funnier','funnyer','funier','er'],['busy','busiest','busyest','busest','est']]},
- {k:'ful',t:'-ful has one l',d:'When "full" goes on the end of a word, it loses an l.',ex:[['help','helpful','helpfull','helpfol','ful'],['care','careful','carefull','carful','ful'],['hope','hopeful','hopefull','hopful','ful'],['play','playful','playfull','playfal','ful'],['thank','thankful','thankfull','thankfol','ful'],['wonder','wonderful','wonderfull','wondaful','ful']]},
- {k:'ie',t:'i before e',d:'i before e, except after c, when it makes an "ee" sound. Watch out for odd ones like weird!',ex:[['','piece','peice','piese',''],['','field','feild','fild',''],['','chief','cheif','cheef',''],['','receive','recieve','receeve',''],['','ceiling','cieling','ceeling',''],['','weird','wierd','weerd','']]},
+ {k:'magic',t:'Magic e',lv:'jr',d:'Put a silent e on the end of a short word and the vowel says its name.',ex:[['hop','hope','hoep','hopp','e'],['kit','kite','kiet','kitt','e'],['cub','cube','cueb','cubb','e'],['tap','tape','taep','tapp','e'],['pin','pine','pien','pinn','e'],['not','note','noet','nott','e']],
+  not:[['hop','hop','No e, so the o is short: hop.'],['kit','kit','No e, so the i is short: kit.'],['hope','hope','You can\'t hear the e. It\'s silent!']],nt:'Without the magic e'},
+ {k:'double',t:'Double it',d:'A short word with a short vowel and one consonant at the end? Double the last letter before an ending that starts with a vowel (-ing, -ed, -er, -est).',ex:[['run','running','runing','runeing','ing'],['hop','hopped','hoped','hopt','ed'],['swim','swimming','swiming','swimeing','ing'],['stop','stopped','stoped','stopt','ed'],['sit','sitting','siting','siteing','ing'],['clap','clapped','claped','clapt','ed'],['big','biggest','bigest','bigeest','est']],
+  not:[['jump','jumping','It ends in two consonants (m, p).'],['rain','raining','It has two vowels together (a, i).'],['box','boxing','Never double x, w or y.'],['sad','sadly','-ly starts with a consonant.']]},
+ {k:'drope',t:'Drop the e',d:'A word ending in a silent e drops the e before an ending that starts with a vowel (-ing, -ed, -er). Keep the e if the ending starts with a consonant.',ex:[['make','making','makeing','makking','ing'],['hope','hoping','hopeing','hopping','ing'],['ride','riding','rideing','ridding','ing'],['write','writing','writeing','writting','ing'],['smile','smiling','smileing','smilling','ing'],['dance','dancing','danceing','dansing','ing'],['bake','baker','bakeer','bakker','er'],['love','loved','loveed','lovd','ed']],
+  not:[['hope','hopeful','-ful starts with a consonant, so keep the e.'],['safe','safely','-ly starts with a consonant, so keep the e.'],['see','seeing','The e isn\'t silent: ee says its name.']]},
+ {k:'yi',t:'y to i',d:'A consonant then y? Change the y to i before an ending (-ly, -ed, -er, -est, -ness). Keep the y before -ing.',ex:[['happy','happily','happyly','happly','ly'],['cry','cried','cryed','crid','ed'],['easy','easily','easyly','easly','ly'],['carry','carried','carryed','caried','ed'],['funny','funnier','funnyer','funier','er'],['busy','busiest','busyest','busest','est'],['happy','happiness','happyness','hapiness','ness']],
+  not:[['cry','crying','Keep the y before -ing, or you get two i\'s.'],['play','played','A vowel then y: keep the y.'],['enjoy','enjoyment','A vowel then y: keep the y.']]},
+ {k:'ful',t:'-ful has one l',d:'When "full" goes on the end of a word, it loses an l.',ex:[['help','helpful','helpfull','helpfol','ful'],['care','careful','carefull','carful','ful'],['hope','hopeful','hopefull','hopful','ful'],['play','playful','playfull','playfal','ful'],['thank','thankful','thankfull','thankfol','ful'],['wonder','wonderful','wonderfull','wondaful','ful']],
+  not:[['full','full','On its own, full keeps both l\'s.'],['beauty','beautiful','y to i as well: beauty → beautiful.'],['help','helpfully','Add -ly and you get two l\'s: helpfully.']]},
+ {k:'ie',t:'i before e',d:'i before e, except after c, when it makes an "ee" sound. When it says "ay", it\'s ei.',ex:[['','piece','peice','piese',''],['','field','feild','fild',''],['','chief','cheif','cheef',''],['','receive','recieve','receeve',''],['','ceiling','cieling','ceeling',''],['','eight','ieght','eigth',''],['','neighbour','nieghbour','naybour','']],
+  n:['ie says "ee": a piece of pie.','ie says "ee": i before e.','ie says "ee": i before e.','After c, it\'s ei: receive.','After c, it\'s ei: ceiling.','It says "ay", so it\'s ei: eight.','It says "ay", so it\'s ei: neighbour.'],
+  not:[['','weird','Odd one out: weird is weird!'],['','seize','Odd one out: seize.'],['','either','Odd ones out: either and neither.'],['','their','Odd one out: their.']],nt:'Odd ones out'},
 ];
 // plurals: [singular, plural, wrong1, wrong2, rule]
-const PLURALS=[['baby','babies','babys','babyes','Consonant + y: change y to i and add -es.'],['leaf','leaves','leafs','leavs','Many words ending in f change to -ves.'],['box','boxes','boxs','boxies','Words ending in x, s, sh or ch add -es.'],['child','children','childs','childes','Some plurals are irregular.'],['tooth','teeth','tooths','toothes','Some plurals change the vowels.'],['church','churches','churchs','churchies','Words ending in ch add -es.'],['day','days','daies','dayes','Vowel + y: just add -s.'],['mouse','mice','mouses','mices','Some plurals are irregular.']];
+const PLURALS=[['cat','cats','cates','caties','Most words: just add -s.'],['day','days','daies','dayes','Vowel + y: just add -s.'],['box','boxes','boxs','boxies','Words ending in s, x, sh, ch or z add -es.'],['church','churches','churchs','churchies','Words ending in s, x, sh, ch or z add -es.'],['dish','dishes','dishs','dishies','Words ending in s, x, sh, ch or z add -es.'],['bus','buses','buss','busies','Words ending in s, x, sh, ch or z add -es.'],['baby','babies','babys','babyes','Consonant + y: change y to i and add -es.'],['berry','berries','berrys','berryes','Consonant + y: change y to i and add -es.'],['leaf','leaves','leafs','leavs','Many words ending in f change the f to v and add -es.'],['knife','knives','knifes','knivs','Words ending in fe change to -ves.'],['roof','roofs','rooves','roofes','Some f words just add -s.'],['potato','potatoes','potatos','potatoe','Some words ending in o add -es.'],['piano','pianos','pianoes','pianose','Other o words just add -s.'],['child','children','childs','childes','Some plurals are irregular.'],['mouse','mice','mouses','mices','Some plurals are irregular.'],['tooth','teeth','tooths','toothes','Some plurals change the vowels.'],['sheep','sheep','sheeps','sheepes','Some words stay the same.']];
 
 // ---------- Word Play ----------
 // rhymes (junior): [word, emoji, rhymes...]
@@ -992,10 +1015,30 @@ function playRead(){
 // =====================================================================
 // SPELL IT
 // =====================================================================
+// highlight what changes when an ending is added
+const VOW='aeiou';
+function ruleParts(r,x){ const [b,w,,,end]=x, M=t=>`<mark class="chg">${t}</mark>`, S=t=>`<s class="gone">${t}</s>`;
+  if(r.k==='magic'){ const v=b.search(/[aeiou](?=[^aeiou]*$)/); return {from:b, to:`${w.slice(0,v)}<u class="says">${w[v]}</u>${w.slice(v+1,-1)}${M('e')}`}; }
+  if(r.k==='double') return {from:`${b} + ${end}`, to:`${b}${M(b.slice(-1))}${end}`};
+  if(r.k==='drope') return {from:`${b.slice(0,-1)}${S('e')} + ${end}`, to:`${w.slice(0,-end.length)}${M(end)}`};
+  if(r.k==='yi') return {from:`${b.slice(0,-1)}${S('y')} + ${end}`, to:`${b.slice(0,-1)}${M('i')}${w.slice(b.length)}`};
+  if(r.k==='ful') return {from:`${b} + full`, to:`${w.slice(0,-3)}fu${M('l')}`};
+  const i=w.search(/ie|ei/), c=i>0&&w[i-1]==='c';
+  return {from:'', to:`${w.slice(0,c?i-1:i)}${c?'<u class="says">c</u>':''}${M(w.slice(i,i+2))}${w.slice(i+2)}`}; }
+function ruleSay(r,x,j){ const [b,w,,,end]=x, last=b.slice(-1);
+  if(r.k==='magic'){ const v=b.match(/[aeiou](?=[^aeiou]*$)/)[0]; return `Add a magic e to <b>${b}</b> and the <b>${v}</b> says its name: <b>${w}</b>.`; }
+  if(r.k==='double'){ const v=b.match(/[aeiou]/)[0]; return `<b>${b}</b> is short, has a short <b>${v}</b> and ends in one <b>${last}</b>. -${end} starts with a vowel, so double the ${last}: <b>${w}</b>.`; }
+  if(r.k==='drope') return `<b>${b}</b> ends in a silent e, and -${end} starts with a vowel. Drop the e: <b>${w}</b>.`;
+  if(r.k==='yi') return `<b>${b}</b> ends in a consonant then y. Change the y to i before -${end}: <b>${w}</b>.`;
+  if(r.k==='ful') return `${b} + full → <b>${w}</b>. Only one l at the end.`;
+  return `<b>${w}</b>: ${r.n[j]}`; }
+function pluralParts(x){ const [a,b]=x; let p=0; while(p<a.length&&p<b.length&&a[p]===b[p]) p++;
+  if(a===b) return {from:a,to:`${b} <small class="same">(the same!)</small>`};
+  return {from:`${a.slice(0,p)}${a.slice(p)?`<s class="gone">${a.slice(p)}</s>`:''}`, to:`${b.slice(0,p)}<mark class="chg">${b.slice(p)}</mark>`}; }
 function learnSpell(){
   const tabs=[{k:'fam',t:'🐣 Word families'},{k:'tricky',t:'🦅 Tricky words'},{k:'homo',t:'🦅 Sound-alikes'},{k:'plural',t:'🦅 Plurals'},{k:'rules',t:'✏️ Spelling rules'}];
-  const ex=[...FAMILIES.map((_,i)=>['fam',i]),...SPELL_SR.map((_,i)=>['tricky',i]),...HOMO_GROUPS.map((_,i)=>['homo',i]),...PLURALS.map((_,i)=>['plural',i]),...RULES.map((_,i)=>['rules',i])];
-  tabbed('Spelling tricks for every class. Word families help younger children; older children learn tricky words, sound-alikes and plurals.',tabs,(k,sub)=>{ sub=sub||0;
+  const ex=[...FAMILIES.map((_,i)=>['fam',i]),...SPELL_SR.map((_,i)=>['tricky',i]),...HOMO_GROUPS.map((_,i)=>['homo',i]),...PLURALS.map((_,i)=>['plural',i]),...RULES.flatMap((r,i)=>r.ex.map((_,j)=>['rules',[i,j]]))];
+  tabbed('Spelling tricks for every class. Word families help younger children; older children learn tricky words, sound-alikes, plurals and spelling rules.',tabs,(k,sub)=>{ sub=sub||0;
     if(k==='fam'){ $('#lc').innerHTML=`<div class="ecard"><div class="fams">${FAMILIES.map(([e,ws],i)=>`<div class="fam ${i===sub?'on':''}"><h4>${e}</h4>${ws.map(w=>`<span>${w.slice(0,w.length-e.length+1)}<b>${e.slice(1)}</b></span>`).join('')}</div>`).join('')}</div></div>`;
       return say(`Words in the <b>${FAMILIES[sub][0]}</b> family all end the same way: ${FAMILIES[sub][1].join(', ')}. Change the first letter to make a new word!`); }
     if(k==='tricky'){ $('#lc').innerHTML=`<div class="ecard"><div class="tricky">${SPELL_SR.map((x,i)=>`<div class="${i===sub?'on':''}"><b>${x[0]}</b><small>not <s>${x[1]}</s></small></div>`).join('')}</div></div>`;
@@ -1003,15 +1046,21 @@ function learnSpell(){
     if(k==='homo'){ const G=HOMO_GROUPS;
       $('#lc').innerHTML=`<div class="ecard"><div class="hgroups">${G.map((g,gi)=>`<div class="hgroup ${gi===sub?'on':''}">${g.map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>`).join('')}</div></div>`;
       return say(`These sound the same but mean different things: <b>${G[sub].map(x=>x[0]).join('</b>, <b>')}</b>.`); }
-    if(k==='rules'){ const r=RULES[sub];
-      $('#lc').innerHTML=`<div class="ecard"><div class="rtabs">${RULES.map((x,i)=>`<button class="btn small ${i===sub?'on':''}" data-r="${i}">${x.lv==='jr'?'🐣':'🦅'} ${x.t}</button>`).join('')}</div>
-        <div class="rule"><h4>${r.t}</h4><p>${r.d}</p><div class="rex">${r.ex.map(e=>e[0]?`<div><span>${e[0]}${e[4]==='e'?'':' + '+e[4]}</span><b>${e[1]}</b></div>`:`<div><b>${e[1]}</b>${e[1]==='weird'?'<small>odd one out</small>':''}</div>`).join('')}</div></div></div>`;
-      $$('[data-r]').forEach(b=>b.onclick=()=>{ tone([620],.04); const i=+b.dataset.r; const bar=$('.exbar'); learnSpellRule(i); });
-      return say(`<b>${r.t}:</b> ${r.d} For example: <b>${r.ex[0][0]?r.ex[0][0]+' → '+r.ex[0][1]:r.ex[0][1]}</b>.`); }
-    $('#lc').innerHTML=`<div class="ecard"><table class="ptab"><tr><th>One</th><th>More than one</th><th>Rule</th></tr>${PLURALS.map((x,i)=>`<tr class="${i===sub?'on':''}"><td>${x[0]}</td><td><b>${x[1]}</b></td><td>${x[4]}</td></tr>`).join('')}</table></div>`;
+    if(k==='rules'){ const [ri,j]=Array.isArray(sub)?sub:[sub,0], r=RULES[ri], x=r.ex[j], cur=ruleParts(r,x);
+      $('#lc').innerHTML=`<div class="ecard"><div class="rtabs">${RULES.map((y,i)=>`<button class="btn small ${i===ri?'on':''}" data-r="${i}">${y.lv==='jr'?'🐣':'🦅'} ${y.t}</button>`).join('')}</div>
+        <div class="rule"><h4>${r.t}</h4><p>${r.d}</p>
+          <div class="rbig">${cur.from?`<span class="rfrom">${cur.from}</span><span class="rarr">→</span>`:''}<span class="rto">${cur.to}</span></div>
+          <div class="rex">${r.ex.map((e,i)=>{ const q=ruleParts(r,e); return `<button class="${i===j?'on':''}" data-x="${i}">${q.from?`<span>${q.from}</span>`:''}<b>${q.to}</b></button>`; }).join('')}</div>
+          <div class="rnot"><h5>${r.nt||'But not when…'}</h5><div>${r.not.map(([f,t,why])=>`<div>${f&&f!==t?`<span>${f} → </span>`:''}<b>${t}</b><small>${why}</small></div>`).join('')}</div></div></div></div>`;
+      $$('[data-r]').forEach(b=>b.onclick=()=>{ tone([620],.04); window.exJump(e=>e[0]==='rules'&&e[1][0]===+b.dataset.r&&e[1][1]===0); });
+      $$('[data-x]').forEach(b=>b.onclick=()=>{ tone([620],.04); window.exJump(e=>e[0]==='rules'&&e[1][0]===ri&&e[1][1]===+b.dataset.x); });
+      return say(ruleSay(r,x,j)); }
+    $('#lc').innerHTML=`<div class="ecard"><table class="ptab"><tr><th>One</th><th>More than one</th><th>Rule</th></tr>${PLURALS.map((x,i)=>{ const q=pluralParts(x); return `<tr class="${i===sub?'on':''}" data-p="${i}"><td>${q.from}</td><td><b>${q.to}</b></td><td>${x[4]}</td></tr>`; }).join('')}</table></div>`;
+    $$('[data-p]').forEach(t=>t.onclick=()=>window.exJump(e=>e[0]==='plural'&&e[1]===+t.dataset.p));
+    $('.ptab tr.on')?.scrollIntoView({block:'nearest'});
     say(`<b>${PLURALS[sub][0]} → ${PLURALS[sub][1]}</b>. ${PLURALS[sub][4]}`);
-  },ex,([k,i])=>k==='fam'?`Family ${FAMILIES[i][0]}`:k==='tricky'?SPELL_SR[i][0]:k==='homo'?HOMO_GROUPS[i].map(x=>x[0]).join(' / '):k==='rules'?`Rule: ${RULES[i].t}`:`${PLURALS[i][0]} → ${PLURALS[i][1]}`);
-  window.learnSpellRule=i=>{ window.exJump(e=>e[0]==='rules'&&e[1]===i); };
+  },ex,([k,i])=>k==='fam'?`Family ${FAMILIES[i][0]}`:k==='tricky'?SPELL_SR[i][0]:k==='homo'?HOMO_GROUPS[i].map(x=>x[0]).join(' / '):k==='rules'?`${RULES[i[0]].t}: ${RULES[i[0]].ex[i[1]][1]}`:`${PLURALS[i][0]} → ${PLURALS[i][1]}`);
+  window.learnSpellRule=i=>{ window.exJump(e=>e[0]==='rules'&&e[1][0]===i&&e[1][1]===0); };
 }
 function playSpell(){
   const N=jr()?8:10;
