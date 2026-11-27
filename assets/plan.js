@@ -122,7 +122,7 @@
     if (home && !key) {
       key = document.createElement('a'); key.className = 'pill lskey';
       key.href = '/unlock/?back=' + encodeURIComponent(location.pathname);
-      home.parentNode.insertBefore(key, home.parentNode.firstElementChild);
+      var pills = home.parentNode.querySelectorAll(':scope > .pill'); home.parentNode.insertBefore(key, pills[0] || home);
     }
     if (key) {
       var st = LS.unlocked ? 'on' : 'off';
