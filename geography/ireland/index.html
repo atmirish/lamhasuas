@@ -1160,7 +1160,7 @@ function playFocal(){
     $('#rk').textContent = R.kind==='word' ? 'Match the Irish word to its meaning' : 'Match the Irish county name to the English one';
     $('#q').innerHTML = R.kind==='word' ? 'Words in place names 🗺️' : 'County names as Gaeilge 🇮🇪';
     const left = shuffle(R.items).map(it=>{ const k=R.kind==='word'?it.ga:it; return `<button class="mt ga" data-k="${k}" data-side="ga">${R.kind==='word'?it.ga:C[it][1]}</button>`; });
-    const right = shuffle(R.items).map(it=>{ const k=R.kind==='word'?it.ga:it; return `<button class="mt" data-k="${k}" data-side="en">${R.kind==='word'?`${junior?it.em+' ':''}${it.en}`:label(it)}</button>`; });
+    const right = shuffle(R.items).map(it=>{ const k=R.kind==='word'?it.ga:it; return `<button class="mt" data-k="${k}" data-side="en"${R.kind==='county'?' data-noi18n':''}>${R.kind==='word'?`${junior?it.em+' ':''}${it.en}`:label(it)}</button>`; });
     $('#match').innerHTML = left.map((l,i)=>l+right[i]).join('');
     say(r===0?'Tap an Irish word, then tap the English word that matches it!':'Next round. Ar aghaidh linn! (Off we go!)','happy');
     $('#match').querySelectorAll('.mt').forEach(b=>b.onclick=()=>pick(b));
@@ -1175,7 +1175,7 @@ function playFocal(){
       const k=a.dataset.k; a.classList.add('done'); b.classList.add('done'); yay(); done++;
       if(!missed.has(k)) score++;
       if(R.kind==='word'){ const w=WORDS.find(x=>x.ga===k); showWordExamples(w); say(`<b>${w.ga}</b> = ${w.en} ${w.em}. ${w.tip} 📍 See it on the map!`,'happy'); }
-      else { fillCounty(k, PROV[C[k][0]].hex); addLabel(k); discover(k); say(`<b>${C[k][1]}</b> is the Irish for <b>${label(k)}</b>! ${praise()}`,'happy'); }
+      else { fillCounty(k, PROV[C[k][0]].hex); addLabel(k); discover(k); say(`<b>${C[k][1]}</b> is the Irish for <b data-noi18n>${label(k)}</b>! ${praise()}`,'happy'); }
       if(done===R.items.length) setTimeout(next, 1400);
     } else {
       nope(); [a,b].forEach(x=>{x.classList.remove('shake'); void x.offsetWidth; x.classList.add('shake');});
