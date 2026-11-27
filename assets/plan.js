@@ -49,7 +49,7 @@
     '.lsschool{position:fixed;left:12px;bottom:12px;z-index:40;background:#fff;color:var(--ink,#16324f);border:3px solid var(--ink,#16324f);border-radius:999px;box-shadow:0 3px 0 var(--ink,#16324f);padding:6px 12px;font-weight:700;font-size:14px;max-width:calc(100vw - 24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}' +
     '@media print{.lsschool{display:none}}' +
     (/\.pages\.dev$/.test(location.hostname) ? '.lsschool{bottom:44px}' : '') +
-    'a.pill.lskey{text-decoration:none;color:var(--ink,#16324f);font-size:20px;line-height:1;min-width:0;justify-content:center}a.pill.lskey[data-st=on]{background:#bfe8c4}' +
+    'a.pill.lskey{text-decoration:none;color:var(--ink,#16324f);font-size:20px;line-height:1;min-width:0;justify-content:center;gap:6px}a.pill.lskey[data-st=on]{background:#bfe8c4}a.pill.lskey .lskt{font-size:15px;font-weight:700;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media (max-width:900px){a.pill.lskey .lskt{max-width:110px}}@media (max-width:760px){a.pill.lskey .lskt{display:none}}' +
     '.modeswitch button.lslocked::after,#ready.lslocked::after,#playNow.lslocked::after{content:" \\1F512";font-size:.8em}';
   document.head.appendChild(css);
 
@@ -117,11 +117,7 @@
       s.textContent = want === 'free' ? 'Free' : '🔒 School plan';
       host.appendChild(s);
     });
-    var lab = document.querySelector('.lsschool');
-    if (LS.unlocked && LS.school) {
-      if (!lab) { lab = document.createElement('div'); lab.className = 'lsschool'; lab.setAttribute('role', 'note'); document.body.appendChild(lab); }
-      var t = '🔓 Unlocked for ' + LS.school; if (lab.textContent !== t) lab.textContent = t;
-    } else if (lab) lab.remove();
+    var lab = document.querySelector('.lsschool'); if (lab) lab.remove();
     var home = document.getElementById('homeTop'), key = document.querySelector('.lskey');
     if (home && !key) {
       key = document.createElement('a'); key.className = 'pill lskey';
@@ -132,7 +128,8 @@
       var st = LS.unlocked ? 'on' : 'off';
       if (key.dataset.st !== st) {
         key.dataset.st = st;
-        key.innerHTML = '<span aria-hidden="true">' + (LS.unlocked ? '🔓' : '🔒') + '</span>';
+        key.innerHTML = '<span aria-hidden="true">' + (LS.unlocked ? '🔓' : '🔒') + '</span>' + (LS.unlocked && LS.school ? '<span class="lskt"></span>' : '');
+        var kt = key.querySelector('.lskt'); if (kt) kt.textContent = LS.school;
         var lbl = LS.unlocked ? ('Unlocked' + (LS.school ? ' for ' + LS.school : '') + '. Press to lock this device') : 'Unlock with a class code';
         key.setAttribute('aria-label', lbl); key.title = lbl;
       }
