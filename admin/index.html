@@ -148,7 +148,7 @@ function load(){
     if(!j.ok){$('#mList').className='msg no';$('#mList').textContent=j.reason==='signin'?'Sign in again.':"Couldn't load the codes.";return}
     if(!j.codes.length){$('#rows').innerHTML='<tr><td colspan="7">No schools yet. Add one above.</td></tr>';return}
     $('#rows').innerHTML=j.codes.map(function(r){
-      return '<tr><td class="code">'+esc(r.code)+'</td><td><b>'+esc(r.school)+'</b>'+(r.roll?'<br><small>Roll '+esc(r.roll)+'</small>':'')+(r.email?'<br><small>'+esc(r.email)+'</small>':'')+'</td>'+
+      return '<tr><td class="code">'+esc(r.code)+'</td><td><b>'+esc(r.school)+'</b>'+(r.teacher?'<br><small>Teacher: '+esc(r.teacher)+'</small>':'')+(r.roll?'<br><small>Roll '+esc(r.roll)+'</small>':'')+(r.order?'<br><small>'+esc(r.note||'Bought online')+'</small>':'')+(r.email?'<br><small>'+esc(r.email)+'</small>':'')+'</td>'+
         '<td>'+esc(PLAN[r.plan]||r.plan)+'</td><td>'+(r.devices||0)+(r.limit?' of '+r.limit:'')+(r.lastUsed?'<br><small>last '+esc(r.lastUsed)+'</small>':'')+'</td>'+
         '<td>'+esc(r.expires||'')+'</td><td>'+status(r,j.today)+(r.hasManagerKey?'':'<br><small>No manager key</small>')+(r.replaced?'<br><small>Replaced '+esc(r.replaced)+' on '+esc(r.changed||'')+'</small>':'')+'</td>'+
         '<td><div class="acts"><button class="btn small" data-a="toggle" data-c="'+esc(r.code)+'" data-on="'+(r.active!==false)+'">'+(r.active===false?'Switch on':'Switch off')+'</button>'+

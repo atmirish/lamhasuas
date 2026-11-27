@@ -66,7 +66,7 @@
       '<input id="lsCode" placeholder="ABCD-1234" maxlength="12" autocapitalize="characters" spellcheck="false" required>' +
       '<button class="btn primary" id="lsGo" type="submit">Unlock</button></form>' +
       '<p class="lsmsg" id="lsMsg" role="status" aria-live="polite"></p>' +
-      '<a class="lsprice" href="/schools/">See school plans and prices</a></details></div>');
+      '<a class="lsprice" href="/schools/">See teacher and school plans</a></details></div>');
     var box = document.getElementById('modalBox');
     box.querySelector('#lsLearn').onclick = function(){ closeModal(); };
     box.querySelectorAll('[data-lsgo]').forEach(function(b){ b.onclick = function(){ closeModal(); window.openGame(b.dataset.lsgo); }; });
