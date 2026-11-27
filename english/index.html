@@ -1121,7 +1121,7 @@ function playSpell(){
       $('#q').innerHTML='Spell the word!'; $('#vis').innerHTML=`${pic(e,100)}<div class="slots">${[...w].map(()=>'<span class="slot"></span>').join('')}</div>`;
       $('#opts').innerHTML=`<div class="tilerow">${tiles.map((c,j)=>`<button class="ltile tbtn" data-j="${j}">${c}</button>`).join('')}</div><button class="btn small" id="undo">⌫ Undo</button>`;
       say(`It has <b>${w.length}</b> letters.`);
-      const draw=()=>$$('.slot').forEach((s,j)=>s.textContent=got[j]?tiles[got[j]]:'');
+      const draw=()=>$$('.slot').forEach((s,j)=>s.textContent=got[j]!==undefined?tiles[got[j]]:'');
       $$('.tbtn').forEach(b=>b.onclick=()=>{ if(got.length>=w.length) return; const j=+b.dataset.j; got.push(j); b.disabled=true; tone([600],.04); draw();
         if(got.length===w.length){ const ans=got.map(g=>tiles[g]).join(''), ok=ans===w; $$('.tbtn').forEach(x=>x.disabled=true); $('#undo').disabled=true;
           $('.slots').classList.add(ok?'good':'bad'); if(ok){ yay(); say(`Yes! <b>${w}</b>`); } else { nope(); say(`It's spelled <b>${w}</b>.`); setTimeout(()=>{ $$('.slot').forEach((s,j)=>s.textContent=w[j]); },600); }
