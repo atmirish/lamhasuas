@@ -1,7 +1,7 @@
 import { norm, findCode, usable, json, countDevices, managerHash, same, newCode, deleteDevices, today } from '../_auth.js';
 
 // Manage my school: the principal sends the class code and the school manager key.
-// POST {code, key, action: 'info' | 'lockall' | 'newcode'}
+// POST {code, key, action: 'info' | 'lockall' | 'newcode' | 'lang', lang: 'en' | 'ga'}
 export async function onRequestPost({ request, env }) {
   if (!env.LS_KV) return json({ ok: false, reason: 'unavailable' }, 503);
   let b = {};
@@ -13,11 +13,16 @@ export async function onRequestPost({ request, env }) {
     return json({ ok: false, reason: 'wrong' }, 401);
   }
   const info = async (r, c) => ({ ok: true, code: c, school: r.school, devices: await countDevices(env, c), limit: r.limit || 0,
-    expires: r.expires || '', lastUsed: r.lastUsed || '', status: usable(r), plan: r.plan || '' });
+    expires: r.expires || '', lastUsed: r.lastUsed || '', status: usable(r), plan: r.plan || '', lang: r.lang === 'ga' ? 'ga' : 'en' });
   if (b.action === 'lockall') {
     await deleteDevices(env, code); rec.devices = 0;
     await env.LS_KV.put('code:' + code, JSON.stringify(rec));
     return json({ ...(await info(rec, code)), done: 'lockall' });
+  }
+  if (b.action === 'lang') {
+    rec.lang = b.lang === 'ga' ? 'ga' : 'en';
+    await env.LS_KV.put('code:' + code, JSON.stringify(rec));
+    return json({ ...(await info(rec, code)), done: 'lang' });
   }
   if (b.action === 'newcode') {
     if (rec.active === false) return json({ ok: false, reason: 'off' }, 403);

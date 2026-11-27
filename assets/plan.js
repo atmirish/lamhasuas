@@ -18,7 +18,7 @@
   var LS = window.LSPLAN = { free: free, unlocked: false, cur: null };
   var ready = fetch('/api/status', { cache: 'no-store', credentials: 'same-origin' })
     .then(function(r){ return r.ok ? r.json() : { unlocked: false }; })
-    .then(function(j){ LS.unlocked = !!j.unlocked; LS.school = j.school || ''; decorate(); })
+    .then(function(j){ LS.unlocked = !!j.unlocked; LS.school = j.school || ''; if (window.LSLANG) LSLANG.school(j.unlocked ? j.lang : null); decorate(); })
     .catch(function(){ LS.unlocked = false; });
 
   function locked(key){ return !LS.unlocked && free.indexOf(key) < 0 && key !== 'passport'; }

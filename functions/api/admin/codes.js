@@ -27,7 +27,7 @@ export async function onRequest({ request, env }) {
     const mkey = newManagerKey();
     const rec = { code, school, roll: clean(b.roll, 12).toUpperCase(), email: clean(b.email, 120), plan: clean(b.plan, 20) || 'school',
       limit: Math.max(0, Math.min(5000, parseInt(b.limit, 10) || 0)), devices: 0, active: true,
-      expires: /^\d{4}-\d{2}-\d{2}$/.test(b.expires || '') ? b.expires : nextAugust31(), created: today(), note: clean(b.note, 200), mgrHash: await managerHash(env, mkey) };
+      expires: /^\d{4}-\d{2}-\d{2}$/.test(b.expires || '') ? b.expires : nextAugust31(), created: today(), note: clean(b.note, 200), lang: b.lang === 'ga' ? 'ga' : 'en', mgrHash: await managerHash(env, mkey) };
     await env.LS_KV.put('code:' + code, JSON.stringify(rec));
     return json({ ok: true, code: safe(rec), managerKey: mkey });
   }
@@ -35,6 +35,7 @@ export async function onRequest({ request, env }) {
     const code = norm(b.code), rec = await env.LS_KV.get('code:' + code, 'json');
     if (!rec) return json({ ok: false, reason: 'No such code' }, 404);
     if ('active' in b) rec.active = !!b.active;
+    if ('lang' in b) rec.lang = b.lang === 'ga' ? 'ga' : 'en';
     if ('limit' in b) rec.limit = Math.max(0, Math.min(5000, parseInt(b.limit, 10) || 0));
     if ('expires' in b && /^\d{4}-\d{2}-\d{2}$/.test(b.expires)) rec.expires = b.expires;
     if ('school' in b && clean(b.school, 80)) rec.school = clean(b.school, 80);

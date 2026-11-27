@@ -83,6 +83,7 @@ textarea{width:100%;box-sizing:border-box;min-height:170px;font:15px/1.45 var(--
               </select></div>
             <div><label for="nLimit">Device limit</label><input id="nLimit" type="number" min="0" max="5000" value="100"><p class="hint">0 means no limit.</p></div>
             <div><label for="nExp">Works until</label><input id="nExp" type="date"></div>
+            <div><label for="nLang">Language</label><select id="nLang"><option value="en" selected>English</option><option value="ga">Gaeilge (Irish-medium school)</option></select></div>
           </div>
           <p style="margin:14px 0 0"><button class="btn primary" type="submit">Create code</button></p>
           <p class="msg" id="mNew" role="status"></p>
@@ -175,7 +176,7 @@ function emailText(code,school,exp,mkey){
 function showEmail(code,school,exp,mkey){$('#newBox').hidden=false;$('#newSchool').textContent=school;$('#newCode').textContent=code;$('#newKeyLine').hidden=!mkey;$('#newKey').textContent=mkey||'';$('#noKeyLine').hidden=!!mkey;$('#newEmail').value=emailText(code,school,exp,mkey);$('#mCopy').textContent='';$('#newBox').scrollIntoView({behavior:'smooth',block:'center'})}
 $('#copyEmail').onclick=function(){var t=$('#newEmail');t.select();(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(function(){$('#mCopy').className='msg ok';$('#mCopy').textContent='Copied'}).catch(function(){document.execCommand('copy');$('#mCopy').className='msg ok';$('#mCopy').textContent='Copied'})};
 $('#fNew').onsubmit=function(e){e.preventDefault();$('#mNew').className='msg';$('#mNew').textContent='Creating…';
-  api('/api/admin/codes',{method:'POST',body:JSON.stringify({action:'create',school:$('#nSchool').value,roll:$('#nRoll').value,email:$('#nEmail').value,plan:$('#nPlan').value,limit:$('#nLimit').value,expires:$('#nExp').value})}).then(function(j){
+  api('/api/admin/codes',{method:'POST',body:JSON.stringify({action:'create',school:$('#nSchool').value,roll:$('#nRoll').value,email:$('#nEmail').value,plan:$('#nPlan').value,limit:$('#nLimit').value,expires:$('#nExp').value,lang:$('#nLang').value})}).then(function(j){
     if(!j.ok){$('#mNew').className='msg no';$('#mNew').textContent=j.reason||"Couldn't create the code.";return}
     $('#mNew').className='msg ok';$('#mNew').textContent='Code created';showEmail(j.code.code,j.code.school,j.code.expires,j.managerKey);$('#fNew').reset();$('#nExp').value=nextAug();$('#nLimit').value=100;load();
   })};
