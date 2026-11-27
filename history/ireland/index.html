@@ -765,7 +765,7 @@ function shell(intro, stageHTML, panelExtra=''){
     <aside class="panel">
       <div class="modeswitch" role="tablist"><button data-m="learn" class="${learn?'on':''}">📖 Learn</button><button data-m="play" class="${learn?'':'on'}">🎮 Play</button></div>
       <div class="card intro"><h3>${g.title}</h3>${CURR[CUR.key]?currTag(CUR.key):''}<p>${intro}</p>${panelExtra}</div>
-      ${learn?`<button class="btn primary" id="ready">✋ Lámha suas! Let's play</button>`:''}
+      ${learn?`<button class="btn primary" id="ready"><svg class="btnhand" width="30" height="30" viewBox="6 2 36 37" aria-hidden="true" style="vertical-align:-7px;margin-right:6px"><path d="M17 36 L17 22 Q17 19 19.5 19 Q22 19 22 22 V14 Q22 11 24.5 11 Q27 11 27 14 V15 Q27 12.5 29.5 12.5 Q32 12.5 32 15 V18 Q32 15.5 34 15.5 Q36 15.5 36 18 V28 Q36 36 28 37 L23 37 Q19 37 17 33 L12 26 Q11 24 13 23 Q15 22 16.5 24 Z" fill="#f2c49c" stroke="#16324f" stroke-width="2.4" stroke-linejoin="round"/><path d="M22 22 V26 M27 15 V25 M32 18 V25" stroke="#16324f" stroke-width="1.8" stroke-linecap="round"/><path d="M8 12 l3 3 M24 3 v4 M40 12 l-3 3" stroke="#16324f" stroke-width="2.6" stroke-linecap="round"/></svg>Lámha suas! Let's play</button>`:''}
       <div class="bubble" id="says"></div>
     </aside></div>`;
   $$('.modeswitch button').forEach(b=>b.onclick=()=>{ if(b.dataset.m!==CUR.mode) openGame(CUR.key,b.dataset.m); });
