@@ -1373,16 +1373,17 @@ function playHobbies(){
 // RÉAMHFHOCAIL (prepositions, then prepositional pronouns)
 // =====================================================================
 function placeSVG(k,w=200){
-  const cat=(x,y,s=40)=>`<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle">🐱</text>`;
+  // a sitting cat drawn in the site's ink, so it suits older classes too
+  const cat=(x,y,s=40)=>{ const k=s/44, G='#f2a541'; return `<g transform="translate(${x-20*k} ${y-44*k}) scale(${k})" stroke-linejoin="round"><path d="M31 41 C41 42 44 33 38 28" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M31 41 C41 42 44 33 38 28" fill="none" stroke="${G}" stroke-width="3.6" stroke-linecap="round"/><path d="M16 18 C9 25 8 36 10 44 H32 C33 36 31 25 28 18 Z" fill="${G}" stroke="${INK}" stroke-width="2.4"/><path d="M17 9 L17.5 0 L23.5 4.5 Z M24.5 4.5 L30.5 0 L31 9 Z" fill="${G}" stroke="${INK}" stroke-width="2.4"/><circle cx="24" cy="12" r="8.5" fill="${G}" stroke="${INK}" stroke-width="2.4"/><path d="M14 30 h5 M12.5 35 h6 M26 29 h4" stroke="#c9741e" stroke-width="2" stroke-linecap="round"/><path d="M22 5.5 v3 M24 5 v3.5 M26 5.5 v3" stroke="#c9741e" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="20.8" cy="11.6" rx="1.5" ry="1.9" fill="${INK}"/><ellipse cx="27.2" cy="11.6" rx="1.5" ry="1.9" fill="${INK}"/><path d="M22.8 14.6 h2.4 l-1.2 1.4 Z" fill="#e5604e"/><path d="M20 44 V36 M24 44 V36" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/></g>`; };
   const table=`<g fill="#c98a4b" stroke="${INK}" stroke-width="3"><rect x="34" y="56" width="132" height="12" rx="3"/><rect x="44" y="68" width="10" height="64"/><rect x="146" y="68" width="10" height="64"/></g>`;
   const box=(x,open)=>`<g stroke="${INK}" stroke-width="3" stroke-linejoin="round">${open?`<path d="M${x} 74 l-14 -16 M${x+80} 74 l14 -16" fill="none"/>`:''}<rect x="${x}" y="74" width="80" height="56" rx="4" fill="#e9b872"/><path d="M${x} 90 H${x+80}" fill="none" stroke-width="2"/></g>`;
-  const tree=(x,y,s)=>`<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle">🌳</text>`;
+  const tree=(x,y)=>`<g stroke="${INK}" stroke-width="3" stroke-linejoin="round"><path d="M${x-9} ${y} L${x-6} ${y-56} H${x+6} L${x+9} ${y} Z" fill="#a06a3a"/><circle cx="${x-22}" cy="${y-62}" r="20" fill="#3f9a5c"/><circle cx="${x+22}" cy="${y-62}" r="20" fill="#3f9a5c"/><circle cx="${x}" cy="${y-82}" r="26" fill="#4caf6a"/></g>`;
   const ground=`<path d="M8 132 H192" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`;
-  const body={on:ground+table+cat(100,54),under:ground+table+cat(100,128),in:ground+cat(100,82,46)+box(60,1),beside:ground+box(40,0)+cat(160,128),
-    behind:ground+cat(146,100,38)+tree(92,130,104),front:ground+tree(100,112,92)+cat(104,134,48)}[k];
+  const body={on:ground+table+cat(100,56,44),under:ground+table+cat(100,131,40),in:ground+cat(100,94,46)+box(60,1),beside:ground+box(40,0)+cat(158,131,44),
+    behind:ground+cat(113,124,34)+tree(100,132),front:ground+tree(100,126)+cat(100,140,56)}[k];
   return `<svg class="place" viewBox="0 0 200 140" width="${w}" role="img" aria-label="${(REAMH_PL.find(p=>p[2]===k)||[])[1]||''}">${body}</svg>`;
 }
-const REAMHSETS={p:{t:'Cá bhfuil sé?',w:REAMH_PL.map(p=>[p[0],p[1],'🐱',p])},f:{t:'Forainmneacha',w:PRONS.map(p=>[p[0],p[1],p[2],p])}};
+const REAMHSETS={p:{t:'Cá bhfuil sé?',w:REAMH_PL.map(p=>[p[0],p[1],placeSVG(p[2],56),p])},f:{t:'Forainmneacha',w:PRONS.map(p=>[p[0],p[1],p[2],p])}};
 function prepTable(p){ return `<table class="vt pt">${RPERS.map((x,i)=>`<tr><th><span class="pp">${x[2]}</span> ${p[0]} + ${x[0]}<small>${x[1]}</small></th><td>${p[3][i]}</td></tr>`).join('')}</table>`; }
 function learnReamh(){ learnWords(REAMHSETS,'Where is the cat? Then the prepositional pronouns: <b>ar</b> + <b>mé</b> becomes one word, <b>orm</b>.',{
   card:(w,cat)=>cat==='p'?`<div class="gapic">${placeSVG(w[3][2],230)}</div><div><div class="gaw" style="font-size:32px">${w[0]}</div><div class="gaen">${w[1]}</div><div class="gaen" style="font-size:17px">Tá an cat ${w[0]}.</div></div>`
