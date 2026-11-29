@@ -455,6 +455,11 @@ button.tile:active{transform:translateY(4px);box-shadow:none}
 .opt .clock{width:96px!important;height:96px!important}
 .opts:has(.clock){grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
 .tc{text-align:center;flex:1 1 100%}
+.vt tr.vneg th{background:#fff1d6}.vt td small.vyn{display:block;font-size:14px;color:var(--ink-soft)}
+.irtag{display:inline-block;margin-top:6px;background:#fff1d6;border:2px solid var(--ink);border-radius:999px;padding:2px 10px;font-size:14px;font-weight:800}
+svg.place{max-width:100%;height:auto;display:block;margin:0 auto}
+.vt.pt th{font-size:18px}.vt.pt th .pp{font-size:20px}.vt.pt td{font-size:22px}
+.pex{margin-top:10px;background:#fff6d6;border:2px solid var(--ink);border-radius:12px;padding:6px 10px;max-width:220px}.pex b{display:block;font-size:17px}.pex small{display:block;font-size:13px;color:var(--ink-soft)}
 
 .pill[hidden]{display:none}a.pill{text-decoration:none;color:var(--ink)}
 </style>
@@ -537,6 +542,48 @@ const VERBS=[
   ['dún','close','Dhún mé','Dúnaim','Dúnfaidh mé','an doras.','🚪'],
   ['déan','do / make','Rinne mé','Déanaim','Déanfaidh mé','cáca.','🎂'],
   ['faigh','get','Fuair mé','Faighim','Gheobhaidh mé','bronntanas.','🎁'],
+];
+// irregular verbs (na briathra neamhrialta): [root, English, picture, past, present, future, conditional,
+//   past negative, past question, object, wrong negatives, wrong questions]
+const IRREG=[
+  ['bí','be','🏠','Bhí mé','Bím','Beidh mé','Bheinn','Ní raibh mé','An raibh tú','sa bhaile.',['Níor bhí mé','Ní bhí mé'],['Ar bhí tú','An bhí tú']],
+  ['abair','say','💬','Dúirt mé','Deirim','Déarfaidh mé','Déarfainn','Ní dúirt mé','An ndúirt tú','slán.',['Níor dhúirt mé','Ní dhúirt mé'],['Ar dhúirt tú','An dúirt tú']],
+  ['beir','catch','⚾','Rug mé','Beirim','Béarfaidh mé','Bhéarfainn','Níor rug mé','Ar rug tú','ar an liathróid.',['Ní rug mé','Níor bheir mé'],['An rug tú','Ar bheir tú']],
+  ['clois','hear','🎵','Chuala mé','Cloisim','Cloisfidh mé','Chloisfinn','Níor chuala mé','Ar chuala tú','an ceol.',['Ní chuala mé','Níor chlois mé'],['An chuala tú','Ar chlois tú']],
+  ['déan','do / make','🎂','Rinne mé','Déanaim','Déanfaidh mé','Dhéanfainn','Ní dhearna mé','An ndearna tú','cáca.',['Níor rinne mé','Ní rinne mé'],['Ar rinne tú','An rinne tú']],
+  ['faigh','get','🎁','Fuair mé','Faighim','Gheobhaidh mé','Gheobhainn','Ní bhfuair mé','An bhfuair tú','bronntanas.',['Níor fhuair mé','Ní fuair mé'],['Ar fhuair tú','An fuair tú']],
+  ['feic','see','🐕','Chonaic mé','Feicim','Feicfidh mé',"D'fheicfinn",'Ní fhaca mé','An bhfaca tú','madra mór.',['Níor chonaic mé','Níor fheic mé'],['Ar chonaic tú','An chonaic tú']],
+  ['ith','eat','🍎',"D'ith mé",'Ithim','Íosfaidh mé',"D'íosfainn",'Níor ith mé','Ar ith tú','úll.',['Ní ith mé',"Ní d'ith mé"],['An ith tú',"An d'ith tú"]],
+  ['tabhair','give','📕','Thug mé','Tugaim','Tabharfaidh mé','Thabharfainn','Níor thug mé','Ar thug tú','leabhar do Mham.',['Ní thug mé','Níor tabhair mé'],['An thug tú','Ar tabhair tú']],
+  ['tar','come','🏡','Tháinig mé','Tagaim','Tiocfaidh mé','Thiocfainn','Níor tháinig mé','Ar tháinig tú','abhaile.',['Ní tháinig mé','Níor tar mé'],['An tháinig tú','Ar tar tú']],
+  ['téigh','go','🏫','Chuaigh mé','Téim','Rachaidh mé','Rachainn','Ní dheachaigh mé','An ndeachaigh tú','ar scoil.',['Níor chuaigh mé','Ní chuaigh mé'],['Ar chuaigh tú','An chuaigh tú']],
+];
+// Réamhfhocail: where things are, then the prepositional pronouns (forainmneacha réamhfhoclacha)
+const REAMH_PL=[ // [phrase, English, scene key]
+  ['ar an mbord','on the table','on'],['faoin mbord','under the table','under'],['sa bhosca','in the box','in'],
+  ['in aice leis an mbosca','beside the box','beside'],['taobh thiar den chrann','behind the tree','behind'],['os comhair an chrainn','in front of the tree','front'],
+];
+const RPERS=[['mé','me','🙋'],['tú','you','🫵'],['sé','him','👦'],['sí','her','👧'],['sinn','us','👪'],['sibh','you (all)','👥'],['siad','them','👫']];
+const PRONS=[ // [preposition, English, picture, 7 forms (mé tú sé sí sinn sibh siad), example, English, everyday?]
+  ['ar','on','😋',['orm','ort','air','uirthi','orainn','oraibh','orthu'],'Tá ocras orm.','I am hungry.',1],
+  ['ag','at','🐕',['agam','agat','aige','aici','againn','agaibh','acu'],'Tá madra agam.','I have a dog.',1],
+  ['le','with','🍫',['liom','leat','leis','léi','linn','libh','leo'],'Is maith liom seacláid.','I like chocolate.',1],
+  ['do','to / for','📕',['dom','duit','dó','di','dúinn','daoibh','dóibh'],'Tabhair dom an leabhar.','Give me the book.',1],
+  ['ó','from','💌',['uaim','uait','uaidh','uaithi','uainn','uaibh','uathu'],'Fuair mé cárta uaithi.','I got a card from her.',0],
+  ['chuig','to (towards)','✉️',['chugam','chugat','chuige','chuici','chugainn','chugaibh','chucu'],'Scríobh mé litir chuici.','I wrote a letter to her.',0],
+  ['faoi','under / about','😂',['fúm','fút','faoi','fúithi','fúinn','fúibh','fúthu'],'Bhí siad ag gáire fúm.','They were laughing at me.',0],
+  ['roimh','before','🤗',['romham','romhat','roimhe','roimpi','romhainn','romhaibh','rompu'],'Bhí fáilte romhainn.','We were welcomed.',0],
+  ['as','out of','😱',['asam','asat','as','aisti','asainn','asaibh','astu'],'Lig sí scread aisti.','She let out a scream.',0],
+  ['de','off / of','🧥',['díom','díot','de','di','dínn','díbh','díobh'],'Bhain mé díom mo chóta.','I took off my coat.',0],
+  ['i','in','⚡',['ionam','ionat','ann','inti','ionainn','ionaibh','iontu'],'Tá an-chuid fuinnimh inti.','She has lots of energy.',0],
+];
+const PRON_S=[ // [prep, sentence with ___, picture, people who don't fit (index into RPERS)]
+  ['ar','Tá ocras ___.','😋',[]],['ar','Tá brón ___.','😢',[]],['ar','Tá áthas ___.','😀',[]],
+  ['ag','Tá madra ___.','🐕',[]],['ag','Tá rothar nua ___.','🚲',[]],
+  ['le','Is maith ___ seacláid.','🍫',[]],['le','Is maith ___ peil.','⚽',[]],
+  ['do','Thug Mam bronntanas ___.','🎁',[]],['do','Tabhair an liathróid ___.','⚽',[1,5]],
+  ['ó','Fuair mé cárta ___.','💌',[0,4]],['chuig','Scríobh mé litir ___.','✉️',[0,4]],
+  ['faoi','Bhí siad ag gáire ___.','😂',[6]],['roimh','Bhí fáilte ___ sa scoil.','🤗',[]],
 ];
 const TENSE=[['Inné','Yesterday','past',2],['Gach lá','Every day','present',3],['Amárach','Tomorrow','future',4]];
 const CHAT=[ // [question, answer, English question, English answer, junior?]
@@ -645,6 +692,7 @@ const COAST='M79.7,762.7L76.6,761.1L76.9,759.1L80.9,756.7L90.7,757.6L89.0,759.4L
 // ---------- icons ----------
 const INK='#16324f';
 const ICON={
+  reamh:`<svg viewBox="0 0 96 96"><g stroke="${INK}" stroke-width="3"><circle cx="48" cy="42" r="32" fill="#8fd0f0"/></g><text x="48" y="40" text-anchor="middle" font-size="26">🐱</text><text x="48" y="64" text-anchor="middle" font-size="24">📦</text><text x="48" y="90" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="13" fill="#1f8a57">orm · agam</text></svg>`,
   mothu:`<svg viewBox="0 0 96 96"><g stroke="${INK}" stroke-width="3"><circle cx="48" cy="42" r="32" fill="#ffd34d"/></g><text x="48" y="54" text-anchor="middle" font-size="34">😊</text><text x="48" y="90" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="13" fill="#1f8a57">Tá áthas orm</text></svg>`,
   feilte:`<svg viewBox="0 0 96 96"><g stroke="${INK}" stroke-width="3"><circle cx="48" cy="42" r="32" fill="#e5604e"/></g><text x="48" y="54" text-anchor="middle" font-size="34">🎃</text><text x="48" y="90" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="13" fill="#1f8a57">Na Féilte</text></svg>`,
   siopa:`<svg viewBox="0 0 96 96"><g stroke="${INK}" stroke-width="3"><circle cx="48" cy="42" r="32" fill="#4a9fe0"/></g><text x="48" y="54" text-anchor="middle" font-size="34">🛒</text><text x="48" y="90" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="13" fill="#1f8a57">Ag an Siopa</text></svg>`,
@@ -691,6 +739,7 @@ const GAMES={
   teach:{title:'Mo Theach', badge:['🏠','House Expert'], learn:()=>learnTeach(), play:()=>playTeach()},
   am:{title:'An tAm', badge:['⏰','Time Teller'], learn:()=>learnAm(), play:()=>playAm()},
   litriu:{title:'Litriú', badge:['🔤','Spelling Star'], learn:()=>learnLitriu(), play:()=>playLitriu()},
+  reamh:{title:'Réamhfhocail', badge:['📦','Preposition Pro'], learn:()=>learnReamh(), play:()=>playReamh()},
   mothu:{title:'Mothúcháin', badge:['😊','Feelings Friend'], learn:()=>learnMothu(), play:()=>playMothu()},
   feilte:{title:'Na Féilte', badge:['🎉','Festival Star'], learn:()=>learnFeilte(), play:()=>playFeilte()},
   siopa:{title:'Ag an Siopa', badge:['🛒','Super Shopper'], learn:()=>learnSiopa(), play:()=>playSiopa()},
@@ -753,6 +802,9 @@ const CARDART=(()=>{
     litriu: wrap('#ffd34d',`
       ${tile(32,58,-6,'F',W,K,'4',24)}${tile(68,52,4,'Á','#e5604e',W,'2',24)}${tile(104,60,-3,'I',W,K,'1',24)}${tile(140,52,5,'L',W,K,'1',24)}${tile(176,60,-4,'T',W,K,'1',24)}${tile(212,52,3,'E',W,K,'1',24)}
       <path d="M62 22 l12 -8" stroke="#e5604e" stroke-width="5" fill="none"/>${chip(140,100,-2,'síneadh fada',W,K,12)}`,'Letter tiles spelling FÁILTE'),
+    reamh: wrap('#8fd0f0',`
+      <rect x="40" y="62" width="70" height="48" rx="4" fill="#e9b872"/><text x="75" y="70" text-anchor="middle" font-size="40" stroke="none">🐱</text><rect x="40" y="74" width="70" height="36" rx="4" fill="#e9b872"/>
+      ${chip(176,40,4,'Tá ocras orm',W,K,13)}${chip(170,92,-3,'agam · liom · dom','#ffd34d',K,11)}`,'A cat in a box'),
     mothu: wrap('#ffd34d',`
       <text x="60" y="82" text-anchor="middle" font-size="52" stroke="none">😊</text><text x="120" y="70" text-anchor="middle" font-size="40" stroke="none">😢</text><text x="178" y="86" text-anchor="middle" font-size="46" stroke="none">🤩</text>
       ${chip(120,22,-3,'Tá áthas orm!',W,K,13)}${chip(176,108,4,'Tá brón orm',K,W,11)}`,'Happy, sad and excited faces'),
@@ -1053,21 +1105,31 @@ function playLaethanta(){
 // =====================================================================
 // BRIATHRA (action words and verbs)
 // =====================================================================
-const VERBSETS={a:{t:'Ag déanamh',w:ACTIONS},v:{t:'Briathra',w:VERBS.map(v=>[v[0],v[1],v[6],v])}};
+const VERBSETS={a:{t:'Ag déanamh',w:ACTIONS},v:{t:'Briathra',w:VERBS.map(v=>[v[0],v[1],v[6],v])},n:{t:'Neamhrialta',w:IRREG.map(v=>[v[0],v[1],v[2],v])}};
+function irregTable(v){ const yes=v[3].replace(' mé',''), no=v[7].replace(' mé',''); return `<table class="vt"><tr><th>Inné<small>yesterday</small></th><td>${v[3]}</td></tr><tr><th>Gach lá<small>every day</small></th><td>${v[4]}</td></tr><tr><th>Amárach<small>tomorrow</small></th><td>${v[5]}</td></tr><tr><th>Dá mbeadh…<small>I would</small></th><td>${v[6]}</td></tr><tr class="vneg"><th>Inné: ní…<small>I didn't</small></th><td>${v[7]}</td></tr><tr class="vneg"><th>Inné: an…?<small>did you?</small></th><td>${v[8]}?<small class="vyn">${yes}. / ${no}.</small></td></tr></table>`; }
 function verbTable(v){ const k=VERBS.indexOf(v); return `<table class="vt"><tr><th>Inné<small>yesterday</small></th><td>${v[2]}</td></tr><tr><th>Gach lá<small>every day</small></th><td>${v[3]}</td></tr><tr><th>Amárach<small>tomorrow</small></th><td>${v[4]}</td></tr><tr><th>Dá mbeadh…<small>I would</small></th><td>${VERB_COND[k]}</td></tr></table>`; }
 function learnBriathra(){
-  learnWords(VERBSETS,'Action words, then verbs in the past, present and future.',{
-    card:(w,cat)=>cat==='v'?`<div class="gapic">${pic(w[2],70)}<div class="gaw" style="font-size:34px;margin-top:6px">${w[0]}</div><div class="gaen">${w[1]}</div></div>${verbTable(w[3])}`
+  learnWords(VERBSETS,'Action words, then verbs in the past, present and future, and the 11 irregular verbs.',{
+    card:(w,cat)=>cat==='n'?`<div class="gapic">${pic(w[2],70)}<div class="gaw" style="font-size:34px;margin-top:6px">${w[0]}</div><div class="gaen">${w[1]}</div><div class="irtag">neamhrialta</div></div>${irregTable(w[3])}`
+      :cat==='v'?`<div class="gapic">${pic(w[2],70)}<div class="gaw" style="font-size:34px;margin-top:6px">${w[0]}</div><div class="gaen">${w[1]}</div></div>${verbTable(w[3])}`
       :`<div class="gapic">${pic(w[2])}</div><div><div class="gaw">${w[0]}</div><div class="gaen">${w[1]}</div><div class="gaen" style="font-size:17px">Tá sé ${w[0]}. = He is ${w[1]}.</div></div>`,
-    say:(w,cat)=>cat==='v'?`<b>Inné ${w[3][2].replace(/^./,c=>c.toLowerCase())} ${w[3][5]}</b> Yesterday I … The ending changes with the time!`:`<b>${w[0]}</b> means <b>${w[1]}</b>.`});
+    say:(w,cat)=>cat==='n'?`<b>${w[0]}</b> is irregular: it changes in its own way. <b>Inné, ${w[3][3].replace(/^./,c=>c.toLowerCase())} ${w[3][9]}</b> Did you? <b>${w[3][8]} ${w[3][9].replace(/\.$/,'')} inné?</b> No: <b>${w[3][7].replace(' mé','')}.</b>`
+      :cat==='v'?`<b>Inné ${w[3][2].replace(/^./,c=>c.toLowerCase())} ${w[3][5]}</b> Yesterday I … The ending changes with the time!`:`<b>${w[0]}</b> means <b>${w[1]}</b>.`});
 }
 function playBriathra(){
   const jr=S.level==='junior', top=isTop(), N=jr?8:10;
-  quizShell(jr?'What is happening in the picture?':top?'Four tenses now, including "I would…", and sentences about Liam.':'Pick the right form of the verb for yesterday, every day or tomorrow.',N);
+  quizShell(jr?'What is happening in the picture?':top?'Four tenses, sentences about Liam, and irregular verbs with ní and an.':'Pick the right form of the verb for yesterday, every day or tomorrow, including irregular verbs.',N);
   runQuiz('briathra',N,(i,next)=>{ $('#vis').innerHTML='';
     if(jr){ const t=pick(ACTIONS); $('#q').innerHTML='Cad atá ar siúl?'; $('#vis').innerHTML=pic(t[2],110); say('What is happening?');
       choices($('#opts'),shuffle([t,...others(ACTIONS,t,2)]).map(x=>({label:x[0],value:x[0]})),t[0],next,true); return; }
     const lc=s=>s.replace(/^./,c=>c.toLowerCase());
+    if(top&&i%4>=2){ const v=pick(IRREG), neg=i%4===2;
+      if(neg){ $('#q').innerHTML=`<span class="tense">Inné</span>, ____ ${v[9]}`; $('#vis').innerHTML=pic(v[2],70);
+        say(`Make it <b>not</b>: <i>I didn't…</i> The verb is <b>${v[0]}</b> (${v[1]}), and it's irregular.`);
+        return choices($('#opts'),shuffle([v[7],...v[10]]).map(x=>({label:lc(x),value:x})),v[7],ok=>{ if(!ok) say(`<b>Inné, ${lc(v[7])} ${v[9]}</b>`); next(ok); },true); }
+      $('#q').innerHTML=`____ ${v[9].replace(/\.$/,'')} <span class="tense">inné</span>?`; $('#vis').innerHTML=pic(v[2],70);
+      say(`Ask <i>Did you…?</i> The verb is <b>${v[0]}</b> (${v[1]}), and it's irregular.`);
+      return choices($('#opts'),shuffle([v[8],...v[11]]).map(x=>({label:x,value:x})),v[8],ok=>{ if(!ok) say(`<b>${v[8]} ${v[9].replace(/\.$/,'')} inné?</b> Yes: <b>${v[3].replace(' mé','')}.</b> No: <b>${v[7].replace(' mé','')}.</b>`); next(ok); },true); }
     if(top){ const k=rnd(0,VERBS.length-1), v=VERBS[k];
       if(i%2===0){ const forms=[[TENSE[0][0],v[2]],[TENSE[1][0],v[3]],[TENSE[2][0],v[4]],['Dá mbeadh an t-am agam',VERB_COND[k]]], q=pick(forms);
         $('#q').innerHTML=`<span class="tense">${q[0]}</span>, ____ ${v[5]}`; $('#vis').innerHTML=pic(v[6],70);
@@ -1076,6 +1138,10 @@ function playBriathra(){
       const forms=[[TENSE[0][0],v[2].replace(' mé',' Liam')],[TENSE[1][0],VERB_PRES3[k]+' Liam'],[TENSE[2][0],v[4].replace(' mé',' Liam')]], q=pick(forms);
       $('#q').innerHTML=`<span class="tense">${q[0]}</span>, ____ ${v[5]}`; $('#vis').innerHTML=pic(v[6],70); say(`Now it's about <b>Liam</b>, not me. The verb is <b>${v[0]}</b> (${v[1]}).`);
       return choices($('#opts'),shuffle(forms.map(f=>f[1])).map(x=>({label:lc(x),value:x})),q[1],ok=>{ if(!ok) say(`<b>${q[0]}, ${lc(q[1])} ${v[5]}</b>`); next(ok); },true); }
+    if(i%3===2){ const v=pick(IRREG), tn=pick(TENSE), ans=v[tn[3]+1];
+      $('#q').innerHTML=`<span class="tense">${tn[0]}</span>, ____ ${v[9]}`; say(`<b>${tn[0]}</b> means <i>${tn[1].toLowerCase()}</i>. <b>${v[0]}</b> (${v[1]}) is an irregular verb.`);
+      $('#vis').innerHTML=pic(v[2],70);
+      return choices($('#opts'),shuffle([v[3],v[4],v[5]]).map(x=>({label:lc(x),value:x})),ans,ok=>{ if(!ok) say(`<b>${tn[0]}, ${lc(ans)} ${v[9]}</b>`); next(ok); },true); }
     const v=pick(VERBS), tn=pick(TENSE), ans=v[tn[3]];
     $('#q').innerHTML=`<span class="tense">${tn[0]}</span>, ____ ${v[5]}`; say(`<b>${tn[0]}</b> means <i>${tn[1].toLowerCase()}</i>. The verb is <b>${v[0]}</b> (${v[1]}).`);
     $('#vis').innerHTML=pic(v[6],70);
@@ -1303,6 +1369,54 @@ function playHobbies(){
   });
 }
 
+// =====================================================================
+// RÉAMHFHOCAIL (prepositions, then prepositional pronouns)
+// =====================================================================
+function placeSVG(k,w=200){
+  const cat=(x,y,s=40)=>`<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle">🐱</text>`;
+  const table=`<g fill="#c98a4b" stroke="${INK}" stroke-width="3"><rect x="34" y="56" width="132" height="12" rx="3"/><rect x="44" y="68" width="10" height="64"/><rect x="146" y="68" width="10" height="64"/></g>`;
+  const box=(x,open)=>`<g stroke="${INK}" stroke-width="3" stroke-linejoin="round">${open?`<path d="M${x} 74 l-14 -16 M${x+80} 74 l14 -16" fill="none"/>`:''}<rect x="${x}" y="74" width="80" height="56" rx="4" fill="#e9b872"/><path d="M${x} 90 H${x+80}" fill="none" stroke-width="2"/></g>`;
+  const tree=(x,y,s)=>`<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle">🌳</text>`;
+  const ground=`<path d="M8 132 H192" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`;
+  const body={on:ground+table+cat(100,54),under:ground+table+cat(100,128),in:ground+cat(100,82,46)+box(60,1),beside:ground+box(40,0)+cat(160,128),
+    behind:ground+cat(146,100,38)+tree(92,130,104),front:ground+tree(100,112,92)+cat(104,134,48)}[k];
+  return `<svg class="place" viewBox="0 0 200 140" width="${w}" role="img" aria-label="${(REAMH_PL.find(p=>p[2]===k)||[])[1]||''}">${body}</svg>`;
+}
+const REAMHSETS={p:{t:'Cá bhfuil sé?',w:REAMH_PL.map(p=>[p[0],p[1],'🐱',p])},f:{t:'Forainmneacha',w:PRONS.map(p=>[p[0],p[1],p[2],p])}};
+function prepTable(p){ return `<table class="vt pt">${RPERS.map((x,i)=>`<tr><th><span class="pp">${x[2]}</span> ${p[0]} + ${x[0]}<small>${x[1]}</small></th><td>${p[3][i]}</td></tr>`).join('')}</table>`; }
+function learnReamh(){ learnWords(REAMHSETS,'Where is the cat? Then the prepositional pronouns: <b>ar</b> + <b>mé</b> becomes one word, <b>orm</b>.',{
+  card:(w,cat)=>cat==='p'?`<div class="gapic">${placeSVG(w[3][2],230)}</div><div><div class="gaw" style="font-size:32px">${w[0]}</div><div class="gaen">${w[1]}</div><div class="gaen" style="font-size:17px">Tá an cat ${w[0]}.</div></div>`
+    :`<div class="gapic">${pic(w[2],64)}<div class="gaw" style="font-size:40px;margin-top:6px">${w[0]}</div><div class="gaen">${w[1]}</div><div class="pex"><b>${w[3][4]}</b><small>${w[3][5]}</small></div></div>${prepTable(w[3])}`,
+  say:(w,cat)=>cat==='p'?`<b>Cá bhfuil an cat?</b> Tá an cat <b>${w[0]}</b>: ${w[1]}.`
+    :`<b>${w[0]}</b> means <b>${w[1]}</b>. It joins with mé, tú, sé… into one word: <b>${w[0]} + mé = ${w[3][3][0]}</b>, <b>${w[0]} + sí = ${w[3][3][3]}</b>.`}); }
+function playReamh(){
+  const jr=S.level==='junior', top=isTop(), N=jr?8:10, lc=s=>s.replace(/^./,c=>c.toLowerCase());
+  const pool=top?PRONS:PRONS.filter(p=>p[6]), sents=PRON_S.filter(s=>pool.some(p=>p[0]===s[0]));
+  quizShell(jr?'Where is the cat? Look at the picture.':top?'All 11 prepositions: pick the right one, and the right form.':'Ar, ag, le and do: pick the right word for the person.',N);
+  runQuiz('reamh',N,(i,next)=>{ $('#vis').innerHTML='';
+    if(jr){ const t=pick(REAMH_PL); $('#q').innerHTML='Cá bhfuil an cat?'; $('#vis').innerHTML=placeSVG(t[2],220); say('Where is the cat? Look carefully at the picture.');
+      return choices($('#opts'),shuffle([t,...others(REAMH_PL,t,2)]).map(x=>({label:'Tá an cat '+x[0]+'.',value:x[0]})),t[0],ok=>{ if(!ok) say(`<b>Tá an cat ${t[0]}.</b> The cat is ${t[1]}.`); next(ok); },true); }
+    const kind=top?i%3:i%2;
+    if(kind===0){ // a sentence with a person
+      const s=pick(sents), p=PRONS.find(x=>x[0]===s[0]), ok=[0,1,2,3,4,5,6].filter(k=>!s[3].includes(k)), who=pick(ok), ans=p[3][who];
+      $('#q').innerHTML=`<span class="tense">${RPERS[who][0]}</span> ${s[1].replace('___','____')}`; $('#vis').innerHTML=pic(s[2],64)+pic(RPERS[who][2],64);
+      const opts=top?shuffle([ans,...[...new Set(shuffle(PRONS.filter(x=>x!==p&&x[3][who]!==ans)).map(x=>x[3][who]))].slice(0,3)]):shuffle([ans,...shuffle(p[3].filter(f=>f!==ans)).slice(0,3)]);
+      say(top?`Which preposition fits, and what is it for <b>${RPERS[who][0]}</b> (${RPERS[who][1]})?`:`The preposition is <b>${p[0]}</b>. What is <b>${p[0]} + ${RPERS[who][0]}</b>?`);
+      return choices($('#opts'),opts.map(x=>({label:x,value:x})),ans,okk=>{ if(!okk) say(`<b>${s[1].replace('___',ans)}</b> (${p[0]} + ${RPERS[who][0]} = ${ans})`); next(okk); },true); }
+    const uniq=(pp,w)=>PRONS.every(x=>x[3].every((f,k)=>!(f===pp[3][w]&&(x!==pp||k!==w))));
+    let p=pick(pool), who=rnd(0,6); for(let g=0;g<30&&kind===2&&!uniq(p,who);g++){ p=pick(pool); who=rnd(0,6); }
+    const ans=p[3][who];
+    if(kind===1){ $('#q').innerHTML=`<b>${p[0]}</b> + <b>${RPERS[who][0]}</b> = ____`; $('#vis').innerHTML=pic(RPERS[who][2],70);
+      say(`<b>${p[0]}</b> (${p[1]}) + <b>${RPERS[who][0]}</b> (${RPERS[who][1]}). What's the one word?`);
+      return choices($('#opts'),shuffle([ans,...shuffle(p[3].filter(f=>f!==ans)).slice(0,3)]).map(x=>({label:x,value:x})),ans,okk=>{ if(!okk) say(`<b>${p[0]} + ${RPERS[who][0]} = ${ans}</b>`); next(okk); },true); }
+    // top: what does this word mean?
+    const right=`${p[0]} + ${RPERS[who][0]}`, wrong=shuffle([`${p[0]} + ${RPERS[(who+1+rnd(0,5))%7][0]}`,...PRONS.filter(x=>x!==p&&x[3][who]!==ans).slice(0,6).map(x=>`${x[0]} + ${RPERS[who][0]}`)]);
+    const opts=shuffle([right,...[...new Set(wrong)].filter(x=>x!==right).slice(0,3)]);
+    $('#q').innerHTML=`Cad é <b>${ans}</b>?`; say(`Break it up: which preposition and which person make <b>${ans}</b>?`);
+    choices($('#opts'),opts.map(x=>({label:x,value:x})),right,okk=>{ if(!okk) say(`<b>${ans}</b> = ${right}`); next(okk); },true);
+  });
+}
+
 // curriculum links (strands from the Primary Language Curriculum)
 const CURR={
   focail:{strand:'Teanga ó Bhéal',units:['Stór focal (vocabulary)','Léitheoireacht'],jr:'Everyday words with pictures: colours, animals, food, clothes, family',sr:'Matching English to Irish and Irish to pictures across six topics',top:'Feelings, hobbies and places in town; reading Irish to English and spotting the odd one out'},
@@ -1310,10 +1424,11 @@ const CURR={
   corp:{strand:'Teanga ó Bhéal',units:['Mé féin','Stór focal'],jr:'Naming parts of the body by tapping them',sr:'Reading and choosing the Irish word for each body part',top:'Senses with mo + séimhiú (mo shúile, mo chluasa) and telling the teacher you are sick'},
   aimsir:{strand:'Teanga ó Bhéal',units:['An aimsir','Léitheoireacht'],jr:'Weather sentences: Tá sé grianmhar, ag cur báistí…',sr:'Reading a weather map: Cén sórt aimsire atá i nGaillimh?',top:'Weather in the past, present and future: Bhí sé, Tá sé, Beidh sé'},
   laethanta:{strand:'Teanga ó Bhéal',units:['Ócáidí speisialta (days, months, seasons)'],jr:'Days of the week and their order',sr:'Months in order, and the Irish seasons',top:'Inné and amárach, plus festivals: Lá Fhéile Bríde, Oíche Shamhna, Lá Nollag…'},
-  briathra:{strand:'Scríbhneoireacht',units:['Gramadach (verbs)','Teanga ó Bhéal'],jr:'Action words: ag rith, ag léamh, ag canadh…',sr:'Past, present and future: Inné, Gach lá, Amárach',top:'The conditional (Dá mbeadh an t-am agam… D\'íosfainn) and verbs with a name: Itheann Liam'},
+  briathra:{strand:'Scríbhneoireacht',units:['Gramadach (verbs)','Teanga ó Bhéal'],jr:'Action words: ag rith, ag léamh, ag canadh…',sr:'Past, present and future: Inné, Gach lá, Amárach, including irregular verbs (chuaigh, rinne, fuair)',top:'All 11 irregular verbs with ní and an (Ní fhaca mé, An ndeachaigh tú?); the conditional (Dá mbeadh an t-am agam… D\'íosfainn) and verbs with a name: Itheann Liam'},
   comhra:{strand:'Teanga ó Bhéal',units:['Comhrá (conversation)','Ag éisteacht'],jr:'Greetings and classroom questions with answers',sr:'Questions about yourself, likes, feelings and where you live',top:'Talking about after school, the weekend and the future, and finding the question for an answer'},
   teach:{strand:'Teanga ó Bhéal',units:['An teach','Stór focal'],jr:'Things in the house',sr:'Things in the house and which room they belong in',top:'Prepositions: ar an leaba, faoin leaba, in aice leis an leaba, taobh thiar den leaba'},
   am:{strand:'Teanga ó Bhéal',units:['An tAm (time)','Uimhreacha'],jr:'O\'clock: a haon a chlog to a dó dhéag a chlog',sr:'Half past, quarter past and quarter to: leathuair, ceathrú tar éis, ceathrú chun',top:'Every five minutes (nóiméad tar éis, nóiméad chun), digital times and sentences about my day'},
+  reamh:{strand:'Scríbhneoireacht',units:['Gramadach (réamhfhocail)','Teanga ó Bhéal'],jr:'Cá bhfuil sé? ar an mbord, faoin mbord, sa bhosca, in aice le…',sr:'Prepositional pronouns with ar, ag, le, do: Tá ocras orm, Tá madra agam, Is maith liom, Tabhair dom',top:'All 11 prepositional pronouns (forainmneacha réamhfhoclacha): choosing the preposition and the form'},
   mothu:{strand:'Teanga ó Bhéal',units:['Mé féin (feelings)','Stór focal'],jr:'Feeling words with faces: sásta, brónach, feargach…',sr:'Saying how you feel: Tá áthas orm, Tá brón orm, Tá ocras orm',top:'Reading short situations and choosing how you would feel'},
   feilte:{strand:'Teanga ó Bhéal',units:['Ócáidí speisialta (festivals)','Stór focal'],jr:'Festival words with pictures: puimcín, crann Nollag, seamróg…',sr:'Which festival each word belongs to',top:'Greetings for each festival (Nollaig shona duit!) and the month it is in'},
   siopa:{strand:'Teanga ó Bhéal',units:['Siopadóireacht (shopping)','Uimhreacha'],jr:'Things to buy: úll, bainne, arán… (Ba mhaith liom…)',sr:'Shop chat (Cé mhéad atá air? Seo duit.) and prices in euro',top:'Adding up two prices and saying the total as Gaeilge'},
@@ -1383,6 +1498,7 @@ function home(){
       ${card('m1','mothu','Mothúcháin','Mothúcháin','How do you feel? Tá áthas orm, tá brón orm… and Conas atá tú?')}
       ${card('m6','feilte','Na Féilte','Na Féilte','Oíche Shamhna, an Nollaig, Lá Fhéile Pádraig, an Cháisc and birthdays.')}
       ${card('m5','siopa','Siopa','Ag an Siopa','Ba mhaith liom… Cé mhéad atá air? Shop chat and prices in euro.')}
+      ${card('m4','reamh','Réamhfhocail','Réamhfhocail','Cá bhfuil an cat? Then orm, agam, liom, dom… the prepositional pronouns.')}
       ${card('m3','hobbies','Spórt','Caitheamh Aimsire','Imrím peil, seinnim ceol… and is maith liom.')}
       ${card('m2','passport',`${badges}/${Object.keys(GAMES).length}`,'My Passport','See your badges and stars.')}
     </section>`;
@@ -1395,11 +1511,11 @@ function home(){
 function help(){
   modal(`<div class="helpbox"><h2>Which level?</h2>
     <div class="helpgrid"><div style="background:#fff4cf"><h4>🐣 Junior</h4><p class="helpnote" style="margin:0 0 6px">Infants to 2nd class</p><ul>
-      <li><b>Focal Fishing:</b> picture to Irish word, 3 answers</li><li><b>Uimhreacha:</b> count dots to 10</li><li><b>Mo Chorp:</b> tap the body part</li><li><b>An Aimsir:</b> weather pictures</li><li><b>Laethanta:</b> days of the week</li><li><b>Briathra:</b> action words with pictures</li><li><b>Comhrá:</b> 6 everyday questions</li><li><b>Mo Theach:</b> things in the house</li><li><b>An tAm:</b> o'clock times</li><li><b>Mothúcháin:</b> feeling faces (sásta, brónach)</li><li><b>Na Féilte:</b> festival pictures</li><li><b>Ag an Siopa:</b> things to buy</li><li><b>Caitheamh Aimsire:</b> sports and hobbies with pictures</li><li><b>Litriú:</b> short words, letter tiles</li></ul></div>
+      <li><b>Focal Fishing:</b> picture to Irish word, 3 answers</li><li><b>Uimhreacha:</b> count dots to 10</li><li><b>Mo Chorp:</b> tap the body part</li><li><b>An Aimsir:</b> weather pictures</li><li><b>Laethanta:</b> days of the week</li><li><b>Briathra:</b> action words with pictures</li><li><b>Comhrá:</b> 6 everyday questions</li><li><b>Mo Theach:</b> things in the house</li><li><b>An tAm:</b> o'clock times</li><li><b>Mothúcháin:</b> feeling faces (sásta, brónach)</li><li><b>Na Féilte:</b> festival pictures</li><li><b>Ag an Siopa:</b> things to buy</li><li><b>Caitheamh Aimsire:</b> sports and hobbies with pictures</li><li><b>Réamhfhocail:</b> where is the cat? on, under, in, beside</li><li><b>Litriú:</b> short words, letter tiles</li></ul></div>
     <div style="background:#dcefff"><h4>🦉 Middle</h4><p class="helpnote" style="margin:0 0 6px">3rd and 4th class</p><ul>
-      <li><b>Focal Fishing:</b> English to Irish and Irish to pictures, 4 answers</li><li><b>Uimhreacha:</b> numbers to 100 and counting people</li><li><b>Mo Chorp:</b> name the flashing part</li><li><b>An Aimsir:</b> read a weather map of Ireland</li><li><b>Laethanta:</b> months and seasons</li><li><b>Briathra:</b> past, present and future</li><li><b>Comhrá:</b> 12 questions about yourself</li><li><b>Mo Theach:</b> which room things go in</li><li><b>An tAm:</b> half past, quarter past and quarter to</li><li><b>Mothúcháin:</b> Tá áthas orm, tá ocras orm…</li><li><b>Na Féilte:</b> which festival each word belongs to</li><li><b>Ag an Siopa:</b> shop chat and prices in euro</li><li><b>Caitheamh Aimsire:</b> is maith liom / ní maith liom</li><li><b>Litriú:</b> longer words, extra letters and the fada</li></ul></div>
+      <li><b>Focal Fishing:</b> English to Irish and Irish to pictures, 4 answers</li><li><b>Uimhreacha:</b> numbers to 100 and counting people</li><li><b>Mo Chorp:</b> name the flashing part</li><li><b>An Aimsir:</b> read a weather map of Ireland</li><li><b>Laethanta:</b> months and seasons</li><li><b>Briathra:</b> past, present and future, including irregular verbs</li><li><b>Comhrá:</b> 12 questions about yourself</li><li><b>Mo Theach:</b> which room things go in</li><li><b>An tAm:</b> half past, quarter past and quarter to</li><li><b>Mothúcháin:</b> Tá áthas orm, tá ocras orm…</li><li><b>Na Féilte:</b> which festival each word belongs to</li><li><b>Ag an Siopa:</b> shop chat and prices in euro</li><li><b>Caitheamh Aimsire:</b> is maith liom / ní maith liom</li><li><b>Réamhfhocail:</b> orm, agam, liom, dom for each person</li><li><b>Litriú:</b> longer words, extra letters and the fada</li></ul></div>
     <div style="background:#efe6ff"><h4>🦅 Senior</h4><p class="helpnote" style="margin:0 0 6px">5th and 6th class</p><ul>
-      <li><b>Focal Fishing:</b> feelings, hobbies, places in town; Irish to English and odd one out</li><li><b>Uimhreacha:</b> sums as Gaeilge (móide, lúide, faoi) and 1st, 2nd, 3rd</li><li><b>Mo Chorp:</b> senses (mo shúile, mo chluasa) and saying you're sick</li><li><b>An Aimsir:</b> Bhí, Tá or Beidh: yesterday, today, tomorrow</li><li><b>Laethanta:</b> inné and amárach, and festivals in each month</li><li><b>Briathra:</b> four tenses including "I would…", and sentences about Liam</li><li><b>Comhrá:</b> after school, the weekend, the future; find the question too</li><li><b>Mo Theach:</b> on, under, beside and behind</li><li><b>An tAm:</b> every five minutes, digital times and my day</li><li><b>Mothúcháin:</b> read a short story and pick how you feel</li><li><b>Na Féilte:</b> greetings for each festival and the month it is in</li><li><b>Ag an Siopa:</b> add up two prices and say the total</li><li><b>Caitheamh Aimsire:</b> Imrím or Seinnim ar an…</li><li><b>Litriú:</b> long words, no picture, more extra letters</li></ul></div></div>
+      <li><b>Focal Fishing:</b> feelings, hobbies, places in town; Irish to English and odd one out</li><li><b>Uimhreacha:</b> sums as Gaeilge (móide, lúide, faoi) and 1st, 2nd, 3rd</li><li><b>Mo Chorp:</b> senses (mo shúile, mo chluasa) and saying you're sick</li><li><b>An Aimsir:</b> Bhí, Tá or Beidh: yesterday, today, tomorrow</li><li><b>Laethanta:</b> inné and amárach, and festivals in each month</li><li><b>Briathra:</b> four tenses including "I would…", sentences about Liam, and irregular verbs with ní and an</li><li><b>Comhrá:</b> after school, the weekend, the future; find the question too</li><li><b>Mo Theach:</b> on, under, beside and behind</li><li><b>An tAm:</b> every five minutes, digital times and my day</li><li><b>Mothúcháin:</b> read a short story and pick how you feel</li><li><b>Na Féilte:</b> greetings for each festival and the month it is in</li><li><b>Ag an Siopa:</b> add up two prices and say the total</li><li><b>Caitheamh Aimsire:</b> Imrím or Seinnim ar an…</li><li><b>Réamhfhocail:</b> all 11 prepositional pronouns</li><li><b>Litriú:</b> long words, no picture, more extra letters</li></ul></div></div>
     <p class="helpnote">📖 <b>Learn mode</b> is the same at every level. The level changes 🎮 <b>Play mode</b> only.</p>
     <div style="text-align:center;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn" id="helpCurr">📚 Curriculum links</button><button class="btn primary" id="helpOk">Got it!</button></div></div>`,'wide');
   $('#helpOk').onclick=closeModal; $('#helpCurr').onclick=curriculum;
