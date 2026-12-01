@@ -34,12 +34,14 @@ export async function onRequestPost({ request, env }) {
   if (!okEmail(email)) return json({ ok: false, reason: 'Please check your email address.' }, 400);
   if (b.teacher !== true) return json({ ok: false, reason: 'The free trial is for teachers. Please tick the box to say you teach at this school.' }, 400);
 
-  // a few tries a day from one connection, to stop robots filling the list
+  // limits per internet connection, per day. A whole school usually shares one connection, so these are generous:
+  // up to 20 trials made, and up to 60 sends of the form in all (mistakes included), which still stops robots.
   const ip = request.headers.get('CF-Connecting-IP') || 'x';
-  const ipKey = 'trialip:' + (await sig(env, 'ip:' + ip)).slice(0, 16) + ':' + today();
-  const tries = parseInt(await env.LS_KV.get(ipKey), 10) || 0;
-  if (tries >= 5) return json({ ok: false, reason: 'Too many tries today. Please try again tomorrow, or email hello@lamhasuas.ie.' }, 429);
-  await env.LS_KV.put(ipKey, String(tries + 1), { expirationTtl: 2 * 86400 });
+  const ipTag = (await sig(env, 'ip:' + ip)).slice(0, 16) + ':' + today();
+  const sendKey = 'trialsend:' + ipTag, madeKey = 'trialmade:' + ipTag;
+  const sends = parseInt(await env.LS_KV.get(sendKey), 10) || 0, made = parseInt(await env.LS_KV.get(madeKey), 10) || 0;
+  if (sends >= 60 || made >= 20) return json({ ok: false, reason: 'Too many free trials have been asked for from this connection today. Please try again tomorrow, or email hello@lamhasuas.ie.' }, 429);
+  await env.LS_KV.put(sendKey, String(sends + 1), { expirationTtl: 2 * 86400 });
 
   const rollKey = 'trialroll:' + roll, mailKey = 'trialmail:' + (await sig(env, 'mail:' + email)).slice(0, 24);
   if (await env.LS_KV.get(mailKey))
@@ -64,6 +66,7 @@ export async function onRequestPost({ request, env }) {
   await env.LS_KV.put(rollKey, JSON.stringify({ codes, created: (prev && prev.created) || today() }));
   await env.LS_KV.put(mailKey, JSON.stringify({ code, created: today() }));
 
+  await env.LS_KV.put(madeKey, String(made + 1), { expirationTtl: 2 * 86400 });
   const emailed = await sendMail(env, email, 'Your Lámha Suas free trial code',
     `Hello ${name},\n\nThanks for trying Lámha Suas with your class.\n\nYour class code is: ${code}\n\n` +
     `It unlocks every game in every subject on up to ${rec.limit} devices until ${nice(expires)}.\n\n` +
