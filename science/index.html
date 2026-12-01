@@ -1105,7 +1105,7 @@ function playFloat(){
 // =====================================================================
 function cycleSVG(key,hl){ const c=LC[key], R=118, cx=170, cy=150, pos=[[cx,cy-R],[cx+R+30,cy],[cx,cy+R],[cx-R-30,cy]];
   const arr=[[cx+52,cy-R+8,cx+R+12,cy-56],[cx+R+10,cy+56,cx+54,cy+R-8],[cx-54,cy+R-8,cx-R-10,cy+56],[cx-R-12,cy-56,cx-52,cy-R+8]];
-  return `<svg viewBox="-34 -6 408 312" class="cyc" role="img" aria-label="The life cycle of a ${c.t.toLowerCase()}"><circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${c.c}" stroke-width="3" stroke-dasharray="6 8" opacity=".6"/>
+  return `<svg viewBox="-36 -22 412 350" class="cyc" role="img" aria-label="The life cycle of a ${c.t.toLowerCase()}"><circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${c.c}" stroke-width="3" stroke-dasharray="6 8" opacity=".6"/>
     ${arr.map(([x1,y1,x2,y2])=>`<path d="M${x1} ${y1}Q${(x1+x2)/2+(y2-y1)*.12} ${(y1+y2)/2-(x2-x1)*.12} ${x2} ${y2}" stroke="${K}" stroke-width="3" fill="none" marker-end="url(#ah)"/>`).join('')}
     <defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5 0 10z" fill="${K}"/></marker></defs>
     ${c.st.map((s,i)=>{ const [x,y]=pos[i]; return `<g class="cst ${i===hl?'on':''}" data-st="${i}" transform="translate(${x-34} ${y-40})"><rect x="-4" y="-4" width="76" height="76" rx="16" fill="${i===hl?'#fff6d6':'#fffdf7'}" stroke="${i===hl?c.c:K}" stroke-width="${i===hl?5:2.5}"/><svg width="68" height="68" viewBox="0 0 100 100">${s[2].replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'')}</svg><text x="34" y="88" text-anchor="middle" class="clab">${s[0]}</text></g>`; }).join('')}</svg>`; }
@@ -1207,17 +1207,56 @@ function playBody(){
 // =====================================================================
 // SPACE EXPLORER
 // =====================================================================
-function planetG(p,x,y,scale=1,hl){ const r=p[2]*scale;
-  let s=`<g class="pl ${hl?'on':''}" data-pl="${p[0]}" transform="translate(${x} ${y})">`;
-  if(p[0]==='Saturn') s+=`<ellipse rx="${r*1.9}" ry="${r*.55}" fill="none" stroke="#c9a85a" stroke-width="${Math.max(3,r*.22)}"/>`;
-  s+=`<circle r="${r}" fill="${p[1]}" stroke="${K}" stroke-width="2.5"/>`;
-  if(p[0]==='Earth') s+=`<path d="M${-r*.5} ${-r*.3}c${r*.3} ${-r*.4} ${r*.7} 0 ${r*.4} ${r*.3}s${-r*.6} ${r*.3} ${-r*.4} ${r*.5}" fill="#2fa66a" stroke="none"/>`;
-  if(p[0]==='Jupiter') s+=`<path d="M${-r} ${-r*.3}h${r*2}M${-r*.95} ${r*.25}h${r*1.9}" stroke="#b5623a" stroke-width="3"/><ellipse cx="${r*.35}" cy="${r*.45}" rx="${r*.22}" ry="${r*.13}" fill="#c0392b" stroke="none"/>`;
-  if(p[0]==='Saturn') s+=`<path d="M${-r*1.9} 0a${r*1.9} ${r*.55} 0 0 0 ${r*3.8} 0" fill="none" stroke="#c9a85a" stroke-width="${Math.max(3,r*.22)}"/>`;
-  return s+(hl?`<circle r="${r+8}" fill="none" stroke="#ffd34d" stroke-width="3" stroke-dasharray="4 4"/>`:'')+'</g>'; }
-function solarSVG(hl){ let x=96, s=`<svg viewBox="0 0 760 200" class="scene solar" role="img" aria-label="The Sun and the eight planets in order"><rect width="760" height="200" rx="18" fill="#16324f"/>${Array.from({length:40},(_,i)=>`<circle cx="${(i*97)%760}" cy="${(i*53)%200}" r="${i%3?1:1.6}" fill="#fff" opacity=".7"/>`).join('')}<circle cx="-30" cy="100" r="110" fill="#ffc933" stroke="#f2a541" stroke-width="6"/><text x="22" y="190" class="clab" style="fill:#fff">Sun</text>`;
-  PLANETS.forEach((p,i)=>{ const r=p[2]; x+=(i?PLANETS[i-1][2]:0)+r+(i>3?40:34); s+=planetG(p,x,92,1,p[0]===hl)+`<text x="${x}" y="${92+Math.max(r,20)+28}" text-anchor="middle" class="clab" style="fill:#fff;font-size:13px">${p[0]}</text>`; });
-  return s+'</svg>'; }
+function shade(hex,amt){ const n=parseInt(hex.slice(1),16); let r=n>>16,g=n>>8&255,b=n&255;
+  const f=v=>Math.max(0,Math.min(255,Math.round(amt>0?v+(255-v)*amt:v*(1+amt)))); return '#'+[f(r),f(g),f(b)].map(v=>v.toString(16).padStart(2,'0')).join(''); }
+const PL_DETAIL={
+  Mercury:r=>[[-.35,-.3,.22],[.3,.1,.16],[-.1,.45,.13],[.45,-.4,.1],[-.55,.2,.1]].map(([x,y,k])=>`<circle cx="${x*r}" cy="${y*r}" r="${k*r}" fill="#7d776f" opacity=".55"/><circle cx="${x*r-k*r*.25}" cy="${y*r-k*r*.25}" r="${k*r*.6}" fill="#c9c3ba" opacity=".5"/>`).join(''),
+  Venus:r=>`<g fill="none" stroke="#fff3cf" stroke-width="${r*.16}" opacity=".55" stroke-linecap="round"><path d="M${-r} ${-r*.35}q${r*.6} ${-r*.3} ${r*1.2} 0t${r*.9} ${-r*.1}"/><path d="M${-r} ${r*.15}q${r*.7} ${-r*.25} ${r*1.3} ${r*.05}t${r*.8} 0"/><path d="M${-r*.8} ${r*.6}q${r*.5} ${-r*.2} ${r*1.1} 0"/></g>`,
+  Earth:r=>`<g fill="#2fa66a"><path d="M${-r*.75} ${-r*.45}c${r*.25} ${-r*.35} ${r*.75} ${-r*.3} ${r*.75} ${r*.05}s${-r*.35} ${r*.2} ${-r*.2} ${r*.55}c${r*.1} ${r*.3} ${-r*.35} ${r*.45} ${-r*.55} ${r*.2}s${-r*.2} ${-r*.6} 0 ${-r*.8}z"/><path d="M${r*.25} ${r*.05}c${r*.3} ${-r*.2} ${r*.65} 0 ${r*.6} ${r*.3}s${-r*.3} ${r*.5} ${-r*.5} ${r*.35}s${-r*.3} ${-r*.45} ${-r*.1} ${-r*.65}z"/></g><path d="M${-r*.55} ${-r*.85}h${r*1.1}" stroke="#fff" stroke-width="${r*.22}" stroke-linecap="round"/><g fill="none" stroke="#fff" stroke-width="${r*.12}" stroke-linecap="round" opacity=".85"><path d="M${-r*.1} ${-r*.2}q${r*.35} ${-r*.15} ${r*.7} 0"/><path d="M${-r*.85} ${r*.35}q${r*.3} ${-r*.12} ${r*.55} 0"/><path d="M${r*.05} ${r*.75}q${r*.3} ${-r*.12} ${r*.55} 0"/></g>`,
+  Mars:r=>`<path d="M${-r*.4} ${-r*.88}q${r*.4} ${r*.18} ${r*.8} 0" fill="#fff" stroke="none"/>${[[-.3,.1,.18],[.35,.35,.13],[.2,-.3,.1],[-.5,.5,.09]].map(([x,y,k])=>`<circle cx="${x*r}" cy="${y*r}" r="${k*r}" fill="#a8432a" opacity=".55"/>`).join('')}<path d="M${-r} ${-r*.05}q${r*.5} ${r*.2} ${r*1} ${-r*.05}t${r} 0" fill="none" stroke="#a8432a" stroke-width="${r*.12}" opacity=".5"/>`,
+  Jupiter:r=>[[-.62,.16,'#c47c4a'],[-.3,.14,'#f3dcc0'],[-.02,.2,'#b5623a'],[.3,.12,'#f3dcc0'],[.55,.16,'#c47c4a']].map(([y,h,c])=>`<rect x="${-r}" y="${(y-h/2)*r}" width="${2*r}" height="${h*r}" fill="${c}" opacity=".85"/>`).join('')+`<ellipse cx="${r*.35}" cy="${r*.32}" rx="${r*.24}" ry="${r*.13}" fill="#c0392b" stroke="#8f2a20" stroke-width="1.5"/>`,
+  Saturn:r=>[[-.45,.14,'#d9b56e'],[-.1,.12,'#f5e2b5'],[.25,.16,'#c99b56'],[.6,.12,'#d9b56e']].map(([y,h,c])=>`<rect x="${-r}" y="${(y-h/2)*r}" width="${2*r}" height="${h*r}" fill="${c}" opacity=".8"/>`).join(''),
+  Uranus:r=>`<g fill="none" stroke="#bdf0f2" stroke-width="${r*.1}" opacity=".7"><path d="M${-r} ${-r*.3}h${2*r}M${-r} ${r*.25}h${2*r}"/></g>`,
+  Neptune:r=>`<g fill="none" stroke="#86a6ff" stroke-width="${r*.12}" opacity=".7"><path d="M${-r} ${-r*.35}q${r} ${-r*.15} ${2*r} 0M${-r} ${r*.45}q${r} ${-r*.15} ${2*r} 0"/></g><ellipse cx="${-r*.25}" cy="${r*.05}" rx="${r*.24}" ry="${r*.14}" fill="#22337a" opacity=".8"/>`,
+};
+function planetG(p,x,y,scale=1,hl){ const r=p[2]*scale, id='pg'+p[0], c=p[1], K2='#0b1c2e';
+  const ring=(front)=>{ if(p[0]==='Saturn'){ const rx=r*2.05, ry=r*.6; const half=front?`M${-rx} 0a${rx} ${ry} 0 0 0 ${2*rx} 0`:`M${-rx} 0a${rx} ${ry} 0 0 1 ${2*rx} 0`;
+      return `<g transform="rotate(-12)" fill="none"><path d="${half}" stroke="${K2}" stroke-width="${r*.42+3}"/><path d="${half}" stroke="#e8cf8f" stroke-width="${r*.42}"/><path d="${half}" stroke="#b89656" stroke-width="${r*.1}" transform="scale(.86)"/><path d="${half}" stroke="#f6e7bf" stroke-width="${r*.06}" transform="scale(1.06)"/></g>`; }
+    if(p[0]==='Uranus'){ const rx=r*.42, ry=r*1.65; const half=front?`M0 ${-ry}a${rx} ${ry} 0 0 1 0 ${2*ry}`:`M0 ${-ry}a${rx} ${ry} 0 0 0 0 ${2*ry}`;
+      return `<g transform="rotate(14)" fill="none"><path d="${half}" stroke="${K2}" stroke-width="4.5"/><path d="${half}" stroke="#d6f6f7" stroke-width="2"/></g>`; }
+    return ''; };
+  return `<g class="pl ${hl?'on':''}" data-pl="${p[0]}" transform="translate(${x} ${y})">
+    <defs><radialGradient id="${id}g" cx=".35" cy=".32" r=".75"><stop offset="0" stop-color="${shade(c,.45)}"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="${shade(c,-.35)}"/></radialGradient>
+      <radialGradient id="${id}s" cx=".2" cy=".35" r=".95"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#0b1c2e" stop-opacity=".55"/></radialGradient>
+      <clipPath id="${id}c"><circle r="${r}"/></clipPath></defs>
+    ${hl?`<circle r="${r+(p[0]==='Saturn'?r*1.2:9)}" fill="#ffd34d" opacity=".25"/><circle r="${r+(p[0]==='Saturn'?r*1.2:9)}" fill="none" stroke="#ffd34d" stroke-width="2.5" stroke-dasharray="5 5"/>`:''}
+    ${ring(false)}
+    <circle r="${r+1.5}" fill="${K2}"/>
+    <g clip-path="url(#${id}c)"><circle r="${r}" fill="url(#${id}g)"/>${(PL_DETAIL[p[0]]||(()=>''))(r)}<circle r="${r}" fill="url(#${id}s)"/><circle cx="${-r*.38}" cy="${-r*.42}" r="${r*.22}" fill="#fff" opacity=".35"/></g>
+    ${ring(true)}
+  </g>`; }
+function solarSVG(hl){ const H=250, cy=118, sx=-70;
+  const SC=1.25, lw=t=>t.length*7.4+30; let x=150; const xs=PLANETS.map((p,i)=>{ if(i){ const q=PLANETS[i-1]; x=Math.max(x+(q[2]+p[2])*SC+(q[0]==='Saturn'||p[0]==='Saturn'?p[2]*SC*.9:0)+(i===4?44:22), x+(lw(q[0])+lw(p[0]))/2+8); } return x; });
+  const W=Math.round(xs[7]+PLANETS[7][2]*SC+lw('Neptune')/2+10);
+  let st=''; for(let i=0;i<70;i++){ const x=(i*137.5)%W, y=(i*71.3+(i%7)*13)%H, k=i%9; st+= k===0?`<path d="M${x} ${y-4}l1 3 3 1-3 1-1 3-1-3-3-1 3-1z" fill="#fff" opacity=".9"/>`:`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${k<3?1.6:k<6?1:.6}" fill="${k%4?'#fff':'#bfe7f6'}" opacity="${k<3?.85:.55}"/>`; }
+  let s=`<svg viewBox="0 0 ${W} ${H}" class="scene solar" role="img" aria-label="The Sun and the eight planets in order">
+  <defs><radialGradient id="spc" cx=".1" cy=".5" r="1"><stop offset="0" stop-color="#26507a"/><stop offset=".5" stop-color="#16324f"/><stop offset="1" stop-color="#0b1c2e"/></radialGradient>
+    <radialGradient id="sunG" cx=".55" cy=".45" r=".6"><stop offset="0" stop-color="#fff6c8"/><stop offset=".45" stop-color="#ffd34d"/><stop offset="1" stop-color="#f29230"/></radialGradient>
+    <radialGradient id="sunGlow"><stop offset=".5" stop-color="#ffc933" stop-opacity=".55"/><stop offset="1" stop-color="#ffc933" stop-opacity="0"/></radialGradient>
+    <clipPath id="solClip"><rect width="${W}" height="${H}" rx="20"/></clipPath></defs>
+  <g clip-path="url(#solClip)"><rect width="${W}" height="${H}" fill="url(#spc)"/>${st}
+  <path d="M${W*.42} ${H}C${W*.55} ${H*.55} ${W*.75} ${H*.4} ${W} ${H*.35}" fill="none" stroke="#8fb3d9" stroke-width="40" opacity=".06"/>
+  <g fill="none" stroke="#bfe7f6" stroke-width="1.2" opacity=".22">${xs.map(px=>`<circle cx="${sx}" cy="${cy}" r="${px-sx}"/>`).join('')}</g>
+  <g fill="#c9bfae" opacity=".6">${Array.from({length:46},(_,i)=>{ const R=(xs[3]+xs[4])/2-sx-12+((i*37)%24), a=(-.5+i/45)*0.62; return `<circle cx="${(sx+R*Math.cos(a)).toFixed(1)}" cy="${(cy+R*Math.sin(a)).toFixed(1)}" r="${1+(i%3)*.6}"/>`; }).join('')}</g>
+  <circle cx="${sx}" cy="${cy}" r="190" fill="url(#sunGlow)"/>
+  <g stroke="#ffd34d" stroke-width="5" stroke-linecap="round" opacity=".8">${Array.from({length:9},(_,i)=>{ const a=(-.9+i*.225); return `<path d="M${(sx+150*Math.cos(a)).toFixed(1)} ${(cy+150*Math.sin(a)).toFixed(1)}L${(sx+(i%2?168:178)*Math.cos(a)).toFixed(1)} ${(cy+(i%2?168:178)*Math.sin(a)).toFixed(1)}"/>`; }).join('')}</g>
+  <circle cx="${sx}" cy="${cy}" r="142" fill="#0b1c2e"/><circle cx="${sx}" cy="${cy}" r="139" fill="url(#sunG)"/>
+  <g fill="#f29230" opacity=".35"><circle cx="30" cy="70" r="9"/><circle cx="48" cy="150" r="6"/><circle cx="14" cy="196" r="7"/></g>
+  ${PLANETS.map((p,i)=>planetG(p,xs[i],cy,SC,p[0]===hl)).join('')}
+  ${PLANETS.map((p,i)=>{ const t=p[0], w=t.length*7.4+30, X=xs[i]; return `<g class="pl" data-pl="${t}" transform="translate(${X} 214)"><rect x="${-w/2+2}" y="-11" width="${w}" height="24" rx="12" fill="#0b1c2e"/><rect x="${-w/2}" y="-13" width="${w}" height="24" rx="12" fill="${t===hl?'#ffd34d':'#fffdf7'}" stroke="#0b1c2e" stroke-width="2"/><circle cx="${-w/2+12}" cy="-1" r="8" fill="${p[1]}" stroke="#0b1c2e" stroke-width="1.5"/><text x="${-w/2+12}" y="3" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="10" fill="#fff" stroke="#0b1c2e" stroke-width=".6" paint-order="stroke">${i+1}</text><text x="${-w/2+24}" y="4" font-family="Lilita One,sans-serif" font-size="13" fill="#16324f">${t}</text></g>`; }).join('')}
+  <text x="16" y="${H-14}" font-family="Lilita One,sans-serif" font-size="18" fill="#16324f">Sun</text>
+  </g></svg>`;
+  return s; }
 function dayNightSVG(day){ return `<svg viewBox="0 0 360 200" class="scene" role="img" aria-label="${day?'Ireland faces the Sun: day':'Ireland faces away from the Sun: night'}"><rect width="360" height="200" rx="18" fill="#16324f"/>
   <circle cx="20" cy="100" r="70" fill="#ffc933" stroke="#f2a541" stroke-width="5"/><path d="M96 70l40-10M96 100h44M96 130l40 10" stroke="#ffd34d" stroke-width="4" stroke-linecap="round"/>
   <g transform="translate(250 100)"><circle r="62" fill="#3b8fd6" stroke="${K}" stroke-width="3"/><path d="M0 -62a62 62 0 0 1 0 124z" fill="#0b1c2e" opacity=".55"/>
@@ -1271,6 +1310,235 @@ function playSpace(){
     tapSeq($('#opts'),set.map(p=>({id:p[0],html:`<span class="oo"><svg viewBox="-60 -40 120 80" width="90" height="60">${planetG(p,0,0,Math.min(1.2,26/p[2]))}</svg><small>${p[0]}</small></span>`})),ok=>{ say(set.map(p=>p[0]).join(' → ')); next(ok); });
   });
 }
+
+// =====================================================================
+// RICH ART: shared gradients, then redrawn objects, life cycles and scenes
+// (loaded after data.js and games.js, so these drawings replace the plain ones)
+// =====================================================================
+(function(){
+  const lin=(id,stops,x2=0,y2=1)=>`<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}">${stops.map(([o,c,a])=>`<stop offset="${o}" stop-color="${c}"${a!==undefined?` stop-opacity="${a}"`:''}/>`).join('')}</linearGradient>`;
+  const rad=(id,stops,cx=.38,cy=.32,r=.75)=>`<radialGradient id="${id}" cx="${cx}" cy="${cy}" r="${r}">${stops.map(([o,c,a])=>`<stop offset="${o}" stop-color="${c}"${a!==undefined?` stop-opacity="${a}"`:''}/>`).join('')}</radialGradient>`;
+  const defs=[
+    lin('gSteel',[[0,'#ffffff'],[.45,'#c9d2db'],[1,'#7d8b99']]), lin('gSteelH',[[0,'#8d9aa7'],[.35,'#f4f7fa'],[.6,'#c2ccd6'],[1,'#7d8b99']],1,0),
+    rad('gCopper',[[0,'#ffd3a8'],[.5,'#d9813f'],[1,'#8f4a1f']]), rad('gGold',[[0,'#fff6c2'],[.5,'#e9bd45'],[1,'#a07614']]),
+    lin('gWood',[[0,'#f6d39d'],[.5,'#d29653'],[1,'#a36a36']]), lin('gWoodH',[[0,'#a36a36'],[.3,'#e2ac6a'],[.7,'#d29653'],[1,'#9c6435']],1,0),
+    lin('gWoodL',[[0,'#fff1d2'],[1,'#e3c08a']],1,0),
+    rad('gRed',[[0,'#ffb3a6'],[.5,'#e5604e'],[1,'#a8352a']]), lin('gRedV',[[0,'#ff8e7e'],[.5,'#e5604e'],[1,'#b23a2a']]),
+    rad('gBlue',[[0,'#d6f0ff'],[.5,'#4a9fe0'],[1,'#235f9c']]), rad('gGreen',[[0,'#b9f0c8'],[.5,'#3cb878'],[1,'#1a6b42']]),
+    rad('gLime',[[0,'#e4f9b8'],[.5,'#8bc34a'],[1,'#4f7f22']]), rad('gYellow',[[0,'#fffbd6'],[.5,'#ffd34d'],[1,'#d9951c']]),
+    rad('gOrange',[[0,'#ffe0b0'],[.5,'#f5a33a'],[1,'#b8660f']]), rad('gPink',[[0,'#ffe3ee'],[.5,'#f29bbd'],[1,'#b9587f']]),
+    rad('gStone',[[0,'#e6ebef'],[.5,'#9aa7b4'],[1,'#5f6c78']]), rad('gGlass',[[0,'#ffffff'],[.3,'#bfe9fb'],[.8,'#4aa8db'],[1,'#1f6fa8']]),
+    rad('gWhite',[[0,'#ffffff'],[.6,'#f6f3ea'],[1,'#c9c3b6']]), rad('gSkin',[[0,'#ffe7cf'],[.6,'#f3c9a0'],[1,'#d29a6c']]),
+    lin('gWater',[[0,'#bfeafc',.85],[.4,'#62b8e6',.85],[1,'#1f6fa8',.92]]), lin('gWall',[[0,'#f3fbff'],[1,'#d7eef8']]),
+    lin('gBoard',[[0,'#e9d3a8'],[1,'#cdb07a']]), lin('gShirt',[[0,'#7cc0f2'],[.5,'#4a9fe0'],[1,'#2d75b8']],1,0),
+    lin('gJeans',[[0,'#55697d'],[.5,'#3a4b5c'],[1,'#26333f']],1,0), lin('gHair',[[0,'#c0844a'],[1,'#7a4a22']]),
+    rad('gGlow',[[0,'#fff6b0',.95],[.5,'#ffd34d',.45],[1,'#ffd34d',0]],.5,.5,.5), rad('gSoil',[[0,'#b07a46'],[1,'#6e4220']],.5,.2,.9),
+    rad('gPond',[[0,'#d9f3fb'],[1,'#8fd0ea']],.5,.4,.7), rad('gSky',[[0,'#fffbe6'],[1,'#dff4ff']],.5,.3,.8),
+    lin('gLeaf',[[0,'#7fd88a'],[1,'#1f8a4c']],1,1), rad('gJelly',[[0,'#ffffff',.95],[.6,'#d8f2fb',.8],[1,'#9fd6ec',.85]]),
+    rad('gEarthSea',[[0,'#8fd0ff'],[.6,'#3b8fd6'],[1,'#1d5a99']]), rad('gMoonLit',[[0,'#fffbe8'],[.7,'#f6e9b8'],[1,'#d8c78a']]),
+    lin('gNight',[[0,'#0b1c2e',0],[.5,'#0b1c2e',.15],[1,'#0b1c2e',.7]],1,0),
+  ].join('');
+  const host=document.createElement('div'); host.setAttribute('aria-hidden','true');
+  host.innerHTML=`<svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" focusable="false"><defs>${defs}</defs></svg>`;
+  document.body.prepend(host);
+})();
+
+const SH='#0b1c2e';
+const shine=(d,w=2.5,o=.7)=>`<path d="${d}" fill="none" stroke="#fff" stroke-width="${w}" stroke-linecap="round" opacity="${o}"/>`;
+const ob2=(inner,sw=20,sy=57)=>`<svg viewBox="0 0 64 64" class="obj"><ellipse cx="32" cy="${sy}" rx="${sw}" ry="3.6" fill="${SH}" opacity=".16"/><g stroke="${K}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">${inner}</g></svg>`;
+const tube=(d,w,fill,hi)=>`<path d="${d}" fill="none" stroke="${K}" stroke-width="${w+2.6}"/><path d="${d}" fill="none" stroke="${fill}" stroke-width="${w}"/>${hi?`<path d="${d}" fill="none" stroke="#fff" stroke-width="${Math.max(1,w*.28)}" opacity=".75" transform="translate(-.8 -.8)"/>`:''}`;
+
+const ART_OBJ={
+  clip:ob2(tube('M25 10v36a7 7 0 0 0 14 0V16a5 5 0 0 0-10 0v26',3.6,'url(#gSteelH)',1),12),
+  nail:ob2(`<path d="M28 17h8v30l-4 10-4-10z" fill="url(#gSteelH)"/><path d="M28 24l8-2M28 30l8-2M28 36l8-2" stroke-width="1.2" opacity=".5"/><rect x="17" y="9" width="30" height="8" rx="3" fill="url(#gSteel)"/>${shine('M21 11.5h20',1.8)}`,10),
+  coin1:ob2(`<circle cx="32" cy="32" r="20" fill="url(#gCopper)"/><circle cx="32" cy="32" r="15" fill="none" stroke="#8f4a1f" stroke-width="1.6" opacity=".7"/><text x="32" y="39.5" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="19" fill="#fff3e6" stroke="#8f4a1f" stroke-width="1" paint-order="stroke">1</text>${shine('M18 24a16 16 0 0 1 10-8',2.6)}`,18),
+  coin50:ob2(`<circle cx="32" cy="32" r="21" fill="url(#gGold)"/>${Array.from({length:24},(_,i)=>{const a=i/24*Math.PI*2;return `<path d="M${(32+19*Math.cos(a)).toFixed(1)} ${(32+19*Math.sin(a)).toFixed(1)}L${(32+21*Math.cos(a)).toFixed(1)} ${(32+21*Math.sin(a)).toFixed(1)}" stroke-width="1" opacity=".5"/>`}).join('')}<circle cx="32" cy="32" r="15" fill="none" stroke="#a07614" stroke-width="1.6"/><text x="32" y="38" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="15" fill="#fff8d6" stroke="#8a6410" stroke-width="1" paint-order="stroke">50</text>${shine('M17 24a17 17 0 0 1 11-9',2.6)}`,19),
+  cap:ob2(`<path d="M32 12l5 4 6-1 2 6 6 2-1 6 4 5-4 5 1 6-6 2-2 6-6-1-5 4-5-4-6 1-2-6-6-2 1-6-4-5 4-5-1-6 6-2 2-6 6 1z" fill="url(#gRed)"/><circle cx="32" cy="32" r="12" fill="url(#gRedV)" stroke-width="1.8"/><text x="32" y="36" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="11" fill="#fff" stroke="none">FIZZ</text>${shine('M23 25a11 11 0 0 1 7-5',2)}`,19),
+  pin:ob2(`${tube('M16 46c-7-5-2-14 5-10l25-21',2.6,'url(#gSteelH)',1)}${tube('M16 46l34-28',2.6,'url(#gSteelH)',1)}<path d="M44 12l9-1-1 9-6 1z" fill="url(#gSteel)"/><circle cx="16" cy="44" r="4" fill="none" stroke-width="2.4"/>`,18),
+  spoon:ob2(`${tube('M28 28l22 24',4.2,'url(#gSteelH)',1)}<ellipse cx="22" cy="20" rx="10" ry="13.5" fill="url(#gSteel)" transform="rotate(-38 22 20)"/><ellipse cx="22" cy="20" rx="6" ry="9" fill="#9fb0bf" opacity=".45" stroke="none" transform="rotate(-38 22 20)"/>${shine('M15 19c0-5 3-8 7-9',2.4)}`,18),
+  pencil:ob2(`<path d="M10 46l30-30 8 8-30 30z" fill="url(#gYellow)"/><path d="M14 50l30-30" stroke-width="1.4" opacity=".55"/><path d="M10 46l-4 12 12-4z" fill="#f3d3a3"/><path d="M6.8 55.6l-1 3 3-1z" fill="${K}"/><path d="M40 16l3-3 8 8-3 3z" fill="url(#gSteel)"/><path d="M43 13l4-4c2-2 4-2 6 0l2 2c2 2 2 4 0 6l-4 4z" fill="url(#gPink)"/>${shine('M13 44l26-26',1.6,.6)}`,22),
+  lolly:ob2(`<rect x="27" y="7" width="11" height="50" rx="5.5" fill="url(#gWoodL)" transform="rotate(28 32 32)"/><path d="M30 14q4 18 1 36" fill="none" stroke="#c9a46a" stroke-width="1" transform="rotate(28 32 32)" opacity=".8"/>${shine('M23 18l-1 2',2)}`,18),
+  wspoon:ob2(`${tube('M28 28l22 24',4.4,'url(#gWoodH)',0)}<ellipse cx="22" cy="20" rx="10" ry="13.5" fill="url(#gWood)" transform="rotate(-38 22 20)"/><path d="M17 13q4 6 2 14M24 11q3 6 1 16" fill="none" stroke="#9c6435" stroke-width="1" opacity=".6"/>${shine('M15 19c0-5 3-8 7-9',2,.5)}`,18),
+  ruler:ob2(`<rect x="4" y="22" width="56" height="20" rx="3" fill="#bfe6fa" fill-opacity=".75"/><rect x="4" y="22" width="56" height="7" rx="3" fill="#fff" opacity=".5" stroke="none"/>${[9,14,19,24,29,34,39,44,49,54].map((x,i)=>`<path d="M${x} 22v${i%2?4:8}" stroke-width="1.5"/>`).join('')}<text x="12" y="39" font-family="Fredoka,sans-serif" font-weight="700" font-size="6" fill="${K}" stroke="none">0   1   2   3   4</text>`,26),
+  rubber:ob2(`<path d="M12 36v6l22 14v-6z" fill="#c25f87"/><path d="M34 50v6l20-16v-6z" fill="#e68ab0"/><path d="M12 36l20-16 22 14-20 16z" fill="url(#gPink)"/><path d="M12 36l20-16 10 6-20 16z" fill="url(#gBlue)"/><path d="M12 42l10 6v-6" fill="#2d6aa8"/>${shine('M18 33l12-9',1.8,.6)}`,22),
+  foil:ob2(`<path d="M12 30l8-12 12 4 10-8 10 12-4 10 6 10-12 8-10-4-10 6-10-10z" fill="url(#gSteel)"/><path d="M20 18l6 14 10-10 4 16 12-4M26 32l-6 12M36 22l10 0M30 46l10-8" fill="none" stroke="#8d9aa7" stroke-width="1.5"/><path d="M26 32l10-10 4 16z" fill="#fff" opacity=".45" stroke="none"/><path d="M14 40l6 4 6-12z" fill="#7d8b99" opacity=".35" stroke="none"/>`,22),
+  marble:ob2(`<circle cx="32" cy="34" r="18" fill="url(#gGlass)"/><path d="M20 38c6-10 14-12 24-6M22 30c6 4 14 12 16 18" fill="none" stroke="#e5604e" stroke-width="3" opacity=".85"/><ellipse cx="25" cy="26" rx="5" ry="3.5" fill="#fff" stroke="none" transform="rotate(-30 25 26)"/><circle cx="40" cy="44" r="2" fill="#fff" stroke="none" opacity=".7"/>`,16),
+  can:ob2(`<path d="M18 14h28v38a4 4 0 0 1-4 4H22a4 4 0 0 1-4-4z" fill="url(#gRed)"/><rect x="18" y="20" width="28" height="22" fill="#fff" opacity=".18" stroke="none"/><path d="M24 28c4-4 12 4 16 0M24 35c4-4 12 4 16 0" fill="none" stroke="#fff" stroke-width="2.4"/><ellipse cx="32" cy="14" rx="14" ry="4" fill="url(#gSteel)"/><ellipse cx="34" cy="13.5" rx="4" ry="1.4" fill="#8d9aa7" stroke-width="1"/><path d="M18 51h28" stroke-width="1.5" opacity=".6"/>${shine('M22 20v28',2.6,.55)}`,16),
+  string:ob2(`${tube('M6 38c8-18 14 10 22-8s12 14 18-4 10 8 12 6',3.2,'#e8cfa6',0)}<path d="M6 38c8-18 14 10 22-8s12 14 18-4 10 8 12 6" fill="none" stroke="#b58e5a" stroke-width="3" stroke-dasharray="1.5 2.5"/>`,24),
+  cork:ob2(`<path d="M20 18h24l-4 32H24z" fill="url(#gWood)"/><ellipse cx="32" cy="18" rx="12" ry="4.5" fill="#e8c08a"/><ellipse cx="32" cy="18" rx="7" ry="2.4" fill="none" stroke="#a36a36" stroke-width="1"/>${[[27,28],[36,34],[30,41],[38,25],[26,36],[34,45]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.3" fill="#7a4a22" stroke="none"/>`).join('')}${shine('M24 24l2 20',2,.45)}`,14),
+  apple:ob2(`<path d="M32 21c-6-6-21-4-21 12 0 14 10 22 16 20 2-1 8-1 10 0 6 2 16-6 16-20 0-16-15-18-21-12z" fill="url(#gRed)"/><path d="M32 21c0-6 2-9 5-11" fill="none" stroke="#6e4220" stroke-width="2.8"/><path d="M35 15c5-6 13-4 13-4-2 7-9 9-13 4z" fill="url(#gLeaf)"/><ellipse cx="21" cy="31" rx="3.5" ry="6" fill="#fff" opacity=".45" stroke="none" transform="rotate(20 21 31)"/>`,19),
+  duck:ob2(`<path d="M8 38c0 13 11 17 25 17s22-6 22-15c0-6-4-9-10-9 2-4 2-15-9-17-9-2-15 4-13 13-6 2-15 2-15 11z" fill="url(#gYellow)"/><path d="M28 40c6 6 16 4 20-2" fill="none" stroke="#d9951c" stroke-width="2"/><path d="M21 24l-10 2 9 6z" fill="url(#gOrange)"/><circle cx="28" cy="22" r="3" fill="#fff" stroke-width="1.2"/><circle cx="28.5" cy="22.5" r="1.6" fill="${K}" stroke="none"/>${shine('M30 16c3-1 6 0 8 2',2,.7)}`,22),
+  stone:ob2(`<path d="M9 41c0-13 11-23 25-23 13 0 21 8 21 19s-10 14-23 14-23-2-23-10z" fill="url(#gStone)"/><path d="M20 31c4-2 9-2 13 0M37 43c3-1 7-1 9 1M16 42c2 1 4 1 6 0" fill="none" stroke="#5f6c78" stroke-width="1.6"/><circle cx="42" cy="30" r="1.4" fill="#5f6c78" stroke="none"/>${shine('M18 27c3-3 7-5 11-5',2.2,.55)}`,23),
+  leaf:ob2(`<path d="M10 52C10 26 28 10 54 10c0 26-18 42-44 42z" fill="url(#gLeaf)"/><path d="M10 52L44 20" fill="none" stroke="#1a6b42" stroke-width="2"/><path d="M20 42l-2-10M28 34l-2-12M36 27l-1-10M20 42l10 2M28 34l12 2M36 27l11 1" fill="none" stroke="#1a6b42" stroke-width="1.2"/>${shine('M16 40c4-12 14-22 28-26',1.6,.4)}`,22),
+  pingpong:ob2(`<circle cx="32" cy="34" r="17" fill="url(#gWhite)"/><path d="M16 30c8 5 24 5 32 0" fill="none" stroke="#f2a541" stroke-width="1.8"/><ellipse cx="25" cy="27" rx="4.5" ry="3" fill="#fff" stroke="none" transform="rotate(-30 25 27)"/>`,16),
+  block:ob2(`<path d="M14 44l18 10V34L14 24z" fill="#c98c4a"/><path d="M50 44L32 54V34l18-10z" fill="#a36a36"/><path d="M14 24l18-10 18 10-18 10z" fill="#f0c98e"/><path d="M18 32q6 4 10 3M20 40q5 3 9 3M36 40q5-2 10-6M36 46q4-2 9-5M22 22q8 2 16-3" fill="none" stroke="#7a4a22" stroke-width="1" opacity=".55"/><text x="23" y="45" font-family="Lilita One,sans-serif" font-size="11" fill="#fff" stroke="none" transform="skewY(28) translate(0 -12)">A</text>`,20),
+  candle:ob2(`<circle cx="32" cy="10" r="10" fill="url(#gGlow)" stroke="none"/><path d="M24 24h16v30a2 2 0 0 1-2 2H26a2 2 0 0 1-2-2z" fill="url(#gWhite)"/><path d="M24 24c2 6 4 6 5 0M33 24c2 8 4 8 6 0" fill="#fffdf7" stroke-width="1.6"/><path d="M32 23v-6" stroke-width="2"/><path d="M32 4c-5 6-4 12 0 12s5-6 0-12z" fill="url(#gYellow)"/><path d="M32 9c-2 3-1 6 0 6s2-3 0-6z" fill="#fff" stroke="none"/>${shine('M27 30v20',2,.6)}`,14),
+  clayball:ob2(`<circle cx="32" cy="36" r="17" fill="url(#gGreen)"/><path d="M22 34c3-3 7-3 10 0M34 44c3-2 6-2 8 0" fill="none" stroke="#1a6b42" stroke-width="1.6"/><circle cx="38" cy="30" r="1.6" fill="#1a6b42" stroke="none"/>${shine('M22 28a12 12 0 0 1 8-6',2.4,.55)}`,17),
+  clayboat:ob2(`<path d="M5 28h54l-9 18H14z" fill="url(#gGreen)"/><path d="M9 32h46" fill="none" stroke="#1a6b42" stroke-width="1.6"/><path d="M14 46l4-14M50 46l-4-14" fill="none" stroke="#1a6b42" stroke-width="1.2" opacity=".6"/>${shine('M12 30h20',1.8,.6)}`,24,52),
+  orange:ob2(`<circle cx="32" cy="35" r="18" fill="url(#gOrange)"/><path d="M32 17c2-4 7-6 11-5-2 4-7 7-11 5z" fill="url(#gLeaf)"/><circle cx="32" cy="17.5" r="2" fill="#6e7f2a" stroke-width="1.2"/>${[[24,30],[36,28],[30,42],[41,40],[22,40],[38,48],[28,24]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r=".9" fill="#b8660f" stroke="none"/>`).join('')}${shine('M20 30a13 13 0 0 1 7-8',2.4,.6)}`,18),
+  peeled:ob2(`<circle cx="32" cy="35" r="16" fill="#ffd9a8"/>${Array.from({length:8},(_,i)=>{const a=i/8*Math.PI*2-1.2;return `<path d="M32 35Q${(32+10*Math.cos(a+.2)).toFixed(1)} ${(35+10*Math.sin(a+.2)).toFixed(1)} ${(32+16*Math.cos(a)).toFixed(1)} ${(35+16*Math.sin(a)).toFixed(1)}" fill="none" stroke="#f2a541" stroke-width="1.6"/>`}).join('')}<circle cx="32" cy="35" r="16" fill="url(#gOrange)" opacity=".25" stroke="none"/><circle cx="32" cy="35" r="16" fill="none"/>`,16),
+};
+Object.keys(ART_OBJ).forEach(k=>{ if(OBJ[k]) OBJ[k].s=ART_OBJ[k]; });
+
+// ---------- life cycle stages (100x100) ----------
+const sv2=(bg,inner)=>`<svg viewBox="0 0 100 100" class="lcpic"><defs><clipPath id="lcRound"><circle cx="50" cy="50" r="47"/></clipPath></defs><g clip-path="url(#lcRound)">${bg}<g stroke="${K}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">${inner}</g></g><circle cx="50" cy="50" r="47" fill="none" stroke="${K}" stroke-width="2" opacity=".25"/></svg>`;
+const BG={
+  pond:`<circle cx="50" cy="50" r="46" fill="url(#gPond)"/><path d="M14 66q10-4 20 0t20 0 20 0 16 0" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/><path d="M10 78q12-4 24 0t24 0 24 0" fill="none" stroke="#fff" stroke-width="2" opacity=".5"/>`,
+  grass:`<circle cx="50" cy="50" r="46" fill="url(#gSky)"/><path d="M6 72q44-14 88 0v28H6z" fill="#bfe6a6"/><path d="M14 74l2-6 2 6M80 72l2-7 2 7M60 70l1.5-5 1.5 5" fill="none" stroke="#5fae4a" stroke-width="1.6"/>`,
+  leaf:`<circle cx="50" cy="50" r="46" fill="#e9f8dc"/>`,
+  soil:`<circle cx="50" cy="50" r="46" fill="url(#gSky)"/>`,
+  barn:`<circle cx="50" cy="50" r="46" fill="#fff4dc"/><path d="M6 76h88v24H6z" fill="#efd8a0"/><path d="M12 80l8-3M30 84l10-2M60 82l9-3M76 86l10-1" stroke="#c9a85a" stroke-width="1.6"/>`,
+};
+const eye=(x,y,r=5)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${x+r*.2}" cy="${y+r*.15}" r="${r*.5}" fill="${K}" stroke="none"/><circle cx="${x+r*.05}" cy="${y-r*.15}" r="${r*.18}" fill="#fff" stroke="none"/>`;
+const soil=(y)=>`<path d="M4 ${y}q46-6 92 0v${100-y}H4z" fill="url(#gSoil)"/>${[[20,y+10],[44,y+16],[70,y+8],[82,y+18],[30,y+22]].map(([x,yy])=>`<ellipse cx="${x}" cy="${yy}" rx="3" ry="1.6" fill="#5a3418" stroke="none" opacity=".6"/>`).join('')}`;
+const ART_LC={
+  frog:[
+    sv2(BG.pond,`<g>${[[34,40],[52,32],[68,46],[44,58],[62,62],[28,60],[50,46],[38,72],[58,76]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="10" fill="url(#gJelly)" stroke-width="1.6"/>`).join('')}</g><g stroke="none">${[[34,40],[52,32],[68,46],[44,58],[62,62],[28,60],[50,46],[38,72],[58,76]].map(([x,y])=>`<circle cx="${x+1}" cy="${y+1}" r="3.6" fill="#1f2a36"/><circle cx="${x-2.5}" cy="${y-3}" r="1.8" fill="#fff"/>`).join('')}</g>`),
+    sv2(BG.pond,`<path d="M50 52c12-12 22 12 38-2" fill="none" stroke="${K}" stroke-width="7"/><path d="M50 52c12-12 22 12 38-2" fill="none" stroke="#5d6e7f" stroke-width="4"/><ellipse cx="36" cy="52" rx="17" ry="13" fill="#4a5b6c"/><ellipse cx="34" cy="56" rx="10" ry="6" fill="#7d8e9f" stroke="none"/>${eye(30,47,4)}<path d="M22 54q3 3 6 1" fill="none" stroke-width="1.6"/><g fill="#fff" stroke="#9fd6ec" stroke-width="1"><circle cx="20" cy="30" r="3"/><circle cx="26" cy="22" r="2"/></g>`),
+    sv2(BG.pond,`<path d="M72 58c8-2 12 4 18 0" fill="none" stroke="${K}" stroke-width="6"/><path d="M72 58c8-2 12 4 18 0" fill="none" stroke="#6fbf73" stroke-width="3"/><path d="M28 66l-9 12h11M60 68l7 12h-11" fill="none" stroke="${K}" stroke-width="5"/><path d="M28 66l-9 12h11M60 68l7 12h-11" fill="none" stroke="#6fbf73" stroke-width="2.4"/><path d="M18 60c0-16 14-24 29-24s27 8 27 22c0 8-8 12-27 12S18 68 18 60z" fill="url(#gLime)"/><ellipse cx="46" cy="64" rx="18" ry="5" fill="#e4f9b8" stroke="none" opacity=".7"/>${eye(36,38,6)}${eye(54,36,6)}<path d="M38 52q8 5 16 0" fill="none" stroke-width="2"/>`),
+    sv2(BG.pond,`<ellipse cx="50" cy="80" rx="40" ry="10" fill="#2fa66a" opacity=".55" stroke="none"/><path d="M20 70c-9 4-11 12-4 12h13M80 70c9 4 11 12 4 12H71" fill="url(#gGreen)"/><path d="M14 60c0-18 16-28 36-28s36 10 36 28c0 10-12 15-36 15S14 70 14 60z" fill="url(#gGreen)"/><ellipse cx="50" cy="66" rx="22" ry="6" fill="#b9f0c8" stroke="none" opacity=".75"/><g fill="#1a6b42" stroke="none" opacity=".6"><circle cx="30" cy="52" r="3"/><circle cx="68" cy="50" r="2.4"/><circle cx="58" cy="58" r="2"/></g>${eye(35,34,8.5)}${eye(65,34,8.5)}<path d="M36 56q14 8 28 0" fill="none" stroke-width="2.2"/>`),
+  ],
+  butterfly:[
+    sv2(BG.leaf,`<path d="M12 72C18 36 50 18 90 20c-4 38-36 58-78 52z" fill="url(#gLeaf)"/><path d="M12 72L74 30M34 58l-4-14M50 48l-2-16M62 40l0-12M34 58l16 2M50 48l16 2" fill="none" stroke="#1a6b42" stroke-width="1.4"/>${[[46,44],[56,38],[52,52],[62,48]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="4.6" ry="6" fill="url(#gYellow)" stroke-width="1.6"/><path d="M${x-2} ${y-2}v4" stroke="#fff" stroke-width="1" opacity=".8"/>`).join('')}`),
+    sv2(BG.leaf,`<path d="M4 78C30 70 70 72 96 80v20H4z" fill="url(#gLeaf)"/>${[14,27,40,53,66].map((x,i)=>`<circle cx="${x}" cy="${62-(i%2)*5}" r="10" fill="url(#gLime)"/><path d="M${x-6} ${60-(i%2)*5}h12" stroke="#2f2f2f" stroke-width="2.4"/><path d="M${x-4} ${66-(i%2)*5}h8" stroke="#ffd34d" stroke-width="2"/><path d="M${x-3} ${71-(i%2)*5}v4M${x+3} ${71-(i%2)*5}v4" stroke-width="2"/>`).join('')}<circle cx="78" cy="48" r="12" fill="url(#gLime)"/>${eye(82,46,3.6)}<path d="M76 37l-4-9M84 37l3-9" fill="none" stroke-width="2"/><circle cx="72" cy="28" r="2" fill="${K}"/><circle cx="87" cy="28" r="2" fill="${K}"/><path d="M80 54q3 2 6 0" fill="none" stroke-width="1.6"/>`),
+    sv2(BG.leaf,`<path d="M14 12h72" stroke="#6e4220" stroke-width="7"/><path d="M14 12h72" stroke="#a36a36" stroke-width="3"/><path d="M50 12v12" stroke-width="2.4"/><path d="M50 24c15 4 17 27 11 45-4 11-18 11-22 0-6-18-4-41 11-45z" fill="url(#gLime)"/><path d="M42 40c6 2 10 2 16 0M41 52c7 2 11 2 18 0" fill="none" stroke="#4f7f22" stroke-width="1.6"/><g fill="#e9bd45" stroke="none">${[[44,34],[50,32],[56,34],[46,62],[54,62]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.6"/>`).join('')}</g>${shine('M44 30c-3 8-3 20 0 30',2,.55)}`),
+    sv2(BG.grass,`<g transform="translate(50 50)"><path d="M0 0C-14-26-42-28-38-10c2 12 18 16 38 10z" fill="url(#gOrange)"/><path d="M0 0C14-26 42-28 38-10c-2 12-18 16-38 10z" fill="url(#gOrange)"/><path d="M0 2C-12 8-28 20-20 30c6 6 16-4 20-28zM0 2c12 6 28 18 20 28-6 6-16-4-20-28z" fill="url(#gRed)"/><g fill="none" stroke="${K}" stroke-width="1.4"><path d="M-4-2C-14-12-24-18-32-16M-4-2C-16-6-26-6-34-6M4-2C14-12 24-18 32-16M4-2C16-6 26-6 34-6M-2 4c-6 8-12 14-16 20M2 4c6 8 12 14 16 20"/></g><g fill="#fff" stroke="none">${[[-34,-14],[-30,-20],[34,-14],[30,-20],[-20,24],[20,24]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.8"/>`).join('')}</g><path d="M0-20v44" stroke="${K}" stroke-width="5"/><path d="M0-20l-6-12M0-20l6-12" fill="none" stroke-width="1.8"/><circle cx="-6" cy="-32" r="2" fill="${K}"/><circle cx="6" cy="-32" r="2" fill="${K}"/></g>`),
+  ],
+  plant:[
+    sv2(BG.soil,`${soil(52)}<ellipse cx="50" cy="68" rx="7" ry="12" fill="url(#gStone)" transform="rotate(20 50 68)"/><path d="M47 60l5 15" stroke="#fff" stroke-width="1.6" opacity=".8"/><g fill="#4aa8db" stroke="none"><path d="M30 20q-4 6 0 8t0-8z"/><path d="M50 12q-4 6 0 8t0-8z"/><path d="M70 22q-4 6 0 8t0-8z"/></g>`),
+    sv2(BG.soil,`${soil(60)}<path d="M50 72l-6 14M50 72l6 12M50 72v16" fill="none" stroke="#f3e2c0" stroke-width="2"/><path d="M50 62V38" stroke="${K}" stroke-width="6"/><path d="M50 62V38" stroke="#4cbf6a" stroke-width="3"/><path d="M50 42c-14-12-23-2-23-2 8 9 17 9 23 2z" fill="url(#gLeaf)"/><path d="M50 42c14-12 23-2 23-2-8 9-17 9-23 2z" fill="url(#gLeaf)"/>`),
+    sv2(BG.soil,`${soil(76)}<path d="M50 76V18" stroke="${K}" stroke-width="6"/><path d="M50 76V18" stroke="#4cbf6a" stroke-width="3"/>${[[60,-1],[46,1],[32,-1],[22,1]].map(([y,d])=>`<path d="M50 ${y}c${d*20} -12 ${d*30} -2 ${d*30} -2c${-d*8} 10 ${-d*22} 10 ${-d*30} 2z" fill="url(#gLeaf)"/><path d="M50 ${y}l${d*22}-4" stroke="#1a6b42" stroke-width="1.2" fill="none"/>`).join('')}<circle cx="50" cy="16" r="5" fill="url(#gLime)"/>`),
+    sv2(BG.soil,`<circle cx="82" cy="18" r="10" fill="url(#gYellow)" stroke="none" opacity=".9"/><path d="M50 98V46" stroke="${K}" stroke-width="6"/><path d="M50 98V46" stroke="#4cbf6a" stroke-width="3"/><path d="M50 76c-17-11-27 0-27 0 10 9 21 9 27 0z" fill="url(#gLeaf)"/><path d="M50 66c17-11 27 0 27 0-10 9-21 9-27 0z" fill="url(#gLeaf)"/>${Array.from({length:14},(_,i)=>`<ellipse cx="50" cy="16" rx="6" ry="15" fill="url(#gYellow)" stroke-width="1.6" transform="rotate(${i*360/14} 50 31)"/>`).join('')}<circle cx="50" cy="31" r="12" fill="#7a4a22"/>${Array.from({length:18},(_,i)=>{const a=i*2.4,rr=2+i*.52;return `<circle cx="${(50+rr*Math.cos(a)).toFixed(1)}" cy="${(31+rr*Math.sin(a)).toFixed(1)}" r="1.1" fill="#3e2510" stroke="none"/>`}).join('')}`),
+  ],
+  hen:[
+    sv2(BG.barn,`<path d="M16 84c6-12 20-14 34-14s28 2 34 14z" fill="url(#gWood)"/>${Array.from({length:12},(_,i)=>`<path d="M${18+i*6} ${84-(i%3)*3}l${i%2?6:-5} -9" stroke="#c9a85a" stroke-width="2" fill="none"/>`).join('')}<ellipse cx="50" cy="52" rx="22" ry="28" fill="url(#gWhite)"/><ellipse cx="42" cy="40" rx="5" ry="9" fill="#fff" stroke="none" transform="rotate(20 42 40)"/>`),
+    sv2(BG.barn,`<path d="M24 66h52l-4 18q-22 8-44 0z" fill="url(#gWhite)"/><path d="M24 66l6-6 6 6 6-6 6 6 6-6 6 6 6-6 6 6 6-6" fill="#fffdf7"/><circle cx="50" cy="54" r="20" fill="url(#gYellow)"/><circle cx="50" cy="32" r="14" fill="url(#gYellow)"/><path d="M42 20q4-6 8 0q4-6 6 0" fill="none" stroke="#d9951c" stroke-width="2"/><path d="M62 32l10 3-10 3z" fill="url(#gOrange)"/>${eye(54,28,3.6)}<path d="M30 52q-6 4-4 12" fill="none" stroke="#d9951c" stroke-width="2"/>`),
+    sv2(BG.barn,`<path d="M40 82v10h-6M58 82v10h-6" fill="none" stroke="#e08a2a" stroke-width="3"/><path d="M22 60c0-18 12-26 28-26 4-12 22-12 22 0 0 6-4 8-4 10 10 6 10 26-6 34-16 8-40 6-40-18z" fill="url(#gOrange)"/><path d="M30 58c6 8 18 10 28 6" fill="none" stroke="#b8660f" stroke-width="2"/><path d="M36 62c4 4 10 6 16 4" fill="none" stroke="#b8660f" stroke-width="1.6"/><path d="M72 34l10 3-10 3z" fill="url(#gYellow)"/><path d="M60 24c2-4 6-4 6 0" fill="#e5604e"/>${eye(64,32,3.6)}`),
+    sv2(BG.barn,`<path d="M40 84v10h-7M56 84v10h-7" fill="none" stroke="#e08a2a" stroke-width="3"/><path d="M12 58c0-20 14-30 34-30 4-14 26-14 26 0 0 6-4 10-4 12 14 6 14 30-8 38-20 8-48 4-48-20z" fill="url(#gRed)" style="fill:url(#gRed)"/><path d="M12 58c0-20 14-30 34-30 4-14 26-14 26 0 0 6-4 10-4 12 14 6 14 30-8 38-20 8-48 4-48-20z" fill="#b5623a" opacity=".55" stroke="none"/><path d="M8 50c-4-8 0-16 6-14-2-8 6-12 10-6" fill="#7a3a1e"/><path d="M24 58c8 10 22 12 34 6M28 66c6 4 14 6 22 4" fill="none" stroke="#7a3a1e" stroke-width="2"/><path d="M60 14c2-7 9-7 9 0 2-7 9-7 9 2l-4 6H62z" fill="url(#gRed)"/><path d="M76 32l12 4-12 4z" fill="url(#gYellow)"/><path d="M74 42c4 2 4 8 0 10-3-2-3-8 0-10z" fill="#e5604e"/>${eye(66,30,3.8)}`),
+  ],
+};
+Object.keys(ART_LC).forEach(k=>ART_LC[k].forEach((s,i)=>{ if(LC[k]&&LC[k].st[i]) LC[k].st[i][2]=s; }));
+
+// ---------- scenes ----------
+function magnetSVG(k,stuck){
+  const lines=`<g fill="none" stroke="#e5604e" stroke-width="1.6" stroke-dasharray="3 5" opacity="${stuck?.7:.3}" class="${stuck?'pull':''}"><path d="M127 90c-30 10-34 50 0 64"/><path d="M193 90c30 10 34 50 0 64"/><path d="M127 90c-50 6-58 70 0 88"/><path d="M193 90c50 6 58 70 0 88"/></g>`;
+  return `<svg viewBox="0 0 320 210" class="scene" role="img" aria-label="A magnet and ${k?OBJ[k].n:'nothing yet'}">
+    <defs><clipPath id="magClip"><rect width="320" height="210" rx="18"/></clipPath></defs>
+    <g clip-path="url(#magClip)"><rect width="320" height="210" fill="url(#gWall)"/>
+    <g opacity=".5" stroke="#cfe6f2" stroke-width="1">${[40,80,120,160,200,240,280].map(x=>`<path d="M${x} 0v170"/>`).join('')}${[30,70,110,150].map(y=>`<path d="M0 ${y}h320"/>`).join('')}</g>
+    <path d="M0 176h320v34H0z" fill="url(#gWood)"/><path d="M0 176h320" stroke="${K}" stroke-width="3"/><path d="M20 188q40-4 80 0M150 196q50-3 100 0M240 186q30-2 60 1" fill="none" stroke="#a36a36" stroke-width="1.4" opacity=".7"/>
+    <ellipse cx="160" cy="184" rx="${stuck?16:26}" ry="4.5" fill="${SH}" opacity=".18"/>
+    <rect x="152" y="0" width="16" height="14" fill="#8d9aa7" stroke="${K}" stroke-width="2.5"/>
+    ${lines}
+    <g transform="translate(110 12)" stroke="${K}" stroke-width="3" stroke-linejoin="round">
+      <path d="M0 0h34v50a16 16 0 0 0 32 0V0h34v50a50 50 0 0 1-100 0z" fill="url(#gRedV)"/>
+      <path d="M8 4v46a42 42 0 0 0 20 36" fill="none" stroke="#fff" stroke-width="4" opacity=".45"/>
+      <rect x="0" y="0" width="34" height="18" fill="url(#gSteel)"/><rect x="66" y="0" width="34" height="18" fill="url(#gSteel)"/>
+      <text x="17" y="14" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="13" fill="#e5604e" stroke="none">N</text><text x="83" y="14" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="13" fill="#2d75b8" stroke="none">S</text></g>
+    ${stuck?`<g fill="#ffd34d" stroke="${K}" stroke-width="1.6">${[[118,112],[202,116],[150,150]].map(([x,y])=>`<path d="M${x} ${y-7}l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>`).join('')}</g>`:''}
+    <g class="mobj" style="transform:translate(136px,${stuck?104:134}px)">${k?nest(k,0,0,48):''}</g></g>
+    <rect x="1.5" y="1.5" width="317" height="207" rx="17" fill="none" stroke="${K}" stroke-width="3"/></svg>`;
+}
+function tankSVG(k,state){
+  const y=state==='f'?74:state==='s'?146:4;
+  return `<svg viewBox="0 0 300 220" class="scene" role="img" aria-label="A tank of water${k?' and '+OBJ[k].n:''}">
+    <defs><clipPath id="tkClip"><rect width="300" height="220" rx="18"/></clipPath><clipPath id="tkIn"><rect x="40" y="30" width="220" height="174"/></clipPath></defs>
+    <g clip-path="url(#tkClip)"><rect width="300" height="220" fill="url(#gWall)"/>
+    <path d="M0 204h300v16H0z" fill="url(#gWood)"/><path d="M0 204h300" stroke="${K}" stroke-width="3"/>
+    <ellipse cx="150" cy="206" rx="120" ry="5" fill="${SH}" opacity=".15"/>
+    <rect x="40" y="30" width="220" height="174" fill="#eaf8ff" opacity=".6"/>
+    <g clip-path="url(#tkIn)"><rect x="40" y="94" width="220" height="110" fill="url(#gWater)"/>
+      <g fill="none" stroke="#fff" stroke-width="2" opacity=".35"><path d="M60 130q20-8 40 0t40 0M130 160q20-8 40 0t40 0M70 186q20-6 40 0"/></g>
+      <g fill="#fff" stroke="#bfe9fb" stroke-width="1" opacity=".85">${[[70,180,3],[76,160,2],[226,170,3.4],[232,140,2],[110,190,2.4],[200,120,1.8]].map(([x,yy,r])=>`<circle cx="${x}" cy="${yy}" r="${r}"/>`).join('')}</g>
+      <path d="M40 200q30-6 60 0t60 0 60 0 40 0v6H40z" fill="#c9a85a" opacity=".5"/>
+    </g>
+    <path d="M40 94q14-6 28 0t28 0 28 0 28 0 28 0 28 0 28 0 28 0" fill="none" stroke="#2f7fb8" stroke-width="3"/>
+    <g class="mobj ${state==='f'?'bob':''}" style="transform:translate(126px,${y}px)">${k?nest(k,0,0,48):''}</g>
+    <path d="M40 94q14-6 28 0t28 0 28 0 28 0 28 0 28 0 28 0 28 0V204H40z" fill="#4aa8db" opacity=".18"/>
+    <path d="M52 40v150" stroke="#fff" stroke-width="6" opacity=".55" stroke-linecap="round"/><path d="M64 40v40" stroke="#fff" stroke-width="3" opacity=".45" stroke-linecap="round"/>
+    <path d="M40 26v178h220V26" fill="none" stroke="${K}" stroke-width="4" stroke-linejoin="round"/><path d="M36 26h12M252 26h12" stroke="${K}" stroke-width="4" stroke-linecap="round"/></g>
+    <rect x="1.5" y="1.5" width="297" height="217" rx="17" fill="none" stroke="${K}" stroke-width="3"/></svg>`;
+}
+function circuitSVG(c){
+  const on=lights(c);
+  const wire=d=>`<path d="${d}" stroke="${K}" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" stroke="#e5604e" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" stroke="#fff" stroke-width="1.2" fill="none" opacity=".5" stroke-linecap="round" transform="translate(-1 -1)"/>`;
+  const wireB=d=>wire(d).replace(/#e5604e/,'#2d75b8');
+  let s=`<svg viewBox="0 0 360 230" class="scene" role="img" aria-label="${on?'A complete circuit: the bulb is lit':'A circuit: the bulb is off'}">
+    <defs><clipPath id="ciClip"><rect width="360" height="230" rx="18"/></clipPath></defs><g clip-path="url(#ciClip)">
+    <rect width="360" height="230" fill="url(#gBoard)"/>${Array.from({length:30},(_,i)=>`<circle cx="${(i*83)%360}" cy="${(i*47)%230}" r="${1+i%3*.5}" fill="#a88a55" opacity=".5"/>`).join('')}
+    ${[[14,14],[346,14],[14,216],[346,216]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5" fill="url(#gSteel)" stroke="${K}" stroke-width="1.5"/><path d="M${x-3} ${y}h6" stroke="${K}" stroke-width="1.2"/>`).join('')}`;
+  s+=wire('M40 40H90')+wire('M150 40H220')+wire('M280 40H320')+wire(c.loose?'M320 40V58':'M320 40V86')+wireB('M320 134V185H212')+wireB('M150 185H40V40');
+  if(c.loose) s+=wire('M320 58c0 10 14 12 20 6')+`<path d="M340 64l6-3" stroke="#d9813f" stroke-width="3" stroke-linecap="round"/><path d="M344 58l3-3M346 64h4M344 69l3 2" stroke="#ffd34d" stroke-width="1.6" stroke-linecap="round" opacity=".0"/>`;
+  // switch on a little base
+  s+=`<rect x="78" y="30" width="84" height="22" rx="5" fill="url(#gWood)" stroke="${K}" stroke-width="2.5"/><circle cx="90" cy="40" r="6" fill="url(#gSteel)" stroke="${K}" stroke-width="2"/><circle cx="150" cy="40" r="6" fill="url(#gSteel)" stroke="${K}" stroke-width="2"/>
+    <path d="M90 40L${c.sw==='open'?'140 10':'150 40'}" stroke="${K}" stroke-width="8" stroke-linecap="round"/><path d="M90 40L${c.sw==='open'?'140 10':'150 40'}" stroke="url(#gSteelH)" stroke-width="4.5" stroke-linecap="round"/>
+    <circle cx="${c.sw==='open'?140:150}" cy="${c.sw==='open'?10:40}" r="4.5" fill="#2d75b8" stroke="${K}" stroke-width="2"/><text x="120" y="70" class="clab">Switch</text>`;
+  if(c.gap===undefined) s+=wire('M220 40H280');
+  else { s+=`<circle cx="220" cy="40" r="6" fill="url(#gCopper)" stroke="${K}" stroke-width="2"/><circle cx="280" cy="40" r="6" fill="url(#gCopper)" stroke="${K}" stroke-width="2"/>`;
+    if(c.gap) s+=nest(c.gap,226,12,52); else s+=`<rect x="228" y="22" width="44" height="36" rx="6" fill="#fff" fill-opacity=".4" stroke="${K}" stroke-width="2" stroke-dasharray="4 4"/>`;
+    s+=`<text x="250" y="80" class="clab">${c.gap?OBJ[c.gap].n:'Gap'}</text>`; }
+  if(c.b) s+=`<g stroke="${K}" stroke-width="2.6"><rect x="148" y="170" width="60" height="30" rx="6" fill="url(#gYellow)"/><rect x="148" y="170" width="20" height="30" rx="6" fill="#16324f"/><rect x="160" y="170" width="8" height="30" fill="#16324f" stroke="none"/><rect x="208" y="178" width="8" height="14" rx="2" fill="url(#gCopper)"/></g><path d="M174 176h28" stroke="#fff" stroke-width="2.4" opacity=".6" stroke-linecap="round"/><text x="190" y="193" class="clab" style="font-size:16px">+</text><text x="157" y="192" class="clab" style="fill:#fff;font-size:14px">−</text><text x="180" y="218" class="clab">Battery</text>`;
+  else s+=`<path d="M150 185H210" stroke="${K}" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/><text x="180" y="218" class="clab">No battery</text>`;
+  s+=`${on?`<circle cx="320" cy="108" r="52" fill="url(#gGlow)"/><g stroke="#f2a541" stroke-width="3" stroke-linecap="round">${[0,1,2,3,4,5,6,7].map(i=>{const a=i/8*Math.PI*2;return `<path d="M${(320+32*Math.cos(a)).toFixed(1)} ${(106+32*Math.sin(a)).toFixed(1)}L${(320+42*Math.cos(a)).toFixed(1)} ${(106+42*Math.sin(a)).toFixed(1)}"/>`}).join('')}</g>`:''}
+    <rect x="308" y="124" width="24" height="16" rx="3" fill="url(#gSteelH)" stroke="${K}" stroke-width="2.5"/><path d="M308 129h24M308 134h24" stroke="${K}" stroke-width="1.4"/>
+    <circle cx="320" cy="106" r="22" fill="${on?'#fff6c2':'#eef7fb'}" fill-opacity="${on?1:.8}" stroke="${K}" stroke-width="3"/>
+    <path d="M314 124v-10M326 124v-10" stroke="#8d9aa7" stroke-width="1.8"/><path d="M314 114q6-12 12 0" fill="none" stroke="${on?'#f29230':'#9aa7b4'}" stroke-width="2.6"/>
+    ${shine('M308 98a14 14 0 0 1 8-8',2.4,.8)}<text x="286" y="160" class="clab">Bulb</text></g>
+    <rect x="1.5" y="1.5" width="357" height="227" rx="17" fill="none" stroke="${K}" stroke-width="3"/></svg>`;
+  return s;
+}
+function bodySVG(mode,hl){
+  const inside=mode==='inside';
+  let s=`<svg viewBox="0 0 200 360" class="bodyfig" role="img" aria-label="A drawing of a child's body">
+    <ellipse cx="100" cy="346" rx="62" ry="7" fill="${SH}" opacity=".15"/>
+    <g stroke="${K}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M62 112c-14 4-20 16-24 34l-10 64c-1 8 10 10 12 2l12-56M138 112c14 4 20 16 24 34l10 64c1 8-10 10-12 2l-12-56" fill="${inside?'url(#gSkin)':'url(#gShirt)'}"/>
+    <path d="M58 218h84l-4 112h-26l-12-90-12 90H62z" fill="${inside?'url(#gSkin)':'url(#gJeans)'}"/>
+    ${inside?'':`<path d="M76 232v90M124 232v90" stroke="#5f7286" stroke-width="1.4" fill="none"/><path d="M66 300h20M114 300h20" stroke="#5f7286" stroke-width="1.2" stroke-dasharray="2 3" fill="none"/>`}
+    <path d="M62 110h76l6 110H56z" fill="${inside?'url(#gSkin)':'url(#gShirt)'}"/>
+    ${inside?'':`<path d="M56 206h88l1 14H55z" fill="#7a4a22"/><rect x="94" y="207" width="12" height="11" rx="2" fill="url(#gGold)" stroke-width="2"/><path d="M84 112l16 14 16-14" fill="#fff" stroke-width="2.4"/><path d="M76 150h48" stroke="#fff" stroke-width="5" opacity=".5"/><path d="M76 150h48" stroke="#ffd34d" stroke-width="3"/>`}
+    <path d="M60 330h28v14H50c0-8 4-14 10-14zM112 330h28c6 0 10 6 10 14h-38z" fill="url(#gRedV)"/><path d="M52 340h36M112 340h36" stroke="#fff" stroke-width="2" opacity=".8"/>
+    <circle cx="28" cy="222" r="11" fill="url(#gSkin)"/><circle cx="172" cy="222" r="11" fill="url(#gSkin)"/>
+    <rect x="88" y="84" width="24" height="28" fill="url(#gSkin)"/>
+    <circle cx="64" cy="52" r="7" fill="url(#gSkin)"/><circle cx="136" cy="52" r="7" fill="url(#gSkin)"/>
+    <circle cx="100" cy="50" r="36" fill="url(#gSkin)"/>
+    <path d="M62 46c0-28 18-38 38-38s38 10 38 38c-6-12-14-16-24-18 2 6 0 8-4 8-4-8-14-10-22-8-10 2-20 8-26 18z" fill="url(#gHair)"/>
+    <path d="M84 18c8-4 18-4 26 0" fill="none" stroke="#e0a868" stroke-width="2.4" opacity=".8"/>
+    ${inside?'':`${eye(88,52,5)}${eye(112,52,5)}<path d="M82 42q6-4 12-1M106 41q6-3 12 1" fill="none" stroke-width="2.4"/><circle cx="80" cy="64" r="5" fill="#f29bbd" opacity=".6" stroke="none"/><circle cx="120" cy="64" r="5" fill="#f29bbd" opacity=".6" stroke="none"/><path d="M90 68c6 6 14 6 20 0" fill="#fff"/><path d="M98 58q2 4 4 0" fill="none" stroke-width="2"/>`}
+  </g>`;
+  if(inside) s+=`<g stroke="${K}" stroke-width="2.4" stroke-linejoin="round">
+    <g data-spot="brain" class="org"><path d="M70 46c0-21 14-31 30-31s30 10 30 31c0 10-6 17-30 17S70 56 70 46z" fill="url(#gPink)"/><path d="M82 28c6 4 2 10 8 14M106 22c-4 6 4 10 0 16M120 36c-6 0-8 6-12 8M78 46c6-2 10 2 14 0M100 52c4-4 10-2 14-4" fill="none" stroke-width="1.6"/><path d="M100 18v40" stroke-width="1.4" fill="none"/></g>
+    <g data-spot="lungs" class="org"><path d="M96 118c-15-2-27 10-27 34 0 15 6 21 15 21s12-8 12-21zM104 118c15-2 27 10 27 34 0 15-6 21-15 21s-12-8-12-21z" fill="url(#gPink)" style="fill:url(#gPink)"/><path d="M96 118c-15-2-27 10-27 34 0 15 6 21 15 21s12-8 12-21zM104 118c15-2 27 10 27 34 0 15-6 21-15 21s-12-8-12-21z" fill="#f7b3b3" opacity=".5" stroke="none"/><path d="M100 104v18M100 122l-10 10M100 122l10 10M90 132l-6 12M110 132l6 12" fill="none" stroke-width="1.8"/></g>
+    <g data-spot="heart" class="org"><path d="M108 142c-4-8-16-6-14 4 2 8 14 16 14 16s12-8 14-16c2-10-10-12-14-4z" fill="url(#gRed)" transform="translate(-2 -6)"/>${shine('M98 138c1-3 3-4 5-3',1.6,.7)}</g>
+    <g data-spot="stomach" class="org"><path d="M104 172c18-4 24 8 18 18-6 10-22 8-28 2-4-4 0-10 4-8 6 2 10 0 6-12z" fill="url(#gOrange)"/><path d="M104 180c6 0 10 4 10 8" fill="none" stroke="#b8660f" stroke-width="1.4"/></g>
+    <g data-spot="intestines" class="org"><rect x="74" y="195" width="52" height="26" rx="10" fill="url(#gYellow)"/><path d="M80 202c8-4 16 4 24 0s14 4 18 0M80 209c8 4 16-4 24 0s14-4 18 0M80 216c8-4 16 4 24 0s14 4 18 0" fill="none" stroke="#d9951c" stroke-width="1.8"/></g>
+    <g data-spot="skeleton" class="org"><path d="M72 230l4 96M128 230l-4 96M44 150l-12 64M156 150l12 64" fill="none" stroke="${K}" stroke-width="10"/><path d="M72 230l4 96M128 230l-4 96M44 150l-12 64M156 150l12 64" fill="none" stroke="#fffdf7" stroke-width="6"/>${[[76,326],[124,326],[72,230],[128,230],[74,278],[126,278],[44,150],[156,150],[32,214],[168,214],[38,182],[162,182]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6" fill="#fffdf7"/>`).join('')}</g></g>`;
+  else s+=PARTS.filter(p=>mode==='all'||p[4]).map(p=>`<g data-spot="${p[0]}" class="spot2 ${p[0]===hl?'on':''}"><circle cx="${p[2]}" cy="${p[3]}" r="10" fill="#fff" fill-opacity=".6" stroke="${K}" stroke-width="2.5"/><circle cx="${p[2]}" cy="${p[3]}" r="3.4" fill="#e5604e" stroke="${K}" stroke-width="1"/></g>`).join('');
+  return s+'</svg>';
+}
+function senseIcon(k){ const g=i=>`<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#fff6d6"/><g stroke="${K}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">${i}</g></svg>`;
+  return g({see:`<path d="M6 32c10-15 42-15 52 0-10 15-42 15-52 0z" fill="url(#gWhite)"/><circle cx="32" cy="32" r="10" fill="url(#gBlue)"/><circle cx="32" cy="32" r="4.5" fill="${K}"/><circle cx="28.5" cy="28.5" r="2.4" fill="#fff" stroke="none"/><path d="M14 20l-3-5M24 15l-1-6M40 15l1-6M50 20l3-5" fill="none" stroke-width="2.2"/>`,
+    hear:`<path d="M24 12c15-6 28 4 26 19-2 10-10 11-12 19-1 7-9 9-13 5" fill="url(#gSkin)"/><path d="M30 24c5-4 11-2 11 4 0 4-4 5-5 8" fill="none"/><g fill="none" stroke="#4a9fe0" stroke-width="2.4"><path d="M12 26q-4 6 0 12"/><path d="M6 22q-6 10 0 20"/></g>`,
+    smell:`<path d="M32 10c-4 14-13 24-13 33 0 6 6 9 13 9s13-3 13-9c0-9-9-19-13-33z" fill="url(#gSkin)"/><ellipse cx="26" cy="45" rx="3" ry="2.2" fill="${K}"/><ellipse cx="38" cy="45" rx="3" ry="2.2" fill="${K}"/><g fill="none" stroke="#2fa66a" stroke-width="2.2"><path d="M50 30q4-4 0-8t0-8"/><path d="M56 36q4-4 0-8t0-8"/></g>`,
+    taste:`<path d="M10 24c10 6 34 6 44 0-4 24-40 24-44 0z" fill="url(#gRed)"/><path d="M20 32c4 12 20 12 24 0-2 13-22 13-24 0z" fill="url(#gPink)"/><path d="M32 32v8" fill="none" stroke="#b9587f" stroke-width="1.6"/><path d="M14 24h36" stroke="#fff" stroke-width="3" opacity=".9"/>`,
+    touch:`<path d="M22 56V30c0-4 6-4 6 0v-14c0-4 6-4 6 0v12c0-4 6-4 6 0v4c0-4 6-4 6 0v12c0 8-6 13-12 13h-4c-6 0-8-2-8-5z" fill="url(#gSkin)"/><path d="M28 30v8M34 28v10M40 32v6" fill="none" stroke="#d29a6c" stroke-width="1.6"/><g fill="none" stroke="#e5604e" stroke-width="2"><path d="M12 22l4 3M10 32h5M12 42l4-3"/></g>`}[k]); }
+function dayNightSVG(day){ return `<svg viewBox="0 0 360 200" class="scene" role="img" aria-label="${day?'Ireland faces the Sun: day':'Ireland faces away from the Sun: night'}">
+  <defs><clipPath id="dnC"><rect width="360" height="200" rx="18"/></clipPath><clipPath id="earthC"><circle r="62"/></clipPath></defs>
+  <g clip-path="url(#dnC)"><rect width="360" height="200" fill="#0f2740"/>${Array.from({length:30},(_,i)=>`<circle cx="${(i*97+40)%360}" cy="${(i*53)%200}" r="${i%4?0.8:1.5}" fill="#fff" opacity=".7"/>`).join('')}
+  <circle cx="10" cy="100" r="110" fill="url(#gGlow)"/><circle cx="10" cy="100" r="72" fill="#0b1c2e"/><circle cx="10" cy="100" r="69" fill="url(#gYellow)"/>
+  <g stroke="#ffd34d" stroke-width="3" stroke-linecap="round" opacity=".55"><path d="M100 70l70 10M104 100h76M100 130l70-10"/></g>
+  <g transform="translate(252 100)"><circle r="65" fill="#0b1c2e"/><circle r="62" fill="url(#gEarthSea)"/>
+    <g clip-path="url(#earthC)"><g transform="rotate(${day?180:0})"><path d="M30-40c10-8 24-4 26 6s-8 14-4 22-6 16-14 12-14-10-10-20-6-14 2-20z" fill="url(#gGreen)" stroke="#1a6b42" stroke-width="1.5"/><path d="M-50 10c10-6 22 0 22 10s-12 20-22 14-10-18 0-24z" fill="url(#gGreen)" stroke="#1a6b42" stroke-width="1.5"/><path d="M-10 30c8-4 16 2 14 10s-12 10-16 4z" fill="url(#gGreen)" stroke="#1a6b42" stroke-width="1.5"/>
+      <circle cx="48" cy="-14" r="8" fill="#ffd34d" stroke="#fff" stroke-width="2.5"/></g>
+      <rect x="0" y="-62" width="62" height="124" fill="url(#gNight)"/><path d="M0-62h62v124H0z" fill="#0b1c2e" opacity=".35"/></g>
+    <circle r="62" fill="none" stroke="#bfe7f6" stroke-width="2" opacity=".6"/><g transform="translate(${day?-48:48} ${day?14:-14})"><rect x="-26" y="-31" width="52" height="18" rx="9" fill="#fffdf7" stroke="${K}" stroke-width="2"/><text y="-17.5" text-anchor="middle" class="clab" style="font-size:12px">Ireland</text></g>${shine('M-44-30a52 52 0 0 1 22-22',3,.45)}</g>
+  <text x="252" y="190" text-anchor="middle" class="clab" style="fill:#fff">${day?'Day in Ireland':'Night in Ireland'}</text></g></svg>`; }
+function moonSVG(f){
+  const r=26, w=Math.abs(1-2*f)*r, uid='mn'+Math.round(f*100);
+  const lit=f>=.99?`<circle cx="32" cy="32" r="${r}" fill="url(#gMoonLit)"/>`:f>0?`<path d="M32 ${32-r}a${r} ${r} 0 0 1 0 ${2*r}a${w} ${r} 0 0 ${f<.5?0:1} 0 ${-2*r}z" fill="url(#gMoonLit)"/>`:'';
+  return `<svg viewBox="0 0 64 64" class="moon"><defs><clipPath id="${uid}"><circle cx="32" cy="32" r="${r}"/></clipPath></defs><circle cx="32" cy="32" r="${r+1.5}" fill="${SH}"/><circle cx="32" cy="32" r="${r}" fill="#2c3e52"/>${lit}
+    <g clip-path="url(#${uid})" fill="#7d6f45" opacity=".25">${[[24,24,5],[40,20,3],[38,40,6],[22,42,3.5],[46,32,2.5],[30,34,2]].map(([x,y,k])=>`<circle cx="${x}" cy="${y}" r="${k}"/>`).join('')}</g>
+    <circle cx="32" cy="32" r="${r}" fill="none" stroke="#9fb4c8" stroke-width="1" opacity=".5"/></svg>`; }
 
 // curriculum links (Primary Science, SESE)
 const CURR={
