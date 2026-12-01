@@ -33,6 +33,18 @@
 .tform input{font:600 18px/1.2 var(--body,system-ui);padding:10px 12px;border:3px solid var(--ink);border-radius:12px}
 .tform input:focus{outline:4px solid #f6c445;outline-offset:2px}
 .tmsg{min-height:22px;font-weight:700}.tmsg.no{color:#b3261e}
+.trialbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#d6f1e0;border:3px solid var(--ink);border-radius:20px;box-shadow:0 5px 0 var(--ink);padding:14px 18px;margin:0 0 22px;color:var(--ink);text-decoration:none;font-size:17px;line-height:1.35}
+.trialbar b{font-family:var(--display);font-weight:400;font-size:22px}.trialbar .tb-ic{font-size:34px}
+.trialbar .tb-go{margin-left:auto;font-family:var(--display);font-size:19px;background:#f6c445;border:3px solid var(--ink);border-radius:14px;box-shadow:0 3px 0 var(--ink);padding:8px 16px}
+.trialbar:hover .tb-go{background:#ffd34d}.trialbar:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+#trial .tform{background:#f2fbf5}
+.tform .tick{display:flex;gap:10px;align-items:center;font-weight:700}.tform .tick input{width:24px;height:24px;accent-color:#1e7b34}
+.tform small{font-weight:400;color:var(--ink-soft,#4a5d70)}
+.tform .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.trdone{max-width:460px;background:#fff6d6;border:3px solid var(--ink);border-radius:22px;box-shadow:0 6px 0 var(--ink);padding:20px;margin:10px 0}
+.tform[hidden],.trdone[hidden]{display:none!important}
+.trdone .trcode{font-family:var(--display);font-size:44px!important;line-height:1.1!important;letter-spacing:3px;margin:0;user-select:all}
+@media (max-width:560px){.trialbar .tb-go{margin-left:0}}
 </style>
 </head>
 <body>
@@ -45,6 +57,7 @@
       <a class="pill" href="../maths/">🔢 Maths</a>
       <a class="pill" href="../geography/">🌍 Geography</a>
       <a class="pill" href="../history/">🏛️ History</a>
+      <a class="pill" href="../science/">🔬 Science</a>
       <a class="pill hide-s" href="../teachers/">For teachers</a>
     </nav>
   </header>
@@ -55,6 +68,8 @@
     <p>Every game is open to look at. Two games in each set are free to play, so you can try Lámha Suas with your class before you decide.</p>
   </div>
 
+  <a class="trialbar" href="#trial"><span class="tb-ic" aria-hidden="true">🎁</span><span><b>Teachers: try every game free for 30 days</b><br>No card needed. Get your class code in a minute.</span><span class="tb-go">Start my free trial</span></a>
+
   <section aria-labelledby="h-plans">
     <h2 class="sec" id="h-plans">Free, teacher or school plan</h2>
     <div class="plans">
@@ -62,7 +77,7 @@
         <h3>Free</h3>
         <p class="price">€0</p>
         <ul>
-          <li>Two games to play in each set: 14 games in all</li>
+          <li>Two games to play in each set: 16 games in all</li>
           <li>Learn mode on every game, so you can see what each one covers</li>
           <li>The teacher guide and curriculum links</li>
           <li>Whiteboard view</li>
@@ -83,13 +98,36 @@
         <h3>School plan</h3>
         <p class="price">Prices coming soon</p>
         <ul>
-          <li>Play every game in every subject: 62 games and counting</li>
+          <li>Play every game in every subject: 68 games and counting</li>
           <li>A class code for every device in your school</li>
           <li>New games added during the year at no extra cost</li>
           <li>Still no pupil accounts, no names and no ads</li>
         </ul>
       </div>
     </div>
+  </section>
+
+  <section aria-labelledby="h-trial" id="trial">
+    <h2 class="sec" id="h-trial">Free 30-day trial for teachers</h2>
+    <p>Play every game in every subject with your class for 30 days. You'll get a class code for up to 3 devices straight away. No card, no pupil accounts, and nothing to cancel: when the trial ends, the free games stay open.</p>
+    <form class="tform" id="trf" autocomplete="on" novalidate>
+      <label>Your name<input id="trname" name="name" autocomplete="name" maxlength="60" required></label>
+      <label>School name<input id="trschool" name="organization" autocomplete="organization" maxlength="80" required></label>
+      <label>School roll number <small>5 numbers and a letter, like 12345A</small><input id="trroll" name="roll" maxlength="8" required inputmode="text" autocapitalize="characters" spellcheck="false"></label>
+      <label>Your email <small>(your school email if you have one)</small><input id="tremail" name="email" type="email" autocomplete="email" maxlength="120" required></label>
+      <label class="hp" aria-hidden="true">Website<input id="trweb" name="website" tabindex="-1" autocomplete="off"></label>
+      <label class="tick"><input id="trteach" type="checkbox" required> I am a teacher at this school</label>
+      <button class="ubtn" id="trgo" type="submit">Get my free trial code</button>
+    </form>
+    <p class="tmsg" id="trmsg" role="status" aria-live="polite"></p>
+    <div class="trdone" id="trdone" hidden>
+      <p style="margin:0 0 6px;font-weight:700">Your class code</p>
+      <p class="trcode" id="trcode"></p>
+      <p id="trinfo" style="margin:6px 0 12px"></p>
+      <p style="margin:0 0 12px"><button class="ubtn" id="trunlock" type="button">Unlock this device now</button></p>
+      <p style="font-size:15px;margin:0">📝 Write the code down. On each other computer, tablet or whiteboard, go to <a href="../unlock/">lamhasuas.ie/unlock</a> and type it in once.</p>
+    </div>
+    <p style="font-size:15px">One free trial per school. We keep your name, school, roll number and email to look after your trial and to tell you when it's ending, and for nothing else.</p>
   </section>
 
   <section aria-labelledby="h-teacher" id="teacher">
@@ -116,6 +154,7 @@
       <div><b>🇪🇺 Europe</b>Country Finder, Flag Match</div>
       <div><b>🏛️ Irish History</b>Legends of Ireland, Then &amp; Now</div>
       <div><b>🏺 Ancient Rome</b>Life in Rome, Soldiers and Gladiators</div>
+      <div><b>🔬 Science</b>Magnet Lab, Float or Sink</div>
     </div>
   </section>
 
@@ -135,6 +174,16 @@
   </main>
 <script>
 (function(){var $=function(i){return document.getElementById(i)};if(/cancelled=1/.test(location.search))$('tcancel').hidden=false;
+$('trf').addEventListener('submit',function(e){e.preventDefault();var b=$('trgo'),m=$('trmsg');m.className='tmsg';
+if(!$('trteach').checked){m.className='tmsg no';m.textContent='Please tick the box to say you teach at this school.';return;}
+b.disabled=true;m.textContent='Making your code…';
+fetch('/api/trial',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:$('trname').value,school:$('trschool').value,roll:$('trroll').value,email:$('tremail').value,website:$('trweb').value,teacher:$('trteach').checked})})
+.then(function(x){return x.json()}).then(function(r){if(r.ok){m.textContent='';$('trf').hidden=true;$('trcode').textContent=r.code;
+$('trinfo').textContent='Every game, on up to '+r.limit+' devices, until '+r.expiresText+'.'+(r.emailed?' We have emailed it to you too.':'');$('trdone').hidden=false;$('trdone').scrollIntoView({behavior:'smooth',block:'center'});return;}
+m.className='tmsg no';m.textContent=r.message||r.reason||'Something went wrong. Please try again.';b.disabled=false;})
+.catch(function(){m.className='tmsg no';m.textContent='Something went wrong. Please try again.';b.disabled=false;});});
+$('trunlock').addEventListener('click',function(){var b=this;b.disabled=true;fetch('/api/unlock',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:$('trcode').textContent})})
+.then(function(x){return x.json()}).then(function(r){if(r.ok){b.textContent='✅ This device is unlocked';}else{b.disabled=false;b.textContent='Try again';}}).catch(function(){b.disabled=false;});});
 $('tf').addEventListener('submit',function(e){e.preventDefault();var b=$('tbuy');b.disabled=true;$('tmsg').className='tmsg';$('tmsg').textContent='Opening the payment page…';
 fetch('/api/buy',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:$('tname').value,school:$('tschool').value,email:$('temail').value})})
 .then(function(x){return x.json()}).then(function(r){if(r.ok&&r.url){location.href=r.url;return;}$('tmsg').className='tmsg no';$('tmsg').textContent=r.reason||'Something went wrong. Please try again.';b.disabled=false;})
