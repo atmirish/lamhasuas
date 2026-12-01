@@ -1279,9 +1279,9 @@ const CURR={
   floatsink:{strand:'Materials',units:['Properties and characteristics of materials','Materials and change'],jr:'Predicting and testing which objects float or sink',top:'How shape changes floating (plasticine boats), and choosing materials by their properties'},
   lifecycles:{strand:'Living things',units:['Plants and animals'],jr:'Putting the life cycles of a frog, butterfly, plant and hen in order',top:'Naming each stage, and what comes next in the cycle'},
   body:{strand:'Living things',units:['Myself'],jr:'Naming parts of the body, and the five senses',top:'Major organs inside the body and what each one does'},
-  space:{strand:'Environmental awareness and care',units:['Science and the environment','Planet Earth in space (Geography)'],jr:'The Sun, the Moon, day and night, and some planets',top:'The eight planets in order, the phases of the Moon, and space facts'},
+  space:{strand:'Earth and space',units:['Planet Earth in space','Science and the environment'],jr:'The Sun, the Moon, day and night, and some planets',top:'The eight planets in order, the phases of the Moon, and space facts'},
 };
-const STRANDCOL={'Living things':'#1d7a4c','Energy and forces':'#c2473a','Materials':'#1a6aa0','Environmental awareness and care':'#6b4bc0'};
+const STRANDCOL={'Living things':'#1d7a4c','Energy and forces':'#c2473a','Materials':'#1a6aa0','Earth and space':'#6b4bc0'};
 function currTag(k){ const c=CURR[k]; return `<div class="curr"><span class="strand" style="background:${STRANDCOL[c.strand]}">${c.strand}</span> ${c.units.join(' · ')}</div>`; }
 function curriculum(){
   modal(`<div class="currbox"><h2>📚 Curriculum links</h2>
@@ -1289,7 +1289,7 @@ function curriculum(){
     <div class="currlist">${Object.keys(CURR).map(k=>{ const c=CURR[k], g=GAMES[k]; return `<div class="curritem"><div class="ci-art">${ICON[k]}</div><div><h4>${g.title}</h4>${currTag(k)}<p><b>🐣 Junior:</b> ${c.jr}</p><p><b>🦅 Senior:</b> ${c.top}</p></div></div>`; }).join('')}</div>
     <h3 style="margin:16px 0 6px;font-size:22px">By strand</h3>
     <div class="bystrand">${Object.keys(STRANDCOL).map(st=>`<div><span class="strand" style="background:${STRANDCOL[st]}">${st}</span> ${Object.keys(CURR).filter(k=>CURR[k].strand===st).map(k=>GAMES[k].title).join(', ')}</div>`).join('')}</div>
-    <p class="helpnote" style="margin-top:12px">The four strands: <b>Living things</b>, <b>Energy and forces</b>, <b>Materials</b> and <b>Environmental awareness and care</b>. The curriculum asks children to <b>predict, test and sort</b>, so the games ask "What do you think?" before showing the answer. Every game has 📖 Learn mode for the whiteboard, then 🎮 Play mode at Junior or Senior level.</p>
+    <p class="helpnote" style="margin-top:12px">The games cover <b>Living things</b>, <b>Energy and forces</b> and <b>Materials</b> from the Science curriculum, and <b>Earth and space</b>, which links Science with Geography's Planet Earth in space. The curriculum asks children to <b>predict, test and sort</b>, so the games ask "What do you think?" before showing the answer. Every game has 📖 Learn mode for the whiteboard, then 🎮 Play mode at Junior or Senior level.</p>
     <div style="text-align:center;margin-top:10px"><button class="btn primary" id="currOk">Close</button></div></div>`,'wide');
   $('#currOk').onclick=closeModal; }
 

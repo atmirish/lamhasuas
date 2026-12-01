@@ -128,7 +128,7 @@ button.pill:active{transform:translateY(3px);box-shadow:0 0 0 var(--ink)}
 .sea-deep{fill:none;stroke:#2f8dc2;stroke-width:80;stroke-linejoin:round;opacity:.45;pointer-events:none}
 .land-light{fill:url(#landLight);pointer-events:none}
 .county{transform-box:fill-box;transform-origin:center}
-.county.lift{filter:url(#liftF)}
+.county.lift,.clickable .county.lift:hover{filter:url(#liftF) brightness(1.06) saturate(1.1)}
 @media (prefers-reduced-motion:reduce){.county{transition:fill .35s}}
 .sea-lbl{font-family:var(--body);font-weight:800;fill:#ffffff;font-size:16px;letter-spacing:.3px;stroke:#0f4f7a;stroke-width:3.5px;stroke-linejoin:round;paint-order:stroke;pointer-events:none}
 .sea-lbl.small{font-size:12.5px;stroke-width:3px}
