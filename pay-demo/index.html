@@ -12,7 +12,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Test checkout · Lámha Suas</title>
-<meta name="description" content="Test checkout for the Teacher plan.">
+<meta name="description" content="Test checkout for Lámha Suas plans.">
 <link rel="stylesheet" href="../assets/site.css">
 <style>
 .ucard{background:#fff;border:3px solid var(--ink);border-radius:24px;box-shadow:0 6px 0 var(--ink);padding:26px 24px;max-width:560px;margin:10px 0 0}
@@ -56,9 +56,9 @@
   </div>
   <section class="ucard" aria-labelledby="h-p">
     <p class="testpay">TEST: no card needed and no money is taken.</p>
-    <h2 id="h-p">Lámha Suas Teacher plan</h2>
+    <h2 id="h-p">Lámha Suas plan</h2>
     <div class="fakecard" id="info">Loading…</div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="ubtn" id="pay" type="button" disabled>Pay (test)</button><a class="ubtn plain" href="../schools/?cancelled=1#teacher">Cancel</a></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="ubtn" id="pay" type="button" disabled>Pay (test)</button><a class="ubtn plain" href="../schools/?cancelled=1#buy">Cancel</a></div>
     <p class="umsg" id="m" role="status" aria-live="polite"></p>
   </section>
 </main>
@@ -69,7 +69,7 @@
 var esc=function(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
 fetch('/api/pay-demo?s='+encodeURIComponent(s)).then(function(x){return x.json()}).then(function(r){
  if(!r.ok){$('info').textContent='This test order has expired. Start again from the plans page.';return;}
- $('info').innerHTML='For: <b>'+esc(r.name)+'</b><br>Receipt to: '+esc(r.email)+'<br>Price: <b>€'+(r.amount/100).toFixed(2)+'</b>';$('pay').disabled=false;});
+ $('h-p').textContent='Lámha Suas '+(r.plan==='classroom'?'Classroom plan':'Teacher plan');$('info').innerHTML='For: <b>'+esc(r.name)+'</b><br>Receipt to: '+esc(r.email)+'<br>Price: <b>€'+(r.amount/100).toFixed(2)+'</b>';$('pay').disabled=false;});
 $('pay').onclick=function(){$('pay').disabled=true;$('m').textContent='Paying…';
  fetch('/api/pay-demo',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({s:s})}).then(function(x){return x.json()}).then(function(r){
  if(r.ok)location.href='/thanks/?session_id='+encodeURIComponent(s);else{$('m').className='umsg no';$('m').textContent='Test payment failed.';$('pay').disabled=false;}});};

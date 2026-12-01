@@ -13,7 +13,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Thank you · Lámha Suas</title>
-<meta name="description" content="Your Lámha Suas Teacher plan class code.">
+<meta name="description" content="Your Lámha Suas class code.">
 <link rel="stylesheet" href="../assets/site.css">
 <style>
 .ucard{background:#fff;border:3px solid var(--ink);border-radius:24px;box-shadow:0 6px 0 var(--ink);padding:26px 24px;max-width:560px;margin:10px 0 0}
@@ -53,7 +53,7 @@
   <main class="policy">
   <div class="phead">
     <h1>Thank you!</h1>
-    <p>Your Teacher plan is ready. Here is your class code.</p>
+    <p>Your <span id="pname">plan</span> is ready. Here is your class code.</p>
   </div>
   <section class="ucard" id="wait" aria-live="polite"><h2>⏳ Getting your code…</h2><p id="wmsg">This only takes a moment.</p></section>
   <section class="ucard" id="done" hidden aria-labelledby="h-d">
@@ -78,7 +78,7 @@
 </div>
 <script>
 (function(){var $=function(i){return document.getElementById(i)};var sid=new URLSearchParams(location.search).get('session_id')||'';var tries=0;
-function show(r){$('wait').hidden=true;$('done').hidden=false;$('code').textContent=r.code;$('lim').textContent=r.limit||3;
+function show(r){$('wait').hidden=true;$('done').hidden=false;$('code').textContent=r.code;$('lim').textContent=r.limit||3;if(r.planName)$('pname').textContent=r.planName;
  $('exp').textContent=r.expires?new Date(r.expires+'T12:00:00Z').toLocaleDateString(document.documentElement.lang==='ga'?'ga-IE':'en-IE',{day:'numeric',month:'long',year:'numeric'}):'31 August';
  if(r.managerKey){$('mk').hidden=false;$('mkey').textContent=r.managerKey;}
  if(r.test)$('testnote').hidden=false; if(r.email)$('emailnote').textContent='Your receipt goes to '+r.email+'.';}

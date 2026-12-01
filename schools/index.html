@@ -16,7 +16,7 @@
 <meta name="description" content="Try two free games in every subject, then unlock every Lámha Suas game for your class with a school plan.">
 <link rel="stylesheet" href="../assets/site.css">
 <style>
-.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin:10px 0 6px}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin:10px 0 6px}
 .plan{display:block!important;background:#fff;border:3px solid var(--ink);border-radius:22px;box-shadow:0 6px 0 var(--ink);padding:20px 20px 18px}
 .plan>*{grid-column:1/-1;float:none;width:auto}
 .plan h3{font-family:var(--display);font-weight:400;font-size:26px;margin:0 0 4px}
@@ -33,6 +33,10 @@
 .tform input{font:600 18px/1.2 var(--body,system-ui);padding:10px 12px;border:3px solid var(--ink);border-radius:12px}
 .tform input:focus{outline:4px solid #f6c445;outline-offset:2px}
 .tmsg{min-height:22px;font-weight:700}.tmsg.no{color:#b3261e}
+.pick{border:0;padding:0;margin:0 0 4px;display:grid;gap:8px}.pick legend{font-weight:700;margin-bottom:6px}
+.tform .pk{display:flex!important;flex-direction:row!important;gap:12px;align-items:center;background:#fff;border:2px solid #d5dde5;border-radius:14px;padding:10px 12px;cursor:pointer}
+.tform .pk input{width:22px;height:22px;margin:0;flex:none;accent-color:#16324f}.pk span{display:flex;flex-direction:column}.pk small{font-weight:400}
+.pk:has(input:checked){border-color:var(--ink);background:#fff6d6}
 .trialbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#d6f1e0;border:3px solid var(--ink);border-radius:20px;box-shadow:0 5px 0 var(--ink);padding:14px 18px;margin:0 0 22px;color:var(--ink);text-decoration:none;font-size:17px;line-height:1.35}
 .trialbar b{font-family:var(--display);font-weight:400;font-size:22px}.trialbar .tb-ic{font-size:34px}
 .trialbar .tb-go{margin-left:auto;font-family:var(--display);font-size:19px;background:#f6c445;border:3px solid var(--ink);border-radius:14px;box-shadow:0 3px 0 var(--ink);padding:8px 16px}
@@ -93,7 +97,18 @@
           <li>Pay by card and get your code straight away</li>
           <li>Works until 31 August, the end of the school year</li>
         </ul>
-        <p style="margin:12px 0 0"><a class="ubtn" href="#teacher">Buy a Teacher plan</a></p>
+        <p style="margin:12px 0 0"><a class="ubtn" href="#buy" data-pick="teacher">Buy a Teacher plan</a></p>
+      </div>
+      <div class="plan paid">
+        <h3>Classroom plan</h3>
+        <p class="price">€49 a year</p>
+        <ul>
+          <li>Every game in every subject for one class</li>
+          <li>A class code for up to 30 devices: the whiteboard and a full class set of tablets or laptops</li>
+          <li>Pay by card and get your code straight away</li>
+          <li>Works until 31 August, the end of the school year</li>
+        </ul>
+        <p style="margin:12px 0 0"><a class="ubtn" href="#buy" data-pick="classroom">Buy a Classroom plan</a></p>
       </div>
       <div class="plan paid">
         <h3>School plan</h3>
@@ -110,7 +125,7 @@
 
   <section aria-labelledby="h-trial" id="trial">
     <h2 class="sec" id="h-trial">Free 30-day trial for teachers</h2>
-    <p>Play every game in every subject with your class for 30 days. You'll get a class code for up to 3 devices straight away. No card, no pupil accounts, and nothing to cancel: when the trial ends, the free games stay open.</p>
+    <p>Play every game in every subject with your class for 30 days. You'll get a class code for up to 30 devices straight away, so you can try it on every computer and tablet in your class. No card, no pupil accounts, and nothing to cancel: when the trial ends, the free games stay open.</p>
     <form class="tform" id="trf" autocomplete="on" novalidate>
       <label>Your name<input id="trname" name="name" autocomplete="name" maxlength="60" required></label>
       <label>School roll number <small>5 numbers and a letter, like 12345A</small><input id="trroll" name="roll" maxlength="8" required inputmode="text" autocapitalize="characters" spellcheck="false"><span class="rollok" id="trfound" aria-live="polite"></span></label>
@@ -131,18 +146,23 @@
     <p style="font-size:15px">Every teacher can have their own free trial. We keep your name, school, roll number and email to look after your trial and to tell you when it's ending, and for nothing else.</p>
   </section>
 
-  <section aria-labelledby="h-teacher" id="teacher">
-    <h2 class="sec" id="h-teacher">Buy a Teacher plan</h2>
-    <p>For one classroom. You pay €29 by card on a secure payment page, then your class code appears straight away.</p>
+  <section aria-labelledby="h-buy" id="buy">
+    <span id="teacher"></span>
+    <h2 class="sec" id="h-buy">Buy a Teacher or Classroom plan</h2>
+    <p>You pay by card on a secure payment page, then your class code appears straight away. Both plans work until 31 August.</p>
     <p class="tmsg no" id="tcancel" hidden>Payment cancelled. Nothing was charged.</p>
     <form class="tform" id="tf" autocomplete="on">
+      <fieldset class="pick"><legend>Which plan?</legend>
+        <label class="pk"><input type="radio" name="plan" value="teacher" checked><span><b>Teacher plan · €29</b><small>Up to 3 devices: whiteboard, laptop and one more</small></span></label>
+        <label class="pk"><input type="radio" name="plan" value="classroom"><span><b>Classroom plan · €49</b><small>Up to 30 devices: a full class set</small></span></label>
+      </fieldset>
       <label>Your name<input id="tname" name="name" autocomplete="name" maxlength="60" required></label>
       <label>School <small>(optional)</small><input id="tschool" name="organization" autocomplete="organization" maxlength="80"></label>
       <label>Email for your receipt<input id="temail" name="email" type="email" autocomplete="email" maxlength="120" required></label>
       <button class="ubtn" id="tbuy" type="submit">Continue to payment: €29</button>
     </form>
     <p class="tmsg" id="tmsg" role="status" aria-live="polite"></p>
-    <p style="font-size:15px">We keep your name, school and email to send your code and receipt, and for nothing else. Card details go straight to the payment company and never reach us. Buying for the whole school? See the school plan above.</p>
+    <p style="font-size:15px">We keep your name, school and email to send your code and receipt, and for nothing else. Card details go straight to the payment company and never reach us. Buying for the whole school? See the School plan above.</p>
   </section>
 
   <section aria-labelledby="h-free">
@@ -189,8 +209,13 @@ fetch('/api/roll?roll='+v).then(function(x){return x.json()}).then(function(r){i
 else{f.className='rollok no';f.textContent="We can't find that roll number. Please check it.";}}).catch(function(){f.textContent='';});});
 $('trunlock').addEventListener('click',function(){var b=this;b.disabled=true;fetch('/api/unlock',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:$('trcode').textContent})})
 .then(function(x){return x.json()}).then(function(r){if(r.ok){b.textContent='✅ This device is unlocked';}else{b.disabled=false;b.textContent='Try again';}}).catch(function(){b.disabled=false;});});
+function pickedPlan(){var c=document.querySelector('input[name=plan]:checked');return c?c.value:'teacher';}
+function syncPrice(){$('tbuy').textContent='Continue to payment: '+(pickedPlan()==='classroom'?'€49':'€29');}
+Array.prototype.forEach.call(document.querySelectorAll('input[name=plan]'),function(x){x.addEventListener('change',syncPrice);});
+Array.prototype.forEach.call(document.querySelectorAll('[data-pick]'),function(a){a.addEventListener('click',function(){var r=document.querySelector('input[name=plan][value='+a.getAttribute('data-pick')+']');if(r){r.checked=true;syncPrice();}});});
+if(/[?&]plan=classroom/.test(location.search)){var rc=document.querySelector('input[name=plan][value=classroom]');if(rc){rc.checked=true;syncPrice();}}
 $('tf').addEventListener('submit',function(e){e.preventDefault();var b=$('tbuy');b.disabled=true;$('tmsg').className='tmsg';$('tmsg').textContent='Opening the payment page…';
-fetch('/api/buy',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:$('tname').value,school:$('tschool').value,email:$('temail').value})})
+fetch('/api/buy',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({plan:pickedPlan(),name:$('tname').value,school:$('tschool').value,email:$('temail').value})})
 .then(function(x){return x.json()}).then(function(r){if(r.ok&&r.url){location.href=r.url;return;}$('tmsg').className='tmsg no';$('tmsg').textContent=r.reason||'Something went wrong. Please try again.';b.disabled=false;})
 .catch(function(){$('tmsg').className='tmsg no';$('tmsg').textContent='Something went wrong. Please try again.';b.disabled=false;});});})();
 </script>

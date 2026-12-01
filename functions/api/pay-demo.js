@@ -9,5 +9,5 @@ export async function onRequest({ request, env }) {
   const d = await env.LS_KV.get('demo:' + s, 'json');
   if (!d) return json({ ok: false, reason: 'expired' }, 404);
   if (request.method === 'POST') { d.paid = true; await env.LS_KV.put('demo:' + s, JSON.stringify(d), { expirationTtl: 24 * 3600 }); }
-  return json({ ok: true, email: d.email, name: d.name, amount: d.amount, paid: d.paid });
+  return json({ ok: true, plan: d.plan || 'teacher', email: d.email, name: d.name, amount: d.amount, paid: d.paid });
 }

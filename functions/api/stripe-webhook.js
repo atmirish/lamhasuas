@@ -1,4 +1,4 @@
-import { fulfil, json } from '../_pay.js';
+import { fulfil, PLANS, json } from '../_pay.js';
 
 // Stripe calls this when a checkout finishes, so the code is made even if the teacher
 // closes the page before coming back. Signed with STRIPE_WEBHOOK_SECRET.
@@ -22,9 +22,9 @@ export async function onRequestPost({ request, env }) {
   let ev = {};
   try { ev = JSON.parse(body); } catch (e) { return json({ ok: false }, 400); }
   const s = ev.data && ev.data.object;
-  if (ev.type === 'checkout.session.completed' && s && s.payment_status === 'paid' && (s.metadata || {}).plan === 'teacher') {
+  if (ev.type === 'checkout.session.completed' && s && s.payment_status === 'paid' && PLANS[(s.metadata || {}).plan]) {
     const m = s.metadata || {}, email = (s.customer_details && s.customer_details.email) || s.customer_email || '';
-    await fulfil(env, s.id, { name: m.name, school: m.school, email, amount: s.amount_total });
+    await fulfil(env, s.id, { plan: m.plan, name: m.name, school: m.school, email, amount: s.amount_total });
   }
   return json({ ok: true });
 }

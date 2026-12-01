@@ -5,7 +5,7 @@ import { SCHOOLS } from '../_schools.js';
 // Free trial for teachers: POST {name, school, roll, email, teacher:true} → {ok, code, expires, limit}
 // One trial per teacher (per email address). Any number of teachers in a school can try it. No payment, no pupil details.
 export const TRIAL_DAYS = env => Math.max(1, Math.min(90, parseInt(env.TRIAL_DAYS, 10) || 30));
-export const TRIAL_DEVICES = env => Math.max(1, parseInt(env.TRIAL_DEVICES, 10) || 3);
+export const TRIAL_DEVICES = env => Math.max(1, parseInt(env.TRIAL_DEVICES, 10) || 30);
 const addDays = (n, d = new Date()) => new Date(d.getTime() + n * 86400000).toISOString().slice(0, 10);
 const normRoll = r => String(r || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
 

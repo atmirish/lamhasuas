@@ -17,6 +17,6 @@ export async function onRequestGet({ request, env }) {
   if (!s || s.id !== sid) return json({ ok: false, reason: 'none' }, 404);
   if (s.payment_status !== 'paid') return json({ ok: false, reason: 'unpaid' }, 402);
   const m = s.metadata || {}, email = (s.customer_details && s.customer_details.email) || s.customer_email || '';
-  const r = await fulfil(env, sid, { name: m.name, school: m.school, email, amount: s.amount_total });
+  const r = await fulfil(env, sid, { plan: m.plan, name: m.name, school: m.school, email, amount: s.amount_total });
   return json({ ok: true, ...r, email });
 }

@@ -79,8 +79,9 @@ textarea{width:100%;box-sizing:border-box;min-height:170px;font:15px/1.45 var(--
                 <option value="small" data-limit="40">Small school (up to 4 teachers)</option>
                 <option value="medium" data-limit="100" selected>Medium school (5 to 12 teachers)</option>
                 <option value="large" data-limit="200">Large school (13+ teachers)</option>
-                <option value="teacher" data-limit="5">One teacher</option>
-                <option value="trial" data-limit="10">Free trial</option>
+                <option value="teacher" data-limit="3">Teacher plan (3 devices)</option>
+                <option value="classroom" data-limit="30">Classroom plan (30 devices)</option>
+                <option value="trial" data-limit="30">Free trial</option>
               </select></div>
             <div><label for="nLimit">Device limit</label><input id="nLimit" type="number" min="0" max="5000" value="100"><p class="hint">0 means no limit.</p></div>
             <div><label for="nExp">Works until</label><input id="nExp" type="date"></div>
@@ -119,7 +120,7 @@ function api(path,opts){opts=opts||{};opts.headers={'content-type':'application/
 function nextAug(){var d=new Date(),y=d.getFullYear(),a=y+'-08-31';return d.toISOString().slice(0,10)<=a?a:(y+1)+'-08-31'}
 $('#nExp').value=nextAug();
 $('#nPlan').onchange=function(){$('#nLimit').value=this.selectedOptions[0].dataset.limit};
-var PLAN={small:'Small',medium:'Medium',large:'Large',teacher:'One teacher',trial:'Trial',school:'School'};
+var PLAN={small:'Small',medium:'Medium',large:'Large',teacher:'Teacher (3)',classroom:'Classroom (30)',trial:'Trial',school:'School'};
 
 function start(){
   api('/api/admin/me').then(function(m){
