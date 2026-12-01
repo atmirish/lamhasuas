@@ -3,7 +3,7 @@ import { clean, okEmail } from '../_pay.js';
 import { SCHOOLS } from '../_schools.js';
 
 // Free trial for teachers: POST {name, school, roll, email, teacher:true} → {ok, code, expires, limit}
-// One trial per school roll number and one per email address. No payment, no pupil details.
+// One trial per teacher (per email address). Any number of teachers in a school can try it. No payment, no pupil details.
 export const TRIAL_DAYS = env => Math.max(1, Math.min(90, parseInt(env.TRIAL_DAYS, 10) || 30));
 export const TRIAL_DEVICES = env => Math.max(1, parseInt(env.TRIAL_DEVICES, 10) || 3);
 const addDays = (n, d = new Date()) => new Date(d.getTime() + n * 86400000).toISOString().slice(0, 10);
@@ -42,8 +42,8 @@ export async function onRequestPost({ request, env }) {
   await env.LS_KV.put(ipKey, String(tries + 1), { expirationTtl: 2 * 86400 });
 
   const rollKey = 'trialroll:' + roll, mailKey = 'trialmail:' + (await sig(env, 'mail:' + email)).slice(0, 24);
-  if ((await env.LS_KV.get(rollKey)) || (await env.LS_KV.get(mailKey)))
-    return json({ ok: false, reason: 'already', message: "Your school has already had a free trial. If you've lost your code, or you'd like more time, email hello@lamhasuas.ie and we'll help." }, 409);
+  if (await env.LS_KV.get(mailKey))
+    return json({ ok: false, reason: 'already', message: "You've already had a free trial with this email address. If you've lost your code, or you'd like more time, email hello@lamhasuas.ie and we'll help." }, 409);
 
   // verified: the teacher's email is at the school's own email domain, or is the school's own address
   const tag = known[2] || '', dom = email.split('@')[1] || '';
@@ -58,7 +58,10 @@ export async function onRequestPost({ request, env }) {
   const rec = { code, school: known[0], schoolTyped: school, county: known[1], verified, teacher: name, roll, email, plan: 'trial', limit: TRIAL_DEVICES(env), devices: 0, active: true,
     expires, created: today(), note: `Free ${TRIAL_DAYS(env)}-day trial · ${verified ? 'email verified ✓' : 'email not verified'}`, lang: 'en', mgrHash: await managerHash(env, newManagerKey()) };
   await env.LS_KV.put('code:' + code, JSON.stringify(rec));
-  await env.LS_KV.put(rollKey, JSON.stringify({ code, created: today() }));
+  const prev = await env.LS_KV.get(rollKey, 'json');                // how many teachers at this school have tried it (for the admin page)
+  const codes = (prev && (prev.codes || (prev.code ? [prev.code] : []))) || [];
+  codes.push(code);
+  await env.LS_KV.put(rollKey, JSON.stringify({ codes, created: (prev && prev.created) || today() }));
   await env.LS_KV.put(mailKey, JSON.stringify({ code, created: today() }));
 
   const emailed = await sendMail(env, email, 'Your Lámha Suas free trial code',
