@@ -4,6 +4,7 @@
 (function(){
   var FREE = {
     '/english/':           ['read','spell'],
+    '/science/':           ['magnets','floatsink'],
     '/gaeilge/':           ['focail','uimhreacha'],
     '/maths/':             ['tables','clock'],
     '/geography/ireland/': ['find','hunt'],
