@@ -1,5 +1,6 @@
 import { newCode, newManagerKey, managerHash, today, json, sig } from '../_auth.js';
 import { clean, okEmail } from '../_pay.js';
+import { SCHOOLS } from '../_schools.js';
 
 // Free trial for teachers: POST {name, school, roll, email, teacher:true} → {ok, code, expires, limit}
 // One trial per school roll number and one per email address. No payment, no pupil details.
@@ -28,6 +29,8 @@ export async function onRequestPost({ request, env }) {
   if (!name) return json({ ok: false, reason: 'Please enter your name.' }, 400);
   if (!school) return json({ ok: false, reason: "Please enter your school's name." }, 400);
   if (!/^\d{5}[A-Z]$/.test(roll)) return json({ ok: false, reason: "Please check the school's roll number. It is 5 numbers and a letter, like 12345A." }, 400);
+  const known = SCHOOLS[roll];
+  if (!known) return json({ ok: false, reason: "We can't find that roll number on the Department of Education's list of primary schools. Please check it, or email hello@lamhasuas.ie." }, 400);
   if (!okEmail(email)) return json({ ok: false, reason: 'Please check your email address.' }, 400);
   if (b.teacher !== true) return json({ ok: false, reason: 'The free trial is for teachers. Please tick the box to say you teach at this school.' }, 400);
 
@@ -42,10 +45,18 @@ export async function onRequestPost({ request, env }) {
   if ((await env.LS_KV.get(rollKey)) || (await env.LS_KV.get(mailKey)))
     return json({ ok: false, reason: 'already', message: "Your school has already had a free trial. If you've lost your code, or you'd like more time, email hello@lamhasuas.ie and we'll help." }, 409);
 
-  const code = await newCode(env, school);
+  // verified: the teacher's email is at the school's own email domain, or is the school's own address
+  const tag = known[2] || '', dom = email.split('@')[1] || '';
+  let verified = false;
+  if (tag.startsWith('d:')) verified = dom === tag.slice(2) || dom.endsWith('.' + tag.slice(2));
+  else if (tag.startsWith('h:')) {
+    const h = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(email)))).map(x => x.toString(16).padStart(2, '0')).join('');
+    verified = h.slice(0, 16) === tag.slice(2);
+  }
+  const code = await newCode(env, known[0]);
   const expires = addDays(TRIAL_DAYS(env) - 1);
-  const rec = { code, school, teacher: name, roll, email, plan: 'trial', limit: TRIAL_DEVICES(env), devices: 0, active: true,
-    expires, created: today(), note: `Free ${TRIAL_DAYS(env)}-day trial`, lang: 'en', mgrHash: await managerHash(env, newManagerKey()) };
+  const rec = { code, school: known[0], schoolTyped: school, county: known[1], verified, teacher: name, roll, email, plan: 'trial', limit: TRIAL_DEVICES(env), devices: 0, active: true,
+    expires, created: today(), note: `Free ${TRIAL_DAYS(env)}-day trial · ${verified ? 'email verified ✓' : 'email not verified'}`, lang: 'en', mgrHash: await managerHash(env, newManagerKey()) };
   await env.LS_KV.put('code:' + code, JSON.stringify(rec));
   await env.LS_KV.put(rollKey, JSON.stringify({ code, created: today() }));
   await env.LS_KV.put(mailKey, JSON.stringify({ code, created: today() }));
@@ -55,5 +66,5 @@ export async function onRequestPost({ request, env }) {
     `It unlocks every game in every subject on up to ${rec.limit} devices until ${nice(expires)}.\n\n` +
     `To use it, go to lamhasuas.ie/unlock on each computer, tablet or whiteboard and type the code in once.\n\n` +
     `If you'd like to keep every game after your trial, you can buy a Teacher plan at lamhasuas.ie/schools.\n\nLámha Suas\nhello@lamhasuas.ie`);
-  return json({ ok: true, code, expires, expiresText: nice(expires), limit: rec.limit, emailed });
+  return json({ ok: true, code, school: known[0], verified, expires, expiresText: nice(expires), limit: rec.limit, emailed });
 }

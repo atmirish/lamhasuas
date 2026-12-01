@@ -40,6 +40,7 @@
 #trial .tform{background:#f2fbf5}
 .tform .tick{display:flex;gap:10px;align-items:center;font-weight:700}.tform .tick input{width:24px;height:24px;accent-color:#1e7b34}
 .tform small{font-weight:400;color:var(--ink-soft,#4a5d70)}
+.rollok{font-weight:700;font-size:15px;min-height:20px}.rollok.ok{color:#1e7b34}.rollok.no{color:#b3261e}
 .tform .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .trdone{max-width:460px;background:#fff6d6;border:3px solid var(--ink);border-radius:22px;box-shadow:0 6px 0 var(--ink);padding:20px;margin:10px 0}
 .tform[hidden],.trdone[hidden]{display:none!important}
@@ -112,8 +113,8 @@
     <p>Play every game in every subject with your class for 30 days. You'll get a class code for up to 3 devices straight away. No card, no pupil accounts, and nothing to cancel: when the trial ends, the free games stay open.</p>
     <form class="tform" id="trf" autocomplete="on" novalidate>
       <label>Your name<input id="trname" name="name" autocomplete="name" maxlength="60" required></label>
+      <label>School roll number <small>5 numbers and a letter, like 12345A</small><input id="trroll" name="roll" maxlength="8" required inputmode="text" autocapitalize="characters" spellcheck="false"><span class="rollok" id="trfound" aria-live="polite"></span></label>
       <label>School name<input id="trschool" name="organization" autocomplete="organization" maxlength="80" required></label>
-      <label>School roll number <small>5 numbers and a letter, like 12345A</small><input id="trroll" name="roll" maxlength="8" required inputmode="text" autocapitalize="characters" spellcheck="false"></label>
       <label>Your email <small>(your school email if you have one)</small><input id="tremail" name="email" type="email" autocomplete="email" maxlength="120" required></label>
       <label class="hp" aria-hidden="true">Website<input id="trweb" name="website" tabindex="-1" autocomplete="off"></label>
       <label class="tick"><input id="trteach" type="checkbox" required> I am a teacher at this school</label>
@@ -179,9 +180,13 @@ if(!$('trteach').checked){m.className='tmsg no';m.textContent='Please tick the b
 b.disabled=true;m.textContent='Making your code…';
 fetch('/api/trial',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:$('trname').value,school:$('trschool').value,roll:$('trroll').value,email:$('tremail').value,website:$('trweb').value,teacher:$('trteach').checked})})
 .then(function(x){return x.json()}).then(function(r){if(r.ok){m.textContent='';$('trf').hidden=true;$('trcode').textContent=r.code;
-$('trinfo').textContent='Every game, on up to '+r.limit+' devices, until '+r.expiresText+'.'+(r.emailed?' We have emailed it to you too.':'');$('trdone').hidden=false;$('trdone').scrollIntoView({behavior:'smooth',block:'center'});return;}
+$('trinfo').textContent=r.school+': every game, on up to '+r.limit+' devices, until '+r.expiresText+'.'+(r.emailed?' We have emailed it to you too.':'');$('trdone').hidden=false;$('trdone').scrollIntoView({behavior:'smooth',block:'center'});return;}
 m.className='tmsg no';m.textContent=r.message||r.reason||'Something went wrong. Please try again.';b.disabled=false;})
 .catch(function(){m.className='tmsg no';m.textContent='Something went wrong. Please try again.';b.disabled=false;});});
+var lastRoll='';$('trroll').addEventListener('input',function(){var v=this.value.toUpperCase().replace(/[^0-9A-Z]/g,''),f=$('trfound');
+if(!/^\d{5}[A-Z]$/.test(v)){f.textContent='';f.className='rollok';lastRoll='';return;}if(v===lastRoll)return;lastRoll=v;f.className='rollok';f.textContent='Looking up…';
+fetch('/api/roll?roll='+v).then(function(x){return x.json()}).then(function(r){if(v!==lastRoll)return;if(r.ok){f.className='rollok ok';f.textContent='✓ '+r.name+', Co. '+r.county;$('trschool').value=r.name;}
+else{f.className='rollok no';f.textContent="We can't find that roll number. Please check it.";}}).catch(function(){f.textContent='';});});
 $('trunlock').addEventListener('click',function(){var b=this;b.disabled=true;fetch('/api/unlock',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:$('trcode').textContent})})
 .then(function(x){return x.json()}).then(function(r){if(r.ok){b.textContent='✅ This device is unlocked';}else{b.disabled=false;b.textContent='Try again';}}).catch(function(){b.disabled=false;});});
 $('tf').addEventListener('submit',function(e){e.preventDefault();var b=$('tbuy');b.disabled=true;$('tmsg').className='tmsg';$('tmsg').textContent='Opening the payment page…';
