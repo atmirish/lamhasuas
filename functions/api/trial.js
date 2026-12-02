@@ -1,24 +1,14 @@
 import { newCode, newManagerKey, managerHash, today, json, sig } from '../_auth.js';
 import { clean, okEmail } from '../_pay.js';
 import { SCHOOLS } from '../_schools.js';
+import { sendMail, trialMail, nice, addDays } from '../_mail.js';
+import { queueReminder } from '../_remind.js';
 
 // Free trial for teachers: POST {name, school, roll, email, teacher:true} → {ok, code, expires, limit}
 // One trial per teacher (per email address). Any number of teachers in a school can try it. No payment, no pupil details.
 export const TRIAL_DAYS = env => Math.max(1, Math.min(90, parseInt(env.TRIAL_DAYS, 10) || 30));
 export const TRIAL_DEVICES = env => Math.max(1, parseInt(env.TRIAL_DEVICES, 10) || 30);
-const addDays = (n, d = new Date()) => new Date(d.getTime() + n * 86400000).toISOString().slice(0, 10);
 const normRoll = r => String(r || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
-
-async function sendMail(env, to, subject, text) {
-  if (!env.RESEND_API_KEY || !env.MAIL_FROM) return false;     // email is optional: the code is always shown on screen
-  try {
-    const r = await fetch('https://api.resend.com/emails', { method: 'POST',
-      headers: { authorization: 'Bearer ' + env.RESEND_API_KEY, 'content-type': 'application/json' },
-      body: JSON.stringify({ from: env.MAIL_FROM, to: [to], subject, text, reply_to: env.MAIL_REPLY || undefined }) });
-    return r.ok;
-  } catch (e) { return false; }
-}
-const nice = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-IE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 export async function onRequestPost({ request, env }) {
   if (!env.LS_KV) return json({ ok: false, reason: 'The free trial is not open just yet. Please email hello@lamhasuas.ie.' }, 500);
@@ -67,10 +57,8 @@ export async function onRequestPost({ request, env }) {
   await env.LS_KV.put(mailKey, JSON.stringify({ code, created: today() }));
 
   await env.LS_KV.put(madeKey, String(made + 1), { expirationTtl: 2 * 86400 });
-  const emailed = await sendMail(env, email, 'Your Lámha Suas free trial code',
-    `Hello ${name},\n\nThanks for trying Lámha Suas with your class.\n\nYour class code is: ${code}\n\n` +
-    `It unlocks every game in every subject on up to ${rec.limit} devices until ${nice(expires)}.\n\n` +
-    `To use it, go to lamhasuas.ie/unlock on each computer, tablet or whiteboard and type the code in once.\n\n` +
-    `If you'd like to keep every game after your trial, you can buy a Teacher plan at lamhasuas.ie/schools.\n\nLámha Suas\nhello@lamhasuas.ie`);
+  await queueReminder(env, code, expires);
+  const m = trialMail(name, code, rec.limit, expires);
+  const emailed = await sendMail(env, email, m.subject, m.text);
   return json({ ok: true, code, school: known[0], verified, expires, expiresText: nice(expires), limit: rec.limit, emailed });
 }

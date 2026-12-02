@@ -81,7 +81,7 @@
 function show(r){$('wait').hidden=true;$('done').hidden=false;$('code').textContent=r.code;$('lim').textContent=r.limit||3;if(r.planName)$('pname').textContent=r.planName;
  $('exp').textContent=r.expires?new Date(r.expires+'T12:00:00Z').toLocaleDateString(document.documentElement.lang==='ga'?'ga-IE':'en-IE',{day:'numeric',month:'long',year:'numeric'}):'31 August';
  if(r.managerKey){$('mk').hidden=false;$('mkey').textContent=r.managerKey;}
- if(r.test)$('testnote').hidden=false; if(r.email)$('emailnote').textContent='Your receipt goes to '+r.email+'.';}
+ if(r.test)$('testnote').hidden=false; if(r.email)$('emailnote').textContent=r.emailed?'We have emailed your code and key to '+r.email+' too.':'Your receipt goes to '+r.email+'.';}
 function go(){fetch('/api/claim?session_id='+encodeURIComponent(sid)).then(function(x){return x.json()}).then(function(r){
  if(r.ok)return show(r);
  if(r.reason==='unpaid'&&tries++<10){$('wmsg').textContent='Waiting for your payment to be confirmed…';return setTimeout(go,2000);}

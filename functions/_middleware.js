@@ -1,5 +1,6 @@
 import { checkToken, cookie } from './_auth.js';
 import { KID } from './_kid.js';
+import { remindIfDue } from './_remind.js';
 
 // Whole pages that need a class code. None now: each app has free games, and Play on
 // the others is gated in the page (assets/plan.js) using /api/status.
@@ -7,6 +8,8 @@ const LOCKED = [];
 
 export async function onRequest(ctx) {
   const url = new URL(ctx.request.url);
+  // once a day, the first API call sends any "trial ends in a week" emails (after the reply, so nobody waits)
+  if (url.pathname.startsWith('/api/')) ctx.waitUntil(remindIfDue(ctx.env).catch(() => {}));
   const hit = LOCKED.find(l => l.re.test(url.pathname));
   if (!hit) return ctx.next();
   if (await checkToken(ctx.env, cookie(ctx.request, 'ls_access'))) {

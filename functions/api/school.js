@@ -1,3 +1,4 @@
+import { queueReminder } from '../_remind.js';
 import { norm, findCode, usable, json, countDevices, managerHash, same, newCode, deleteDevices, today } from '../_auth.js';
 
 // Manage my school: the principal sends the class code and the school manager key.
@@ -31,6 +32,7 @@ export async function onRequestPost({ request, env }) {
     const r2 = { ...rec, code: c2, devices: 0, replaced: code, changed: today() };
     await env.LS_KV.put('code:' + c2, JSON.stringify(r2));
     await env.LS_KV.delete('code:' + code);
+    if (r2.plan === 'trial' && !r2.reminded && r2.expires) await queueReminder(env, c2, r2.expires);   // keep the reminder
     return json({ ...(await info(r2, c2)), done: 'newcode', old: code });
   }
   return json(await info(rec, code));

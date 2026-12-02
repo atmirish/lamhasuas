@@ -1,4 +1,5 @@
 import { newCode, newManagerKey, managerHash, today, json } from './_auth.js';
+import { sendMail, purchaseMail } from './_mail.js';
 
 // Plans bought by card: Teacher (3 devices) and Classroom (a full class set).
 // With STRIPE_SECRET set, payments go through Stripe Checkout. Without it, the test site uses a
@@ -35,7 +36,7 @@ export async function fulfil(env, sid, info) {
     const k = await env.LS_KV.get('ordkey:' + sid);
     const rec = await env.LS_KV.get('code:' + done.code, 'json');
     const pl = rec ? planOf(rec.plan) : 'teacher';
-    return { code: done.code, managerKey: k || '', expires: rec ? rec.expires : '', limit: rec ? rec.limit : 0, plan: pl, planName: PLANS[pl].name, again: true };
+    return { code: done.code, managerKey: k || '', expires: rec ? rec.expires : '', limit: rec ? rec.limit : 0, plan: pl, planName: PLANS[pl].name, emailed: !!(rec && rec.emailed), again: true };
   }
   const name = clean(info.name, 60), school = clean(info.school, 80);
   const plan = planOf(info.plan);
@@ -48,7 +49,11 @@ export async function fulfil(env, sid, info) {
   await env.LS_KV.put('code:' + code, JSON.stringify(rec));
   await env.LS_KV.put('order:' + sid, JSON.stringify({ code, created: today() }));
   await env.LS_KV.put('ordkey:' + sid, mkey, { expirationTtl: 7 * 24 * 3600 });   // the thanks page can show it again for a week
-  return { code, managerKey: mkey, expires: rec.expires, limit: rec.limit, plan, planName: PLANS[plan].name };
+  // email the code and manager key to the receipt address (once: a repeat visit returns early above)
+  const m = purchaseMail(name, PLANS[plan].name, code, rec.limit, rec.expires, mkey);
+  const emailed = await sendMail(env, rec.email, m.subject, m.text);
+  if (emailed) { rec.emailed = today(); await env.LS_KV.put('code:' + code, JSON.stringify(rec)); }
+  return { code, managerKey: mkey, expires: rec.expires, limit: rec.limit, plan, planName: PLANS[plan].name, emailed };
 }
 
 export { json };
