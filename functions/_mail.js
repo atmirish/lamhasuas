@@ -42,3 +42,13 @@ export const purchaseMail = (name, planName, code, limit, expires, managerKey) =
     (managerKey ? `Your manager key is: ${managerKey}\n\nKeep it safe. With your code and this key you can see your devices, ` +
       `lock them all or get a new code at lamhasuas.ie/school.\n\n` : '') +
     `Your card receipt comes separately from the payment company. If you have any questions, just reply to this email.` + SIGN });
+
+export const newCodeMail = (name, school, code, oldCode, limit, expires) => ({
+  subject: 'Your new Lámha Suas class code',
+  text: `Hello ${name || 'there'},\n\nA new class code has just been made for ${school} on the Manage your school page.\n\n` +
+    `Your new class code is: ${code}\n\n` +
+    `Your old code, ${oldCode}, has stopped working, and every device that used it is now locked. ` +
+    `To unlock a device again, go to lamhasuas.ie/unlock and type the new code in once. ` +
+    `It works on up to ${limit} devices until ${nice(expires)}.\n\n` +
+    `Your manager key has not changed.\n\n` +
+    `If you didn't ask for a new code, please reply to this email straight away.` + SIGN });
