@@ -22,7 +22,7 @@ export const trialMail = (name, code, limit, expires, open, newsLink) => ({
     `It unlocks every game in every subject on up to ${limit} devices until ${nice(expires)}.\n\n` +
     `To use it, go to lamhasuas.ie/unlock on each computer, tablet or whiteboard and type the code in once.\n\n` +
     (open ? `If you'd like to keep every game after your trial, you can buy a Teacher or Classroom plan at lamhasuas.ie/schools.`
-          : `Teacher and Classroom plans are coming soon. If you'd like more time with your class, just reply to this email.`) +
+          : `Teacher, Classroom and School plans are coming soon. If you'd like more time with your class, just reply to this email.`) +
     (newsLink ? `\n\nYou asked us to send you news about Lámha Suas, such as when the paid plans open. Please confirm by opening this link:\n${newsLink}\n\nIf you didn't ask for this, ignore it and we won't send you anything else.` : '') + SIGN });
 
 export const reminderMail = (name, code, expires, p) => ({
@@ -35,7 +35,7 @@ export const reminderMail = (name, code, expires, p) => ({
         `- Classroom plan, €${p.cp}: up to ${p.cl} devices, a full class set\n\n` +
         `Both run until 31 August. You can buy either at lamhasuas.ie/schools and your new code appears straight away.\n\n` +
         `If you have any questions, just reply to this email.`
-      : `Teacher and Classroom plans are coming soon. If you'd like more time with your class, or want to hear when the plans are ready, just reply to this email.`) + SIGN });
+      : `Teacher, Classroom and School plans are coming soon. If you'd like more time with your class, or want to hear when the plans are ready, just reply to this email.`) + SIGN });
 
 export const purchaseMail = (name, planName, code, limit, expires, managerKey) => ({
   subject: `Your Lámha Suas ${planName} class code`,
