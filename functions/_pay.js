@@ -1,5 +1,6 @@
 import { newCode, newManagerKey, managerHash, today, json } from './_auth.js';
 import { sendMail, purchaseMail } from './_mail.js';
+import { SCHOOLS } from './_schools.js';
 
 // Plans bought by card: Teacher (3 devices) and Classroom (a full class set).
 // With STRIPE_SECRET set, payments go through Stripe Checkout. Without it, the test site uses a
@@ -30,6 +31,16 @@ export async function stripe(env, path, params, method = 'POST') {
 }
 
 // Make the code for a paid order once, whoever asks first (the thanks page or Stripe's webhook).
+// A roll number (given, or typed into the School box) becomes the school's official name.
+export function schoolOf(rollIn, schoolIn) {
+  const norm = v => String(v || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+  let roll = norm(rollIn), school = clean(schoolIn, 80);
+  if (!SCHOOLS[roll] && /^\d{5}[A-Z]$/.test(norm(school)) && SCHOOLS[norm(school)]) roll = norm(school);
+  if (!SCHOOLS[roll]) return { roll: '', school };
+  if (!school || norm(school) === roll) school = SCHOOLS[roll][0];
+  return { roll, school };
+}
+
 export async function fulfil(env, sid, info) {
   const done = await env.LS_KV.get('order:' + sid, 'json');
   if (done) {
@@ -38,11 +49,11 @@ export async function fulfil(env, sid, info) {
     const pl = rec ? planOf(rec.plan) : 'teacher';
     return { code: done.code, managerKey: k || '', expires: rec ? rec.expires : '', limit: rec ? rec.limit : 0, plan: pl, planName: PLANS[pl].name, emailed: !!(rec && rec.emailed), again: true };
   }
-  const name = clean(info.name, 60), school = clean(info.school, 80);
+  const name = clean(info.name, 60), { roll, school } = schoolOf(info.roll, info.school);
   const plan = planOf(info.plan);
   const code = await newCode(env, school || name || 'Teacher');
   const mkey = newManagerKey();
-  const rec = { code, school: school || PLANS[plan].name, teacher: name, roll: '', email: clean(info.email, 120), plan,
+  const rec = { code, school: school || PLANS[plan].name, teacher: name, roll, email: clean(info.email, 120), plan,
     limit: LIMIT(env, plan), devices: 0, active: true, expires: teacherExpiry(), created: today(),
     note: `Bought online${info.amount ? ' · €' + (info.amount / 100).toFixed(2) : ''}${info.demo ? ' · TEST payment' : ''}`,
     order: sid, lang: 'en', mgrHash: await managerHash(env, mkey) };

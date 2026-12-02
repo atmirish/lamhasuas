@@ -24,7 +24,7 @@ export async function onRequestPost({ request, env }) {
   const s = ev.data && ev.data.object;
   if (ev.type === 'checkout.session.completed' && s && s.payment_status === 'paid' && PLANS[(s.metadata || {}).plan]) {
     const m = s.metadata || {}, email = (s.customer_details && s.customer_details.email) || s.customer_email || '';
-    await fulfil(env, s.id, { plan: m.plan, name: m.name, school: m.school, email, amount: s.amount_total });
+    await fulfil(env, s.id, { plan: m.plan, name: m.name, school: m.school, roll: m.roll, email, amount: s.amount_total });
   }
   return json({ ok: true });
 }
