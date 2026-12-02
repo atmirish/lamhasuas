@@ -159,9 +159,9 @@ var NEWS=[];
 function loadNews(){
   api('/api/admin/news').then(function(j){
     if(!j.ok){$('#nrows').innerHTML='<tr><td colspan="4">Couldn\'t load the news list.</td></tr>';return}
-    NEWS=j.list;
-    $('#mNews').textContent=j.list.length+' confirmed'+(j.pending?', '+j.pending+' still to confirm':'')+'. Teachers who ticked the news box on the trial form and confirmed from the email.';
-    $('#nrows').innerHTML=j.list.length?j.list.map(function(r){return '<tr><td>'+esc(r.email)+'</td><td>'+esc(r.name||'')+'</td><td>'+esc(r.school||'')+(r.roll?'<br><small>Roll '+esc(r.roll)+'</small>':'')+'</td><td>'+esc(r.confirmed||'')+'</td></tr>'}).join(''):'<tr><td colspan="4">No one yet.</td></tr>';
+    NEWS=j.list.filter(function(r){return !r.pending});
+    $('#mNews').textContent=NEWS.length+' confirmed'+(j.pending?', '+j.pending+' waiting for the teacher to open the confirm link in their email':'')+'. Only confirmed teachers are copied, and only they may be sent news.';
+    $('#nrows').innerHTML=j.list.length?j.list.map(function(r){return '<tr><td>'+esc(r.email)+'</td><td>'+esc(r.name||'')+'</td><td>'+esc(r.school||'')+(r.roll?'<br><small>Roll '+esc(r.roll)+'</small>':'')+'</td><td>'+(r.pending?'<small class="vno">Waiting for confirmation (asked '+esc(r.asked||'')+')</small>':esc(r.confirmed||''))+'</td></tr>'}).join(''):'<tr><td colspan="4">No one yet.</td></tr>';
   });
 }
 document.getElementById('copyNews').addEventListener('click',function(){var t=NEWS.map(function(r){return r.email}).join(', ');var b=this;

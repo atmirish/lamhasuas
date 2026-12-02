@@ -1,6 +1,6 @@
 import { isAdmin, json } from '../../_auth.js';
 
-// Admin: the confirmed news list (teachers who ticked the box and confirmed by email), newest first.
+// Admin: the news list, newest first. Confirmed teachers, plus those who ticked the box but haven't opened the confirm link yet (pending: never emailed news).
 export async function onRequestGet({ request, env }) {
   if (!(await isAdmin(env, request))) return json({ ok: false, reason: 'signin' }, 401);
   if (!env.LS_KV) return json({ ok: false }, 503);
@@ -8,12 +8,14 @@ export async function onRequestGet({ request, env }) {
   do {
     const r = await env.LS_KV.list({ prefix: 'news', cursor, limit: 1000 });
     for (const k of r.keys) {
-      if (k.name.startsWith('newsp:')) { pending++; continue; }
-      if (!k.name.startsWith('news:')) continue;
-      const v = await env.LS_KV.get(k.name, 'json'); if (v) out.push(v);
+      const isP = k.name.startsWith('newsp:');
+      if (!isP && !k.name.startsWith('news:')) continue;
+      const v = await env.LS_KV.get(k.name, 'json'); if (!v) continue;
+      if (isP) { pending++; v.pending = true; }
+      out.push(v);
     }
     cursor = r.list_complete ? null : r.cursor;
   } while (cursor);
-  out.sort((a, b) => (b.confirmed || '').localeCompare(a.confirmed || ''));
+  out.sort((a, b) => (b.confirmed || b.asked || '').localeCompare(a.confirmed || a.asked || ''));
   return json({ ok: true, list: out, pending });
 }
