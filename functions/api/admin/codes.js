@@ -1,6 +1,6 @@
 import { isAdmin, json, norm, nextAugust31, today, countDevices, newCode, newManagerKey, managerHash, deleteDevices } from '../../_auth.js';
 // GET: list every school code.  POST {action:'create'|'update', ...}: add or change one.
-// never send the manager key's hash to the page
+// never send the manager key's hash to the page (the key itself, mgrKey, is shown to the admin only)
 const safe = r => { const o = { ...r, hasManagerKey: !!r.mgrHash }; delete o.mgrHash; return o; };
 
 export async function onRequest({ request, env }) {
@@ -27,7 +27,7 @@ export async function onRequest({ request, env }) {
     const mkey = newManagerKey();
     const rec = { code, school, roll: clean(b.roll, 12).toUpperCase(), email: clean(b.email, 120), plan: clean(b.plan, 20) || 'school',
       limit: Math.max(0, Math.min(5000, parseInt(b.limit, 10) || 0)), devices: 0, active: true,
-      expires: /^\d{4}-\d{2}-\d{2}$/.test(b.expires || '') ? b.expires : nextAugust31(), created: today(), note: clean(b.note, 200), lang: b.lang === 'ga' ? 'ga' : 'en', mgrHash: await managerHash(env, mkey) };
+      expires: /^\d{4}-\d{2}-\d{2}$/.test(b.expires || '') ? b.expires : nextAugust31(), created: today(), note: clean(b.note, 200), lang: b.lang === 'ga' ? 'ga' : 'en', mgrHash: await managerHash(env, mkey), mgrKey: mkey };
     await env.LS_KV.put('code:' + code, JSON.stringify(rec));
     return json({ ok: true, code: safe(rec), managerKey: mkey });
   }
@@ -41,7 +41,7 @@ export async function onRequest({ request, env }) {
     if ('school' in b && clean(b.school, 80)) rec.school = clean(b.school, 80);
     if (b.resetDevices) { await deleteDevices(env, code); rec.devices = 0; }
     let mkey;
-    if (b.newManagerKey) { mkey = newManagerKey(); rec.mgrHash = await managerHash(env, mkey); }
+    if (b.newManagerKey) { mkey = newManagerKey(); rec.mgrHash = await managerHash(env, mkey); rec.mgrKey = mkey; }
     await env.LS_KV.put('code:' + code, JSON.stringify(rec));
     return json({ ok: true, code: safe(rec), managerKey: mkey });
   }

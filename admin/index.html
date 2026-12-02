@@ -30,6 +30,8 @@ table{width:100%;border-collapse:collapse;font-size:15px}
 th,td{text-align:left;padding:9px 8px;border-bottom:2px solid #e6ece9;vertical-align:top}
 th{font-size:13px;text-transform:none;opacity:.75}
 td.code{font-family:var(--display);font-size:18px;white-space:nowrap}
+td.code .mk{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;color:#5a4a7a;user-select:all}
+td.code .mk.none{font-family:inherit;white-space:normal;color:#8a7a6a;user-select:auto}
 .pill{display:inline-block;border:2px solid var(--ink);border-radius:999px;padding:1px 9px;font-size:13px;font-weight:700}
 .on{background:#bfe8c4}.off{background:#f6c9c0}.exp{background:#f9eeda}.full{background:#fde2a7}
 .acts{display:flex;gap:6px;flex-wrap:wrap}
@@ -105,7 +107,7 @@ textarea{width:100%;box-sizing:border-box;min-height:170px;font:15px/1.45 var(--
         <div class="top-row"><h2 style="margin:0">All schools</h2><button class="btn small" id="reload" type="button">Refresh</button></div>
         <p class="msg" id="mList" role="status"></p>
         <div class="tscroll"><table>
-          <thead><tr><th>Code</th><th>School</th><th>Plan</th><th>Devices</th><th>Works until</th><th>Status</th><th>Actions</th></tr></thead>
+          <thead><tr><th>Code and manager key</th><th>School</th><th>Plan</th><th>Devices</th><th>Works until</th><th>Status</th><th>Actions</th></tr></thead>
           <tbody id="rows"><tr><td colspan="7">Loading…</td></tr></tbody>
         </table></div>
       </section>
@@ -151,7 +153,7 @@ function load(){
     if(!j.codes.length){$('#rows').innerHTML='<tr><td colspan="7">No schools yet. Add one above.</td></tr>';return}
     TRIALS={};j.codes.forEach(function(r){if(r.plan==='trial'&&r.roll){var x=TRIALS[r.roll]||(TRIALS[r.roll]={n:0,nv:0});x.n++;if(!r.verified)x.nv++;}});
     $('#rows').innerHTML=j.codes.map(function(r){
-      return '<tr><td class="code">'+esc(r.code)+'</td><td><b>'+esc(r.school)+'</b>'+(r.teacher?'<br><small>Teacher: '+esc(r.teacher)+'</small>':'')+(r.roll?'<br><small>Roll '+esc(r.roll)+'</small>':'')+(r.order?'<br><small>'+esc(r.note||'Bought online')+'</small>':'')+(r.plan==='trial'?'<br><small class="'+(r.verified?'vok':'vno')+'">'+(r.verified?'✓ Email verified':'Email not verified')+'</small>':'')+(r.plan==='trial'&&TRIALS[r.roll]&&TRIALS[r.roll].n>1?'<br><small class="vmany">'+TRIALS[r.roll].n+' trials at this school'+(TRIALS[r.roll].nv?' ('+TRIALS[r.roll].nv+' not verified)':'')+'</small>':'')+(r.email?'<br><small>'+esc(r.email)+'</small>':'')+'</td>'+
+      return '<tr><td class="code">'+esc(r.code)+(r.mgrKey?'<br><small class="mk" title="Manager key">🗝️ '+esc(r.mgrKey)+'</small>':r.hasManagerKey?'<br><small class="mk none">🗝️ Key not saved: make a new one to see it</small>':'')+'</td><td><b>'+esc(r.school)+'</b>'+(r.teacher?'<br><small>Teacher: '+esc(r.teacher)+'</small>':'')+(r.roll?'<br><small>Roll '+esc(r.roll)+'</small>':'')+(r.order?'<br><small>'+esc(r.note||'Bought online')+'</small>':'')+(r.plan==='trial'?'<br><small class="'+(r.verified?'vok':'vno')+'">'+(r.verified?'✓ Email verified':'Email not verified')+'</small>':'')+(r.plan==='trial'&&TRIALS[r.roll]&&TRIALS[r.roll].n>1?'<br><small class="vmany">'+TRIALS[r.roll].n+' trials at this school'+(TRIALS[r.roll].nv?' ('+TRIALS[r.roll].nv+' not verified)':'')+'</small>':'')+(r.email?'<br><small>'+esc(r.email)+'</small>':'')+'</td>'+
         '<td>'+esc(PLAN[r.plan]||r.plan)+'</td><td>'+(r.devices||0)+(r.limit?' of '+r.limit:'')+(r.lastUsed?'<br><small>last '+esc(r.lastUsed)+'</small>':'')+'</td>'+
         '<td>'+esc(r.expires||'')+'</td><td>'+status(r,j.today)+(r.hasManagerKey?'':'<br><small>No manager key</small>')+(r.replaced?'<br><small>Replaced '+esc(r.replaced)+' on '+esc(r.changed||'')+'</small>':'')+'</td>'+
         '<td><div class="acts"><button class="btn small" data-a="toggle" data-c="'+esc(r.code)+'" data-on="'+(r.active!==false)+'">'+(r.active===false?'Switch on':'Switch off')+'</button>'+

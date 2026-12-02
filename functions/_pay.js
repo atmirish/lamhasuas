@@ -56,7 +56,7 @@ export async function fulfil(env, sid, info) {
   const rec = { code, school: school || PLANS[plan].name, teacher: name, roll, email: clean(info.email, 120), plan,
     limit: LIMIT(env, plan), devices: 0, active: true, expires: teacherExpiry(), created: today(),
     note: `Bought online${info.amount ? ' · €' + (info.amount / 100).toFixed(2) : ''}${info.demo ? ' · TEST payment' : ''}`,
-    order: sid, lang: 'en', mgrHash: await managerHash(env, mkey) };
+    order: sid, lang: 'en', mgrHash: await managerHash(env, mkey), mgrKey: mkey };
   await env.LS_KV.put('code:' + code, JSON.stringify(rec));
   await env.LS_KV.put('order:' + sid, JSON.stringify({ code, created: today() }));
   await env.LS_KV.put('ordkey:' + sid, mkey, { expirationTtl: 7 * 24 * 3600 });   // the thanks page can show it again for a week
