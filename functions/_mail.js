@@ -16,22 +16,26 @@ export const addDays = (n, d = new Date()) => new Date((typeof d === 'string' ? 
 
 const SIGN = '\n\nLámha Suas\nhello@lamhasuas.ie';
 
-export const trialMail = (name, code, limit, expires) => ({
+export const trialMail = (name, code, limit, expires, open, newsLink) => ({
   subject: 'Your Lámha Suas free trial code',
   text: `Hello ${name},\n\nThanks for trying Lámha Suas with your class.\n\nYour class code is: ${code}\n\n` +
     `It unlocks every game in every subject on up to ${limit} devices until ${nice(expires)}.\n\n` +
     `To use it, go to lamhasuas.ie/unlock on each computer, tablet or whiteboard and type the code in once.\n\n` +
-    `If you'd like to keep every game after your trial, you can buy a Teacher or Classroom plan at lamhasuas.ie/schools.` + SIGN });
+    (open ? `If you'd like to keep every game after your trial, you can buy a Teacher or Classroom plan at lamhasuas.ie/schools.`
+          : `Teacher and Classroom plans are coming soon. If you'd like more time with your class, just reply to this email.`) +
+    (newsLink ? `\n\nYou asked us to send you news about Lámha Suas, such as when the paid plans open. Please confirm by opening this link:\n${newsLink}\n\nIf you didn't ask for this, ignore it and we won't send you anything else.` : '') + SIGN });
 
 export const reminderMail = (name, code, expires, p) => ({
   subject: 'Your Lámha Suas free trial ends in a week',
   text: `Hello ${name},\n\nJust a reminder that your free trial of Lámha Suas ends on ${nice(expires)}.\n\n` +
     `Until then, your class code ${code} keeps every game open. After that, the free games stay open, and the rest lock again.\n\n` +
-    `To keep every game for the rest of the school year:\n` +
-    `- Teacher plan, €${p.tp}: up to ${p.tl} devices, such as your whiteboard and laptop\n` +
-    `- Classroom plan, €${p.cp}: up to ${p.cl} devices, a full class set\n\n` +
-    `Both run until 31 August. You can buy either at lamhasuas.ie/schools and your new code appears straight away.\n\n` +
-    `If you have any questions, just reply to this email.` + SIGN });
+    (p.open
+      ? `To keep every game for the rest of the school year:\n` +
+        `- Teacher plan, €${p.tp}: up to ${p.tl} devices, such as your whiteboard and laptop\n` +
+        `- Classroom plan, €${p.cp}: up to ${p.cl} devices, a full class set\n\n` +
+        `Both run until 31 August. You can buy either at lamhasuas.ie/schools and your new code appears straight away.\n\n` +
+        `If you have any questions, just reply to this email.`
+      : `Teacher and Classroom plans are coming soon. If you'd like more time with your class, or want to hear when the plans are ready, just reply to this email.`) + SIGN });
 
 export const purchaseMail = (name, planName, code, limit, expires, managerKey) => ({
   subject: `Your Lámha Suas ${planName} class code`,

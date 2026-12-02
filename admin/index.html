@@ -111,6 +111,14 @@ textarea{width:100%;box-sizing:border-box;min-height:170px;font:15px/1.45 var(--
           <tbody id="rows"><tr><td colspan="7">Loading…</td></tr></tbody>
         </table></div>
       </section>
+      <section class="card">
+        <div class="top-row"><h2 style="margin:0">News list</h2><button class="btn small" id="copyNews" type="button">Copy email addresses</button></div>
+        <p class="msg" id="mNews" role="status">Teachers who ticked the news box on the trial form and confirmed from the email.</p>
+        <div class="tscroll"><table>
+          <thead><tr><th>Email</th><th>Name</th><th>School</th><th>Confirmed</th></tr></thead>
+          <tbody id="nrows"><tr><td colspan="4">Loading…</td></tr></tbody>
+        </table></div>
+      </section>
     </div>
   </main>
 </div>
@@ -146,7 +154,19 @@ function status(r,today){
   if(r.limit&&r.devices>=r.limit)return '<span class="pill full">Full</span>';
   return '<span class="pill on">Active</span>';
 }
+var NEWS=[];
+function loadNews(){
+  api('/api/admin/news').then(function(j){
+    if(!j.ok){$('#nrows').innerHTML='<tr><td colspan="4">Couldn\'t load the news list.</td></tr>';return}
+    NEWS=j.list;
+    $('#mNews').textContent=j.list.length+' confirmed'+(j.pending?', '+j.pending+' still to confirm':'')+'. Teachers who ticked the news box on the trial form and confirmed from the email.';
+    $('#nrows').innerHTML=j.list.length?j.list.map(function(r){return '<tr><td>'+esc(r.email)+'</td><td>'+esc(r.name||'')+'</td><td>'+esc(r.school||'')+(r.roll?'<br><small>Roll '+esc(r.roll)+'</small>':'')+'</td><td>'+esc(r.confirmed||'')+'</td></tr>'}).join(''):'<tr><td colspan="4">No one yet.</td></tr>';
+  });
+}
+document.getElementById('copyNews').addEventListener('click',function(){var t=NEWS.map(function(r){return r.email}).join(', ');var b=this;
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){b.textContent='Copied '+NEWS.length;setTimeout(function(){b.textContent='Copy email addresses'},2000)}).catch(function(){prompt('Email addresses:',t)});});
 function load(){
+  loadNews();
   $('#mList').textContent='';
   api('/api/admin/codes').then(function(j){
     if(!j.ok){$('#mList').className='msg no';$('#mList').textContent=j.reason==='signin'?'Sign in again.':"Couldn't load the codes.";return}
@@ -187,6 +207,7 @@ $('#fNew').onsubmit=function(e){e.preventDefault();$('#mNew').className='msg';$(
   })};
 start();
 })();
+
 </script>
 <div id="lsTestBan" style="position:fixed;left:0;bottom:0;z-index:99999;background:#c0392b;color:#fff;font:700 13px/1 system-ui,sans-serif;padding:7px 12px;border-top-right-radius:10px;pointer-events:none">TEST SITE</div>
 </body>

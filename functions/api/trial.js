@@ -1,5 +1,6 @@
 import { newCode, newManagerKey, managerHash, today, json, sig } from '../_auth.js';
-import { clean, okEmail } from '../_pay.js';
+import { clean, okEmail, plansOpen } from '../_pay.js';
+import { newsLinks, newsKey } from '../_news.js';
 import { SCHOOLS } from '../_schools.js';
 import { sendMail, trialMail, nice, addDays } from '../_mail.js';
 import { queueReminder } from '../_remind.js';
@@ -58,7 +59,16 @@ export async function onRequestPost({ request, env }) {
 
   await env.LS_KV.put(madeKey, String(made + 1), { expirationTtl: 2 * 86400 });
   await queueReminder(env, code, expires);
-  const m = trialMail(name, code, rec.limit, expires);
+  // news: only if the teacher ticked the box, and only once they confirm from the email (double opt-in)
+  let newsLink = '';
+  if (b.news === true) {
+    const k = await newsKey(env, email);
+    if (!(await env.LS_KV.get('news:' + k))) {
+      await env.LS_KV.put('newsp:' + k, JSON.stringify({ email, name, school: known[0], roll, asked: today() }), { expirationTtl: 30 * 86400 });
+      newsLink = (await newsLinks(env, new URL(request.url).origin, email)).confirm;
+    }
+  }
+  const m = trialMail(name, code, rec.limit, expires, plansOpen(env), newsLink);
   const emailed = await sendMail(env, email, m.subject, m.text);
   return json({ ok: true, code, school: known[0], verified, expires, expiresText: nice(expires), limit: rec.limit, emailed });
 }

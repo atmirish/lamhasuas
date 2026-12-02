@@ -9,6 +9,8 @@ export const PLANS = {
   teacher:   { name: 'Teacher plan',   label: 'Teacher plan (3 devices, to 31 August)',     price: env => Math.max(100, parseInt(env.TEACHER_PRICE_CENTS, 10) || 2900),   limit: env => Math.max(1, parseInt(env.TEACHER_DEVICES, 10) || 3),    priceId: env => env.STRIPE_PRICE_ID },
   classroom: { name: 'Classroom plan', label: 'Classroom plan (30 devices, to 31 August)',  price: env => Math.max(100, parseInt(env.CLASSROOM_PRICE_CENTS, 10) || 4900), limit: env => Math.max(1, parseInt(env.CLASSROOM_DEVICES, 10) || 30), priceId: env => env.STRIPE_PRICE_ID_CLASSROOM },
 };
+// Teacher and Classroom plans can be bought only when PLANS_OPEN is 1 (until then they show as coming soon)
+export const plansOpen = env => env.PLANS_OPEN === '1';
 export const planOf = p => (PLANS[p] ? p : 'teacher');
 export const PRICE = (env, p = 'teacher') => PLANS[planOf(p)].price(env);
 export const LIMIT = (env, p = 'teacher') => PLANS[planOf(p)].limit(env);

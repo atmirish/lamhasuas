@@ -1,8 +1,9 @@
-import { PLANS, planOf, PRICE, demoAllowed, clean, okEmail, stripe, json, schoolOf } from '../_pay.js';
+import { PLANS, planOf, PRICE, demoAllowed, clean, okEmail, stripe, json, schoolOf, plansOpen } from '../_pay.js';
 
 // POST {plan: 'teacher'|'classroom', name, roll, school, email} → {ok, url}: where to send the teacher to pay.
 export async function onRequestPost({ request, env }) {
   if (!env.LS_KV) return json({ ok: false, reason: 'not_ready' }, 500);
+  if (!plansOpen(env)) return json({ ok: false, reason: 'Teacher and Classroom plans are coming soon. Teachers can start a free 30-day trial now.' }, 503);
   let b = {};
   try { b = await request.json(); } catch (e) {}
   const plan = planOf(b.plan);

@@ -1,5 +1,5 @@
 import { today } from './_auth.js';
-import { PRICE, LIMIT } from './_pay.js';
+import { PRICE, LIMIT, plansOpen } from './_pay.js';
 import { sendMail, reminderMail, addDays } from './_mail.js';
 
 // "Your trial ends in a week" emails.
@@ -24,7 +24,7 @@ export async function runReminders(env, upTo = today(), record = true) {
   const last = (await env.LS_KV.get('remind:last')) || addDays(-1, upTo);
   let day = last >= upTo ? upTo : addDays(1, last);
   if (day < addDays(-14, upTo)) day = addDays(-14, upTo);
-  const p = { tp: fmt(PRICE(env, 'teacher')), tl: LIMIT(env, 'teacher'), cp: fmt(PRICE(env, 'classroom')), cl: LIMIT(env, 'classroom') };
+  const p = { open: plansOpen(env), tp: fmt(PRICE(env, 'teacher')), tl: LIMIT(env, 'teacher'), cp: fmt(PRICE(env, 'classroom')), cl: LIMIT(env, 'classroom') };
   let sent = 0, skipped = 0;
   for (; day <= upTo; day = addDays(1, day)) {
     const list = (await env.LS_KV.get('remindday:' + day, 'json')) || [];
