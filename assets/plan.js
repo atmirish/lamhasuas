@@ -131,7 +131,7 @@
         key.dataset.st = st;
         key.innerHTML = '<span aria-hidden="true">' + (LS.unlocked ? '🔓' : '🔒') + '</span>' + (LS.unlocked && LS.school ? '<span class="lskt"></span>' : '');
         var kt = key.querySelector('.lskt'); if (kt) kt.textContent = LS.school;
-        var lbl = LS.unlocked ? ('Unlocked' + (LS.school ? ' for ' + LS.school : '') + '. Press to lock this device') : 'Unlock with a class code';
+        var lbl = LS.unlocked ? ('Unlocked' + (LS.school ? ' for ' + LS.school : '')) : 'Unlock with a class code';
         key.setAttribute('aria-label', lbl); key.title = lbl;
       }
     }
