@@ -1,5 +1,5 @@
-import { isAdmin, json, norm, nextAugust31, today, countDevices, newCode, newManagerKey, managerHash, deleteDevices } from '../../_auth.js';
-// GET: list every school code.  POST {action:'create'|'update', ...}: add or change one.
+import { isAdmin, json, norm, nextAugust31, today, countDevices, newCode, newManagerKey, managerHash, deleteDevices, sig } from '../../_auth.js';
+// GET: list every school code.  POST {action:'create'|'update'|'delete', ...}: add, change or delete one.
 // never send the manager key's hash to the page (the key itself, mgrKey, is shown to the admin only)
 const safe = r => { const o = { ...r, hasManagerKey: !!r.mgrHash }; delete o.mgrHash; return o; };
 
@@ -44,6 +44,24 @@ export async function onRequest({ request, env }) {
     if (b.newManagerKey) { mkey = newManagerKey(); rec.mgrHash = await managerHash(env, mkey); rec.mgrKey = mkey; }
     await env.LS_KV.put('code:' + code, JSON.stringify(rec));
     return json({ ok: true, code: safe(rec), managerKey: mkey });
+  }
+  if (b.action === 'delete') {
+    // free trials only: removes the code, its devices and its place in the school's trial count,
+    // and lets that email address start a new trial. The news list (their own consent) is left alone.
+    const code = norm(b.code), rec = await env.LS_KV.get('code:' + code, 'json');
+    if (!rec) return json({ ok: false, reason: 'No such code' }, 404);
+    if (rec.plan !== 'trial') return json({ ok: false, reason: 'Only free trials can be deleted. Switch other codes off instead.' }, 400);
+    await deleteDevices(env, code);
+    await env.LS_KV.delete('code:' + code);
+    if (rec.email) {
+      const mk = 'trialmail:' + (await sig(env, 'mail:' + rec.email)).slice(0, 24), m = await env.LS_KV.get(mk, 'json');
+      if (!m || m.code === code) await env.LS_KV.delete(mk);
+    }
+    if (rec.roll) {
+      const rk = 'trialroll:' + rec.roll, r = await env.LS_KV.get(rk, 'json');
+      if (r) { const codes = (r.codes || []).filter(c => c !== code); if (codes.length) await env.LS_KV.put(rk, JSON.stringify({ ...r, codes })); else await env.LS_KV.delete(rk); }
+    }
+    return json({ ok: true, deleted: code });
   }
   return json({ ok: false, reason: 'Unknown action' }, 400);
 }

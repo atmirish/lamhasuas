@@ -31,6 +31,7 @@ th,td{text-align:left;padding:9px 8px;border-bottom:2px solid #e6ece9;vertical-a
 th{font-size:13px;text-transform:none;opacity:.75}
 td.code{font-family:var(--display);font-size:18px;white-space:nowrap}
 td.code .mk{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;color:#5a4a7a;user-select:all}
+button.del{color:#9b2c2c;border-color:#9b2c2c}
 td.code .mk.none{font-family:inherit;white-space:normal;color:#8a7a6a;user-select:auto}
 .pill{display:inline-block;border:2px solid var(--ink);border-radius:999px;padding:1px 9px;font-size:13px;font-weight:700}
 .on{background:#bfe8c4}.off{background:#f6c9c0}.exp{background:#f9eeda}.full{background:#fde2a7}
@@ -180,7 +181,8 @@ function load(){
         '<button class="btn small" data-a="limit" data-c="'+esc(r.code)+'" data-l="'+(r.limit||0)+'">Change limit</button>'+
         '<button class="btn small" data-a="reset" data-c="'+esc(r.code)+'">Reset devices</button>'+
         '<button class="btn small" data-a="mkey" data-c="'+esc(r.code)+'" data-s="'+esc(r.school)+'" data-e="'+esc(r.expires||'')+'">New manager key</button>'+
-        '<button class="btn small" data-a="email" data-c="'+esc(r.code)+'" data-s="'+esc(r.school)+'" data-e="'+esc(r.expires||'')+'">Email text</button></div></td></tr>';
+        '<button class="btn small" data-a="email" data-c="'+esc(r.code)+'" data-s="'+esc(r.school)+'" data-e="'+esc(r.expires||'')+'">Email text</button>'+
+        (r.plan==='trial'?'<button class="btn small del" data-a="del" data-c="'+esc(r.code)+'" data-t="'+esc(r.teacher||'')+'">Delete trial</button>':'')+'</div></td></tr>';
     }).join('');
   });
 }
@@ -191,6 +193,8 @@ $('#rows').onclick=function(e){
   else if(b.dataset.a==='limit'){var v=prompt('New device limit for '+c+' (0 means no limit):',b.dataset.l);if(v===null)return;body.limit=v}
   else if(b.dataset.a==='reset'){if(!confirm('Reset '+c+'? Every device using it is locked and the count goes back to 0. Teachers can then unlock with the same code again.'))return;body.resetDevices=true}
   else if(b.dataset.a==='email'){showEmail(c,b.dataset.s,b.dataset.e);return}
+  else if(b.dataset.a==='del'){if(!confirm('Delete the free trial '+c+(b.dataset.t?' for '+b.dataset.t:'')+'? This cannot be undone. Every device using it is locked, and that email address can start a new trial.'))return;
+    api('/api/admin/codes',{method:'POST',body:JSON.stringify({action:'delete',code:c})}).then(function(j){$('#mList').className='msg '+(j.ok?'ok':'no');$('#mList').textContent=j.ok?'Deleted '+c+'.':(j.reason||"Couldn't delete it.");load()});return}
   else if(b.dataset.a==='mkey'){if(!confirm('Make a new manager key for '+c+'? The old key stops working.'))return;body.newManagerKey=true;api('/api/admin/codes',{method:'POST',body:JSON.stringify(body)}).then(function(j){if(j.ok)showEmail(j.code.code,j.code.school,j.code.expires,j.managerKey);load()});return}
   api('/api/admin/codes',{method:'POST',body:JSON.stringify(body)}).then(load);
 };
