@@ -1084,20 +1084,20 @@ function playNumerals(){
   runQuiz('numerals',N,(i,next)=>{ $('#vis').innerHTML='';
     if(lv==='junior'){ const n=rnd(1,12); $('#q').innerHTML=`<span class="rn big">${toRoman(n)}</span>`; say('How many is this? Count the I\'s, and remember V is 5 and X is 10.');
       return choices($('#opts'),uniqOpts(n,()=>{ const x=n+pick([-2,-1,1,2]); return x>=1&&x<=12?x:null; },4,v=>String(v)),n,ok=>{ if(!ok) say(`<b>${toRoman(n)}</b> = ${n}`); next(ok); }); }
-    if(lv==='senior'){ const n=rnd(1,50), rev=i%2===1;
+    if(lv==='senior'||i<3){ const n=rnd(1,50), rev=i%2===1;   // Senior warms up with three numbers up to L (50)
       if(rev){ $('#q').innerHTML=`Write <b>${n}</b> in Roman numerals`; say('Remember: a small letter before a big one means take away.');
         return choices($('#opts'),uniqOpts(n,()=>{ const x=n+pick([-10,-2,-1,1,2,10]); return x>=1&&x<=60?x:null; },4,v=>`<span class="rn">${toRoman(v)}</span>`),n,ok=>{ if(!ok) say(`${n} = <b>${toRoman(n)}</b>`); next(ok); },true); }
       $('#q').innerHTML=`<span class="rn big">${toRoman(n)}</span>`; say('What number is this?');
       return choices($('#opts'),uniqOpts(n,()=>{ const x=n+pick([-10,-2,-1,1,2,10]); return x>=1&&x<=60?x:null; },4,v=>String(v)),n,ok=>{ if(!ok) say(`<b>${toRoman(n)}</b> = ${n}`); next(ok); },true); }
     const k=i%3;
     if(k===0){ const y=pick(NUMYEARS); $('#q').innerHTML=`<span class="rn big">${toRoman(y[0])}</span>`; say(`${y[1]}. Which year is this?`);
-      return choices($('#opts'),uniqOpts(y[0],()=>{ const x=y[0]+pick([-100,-10,-1,1,10,100]); return x; },4,v=>String(v)),y[0],ok=>{ if(!ok) say(`<b>${toRoman(y[0])}</b> = ${y[0]}`); next(ok); },true); }
-    if(k===1){ const a=rnd(5,60), b=rnd(2,40), op=Math.random()<.6?'+':'−', n=op==='+'?a+b:Math.max(a,b)-Math.min(a,b), A=op==='+'?a:Math.max(a,b), B=op==='+'?b:Math.min(a,b);
+      return choices($('#opts'),uniqOpts(y[0],()=>{ const x=y[0]+pick([-100,-10,10,100]); return x; },4,v=>String(v)),y[0],ok=>{ if(!ok) say(`<b>${toRoman(y[0])}</b> = ${y[0]}`); next(ok); },true); }
+    if(k===1){ const a=rnd(5,30), b=rnd(2,20), op=Math.random()<.6?'+':'−', n=op==='+'?a+b:Math.max(a,b)-Math.min(a,b), A=op==='+'?a:Math.max(a,b), B=op==='+'?b:Math.min(a,b);
       if(n<1) return next(true);
       $('#q').innerHTML=`<span class="rn">${toRoman(A)}</span> ${op} <span class="rn">${toRoman(B)}</span> = ?`; say('Work it out like a Roman! Change the letters to numbers, then back again.');
-      return choices($('#opts'),uniqOpts(n,()=>{ const x=n+pick([-10,-5,-1,1,5,10]); return x>=1?x:null; },4,v=>`<span class="rn">${toRoman(v)}</span>`),n,ok=>{ if(!ok) say(`${toRoman(A)} ${op} ${toRoman(B)} = <b>${toRoman(n)}</b> (${A} ${op} ${B} = ${n})`); next(ok); },true); }
-    const n=rnd(51,1999); $('#q').innerHTML=`<span class="rn big">${toRoman(n)}</span>`; say('Break it into parts: thousands, hundreds, tens and ones.');
-    choices($('#opts'),uniqOpts(n,()=>{ const x=n+pick([-100,-50,-10,-1,1,10,50,100]); return x>=1?x:null; },4,v=>String(v)),n,ok=>{ if(!ok) say(`<b>${toRoman(n)}</b> = ${n}`); next(ok); },true);
+      return choices($('#opts'),uniqOpts(n,()=>{ const x=n+pick([-10,-5,5,10]); return x>=1?x:null; },4,v=>`<span class="rn">${toRoman(v)}</span>`),n,ok=>{ if(!ok) say(`${toRoman(A)} ${op} ${toRoman(B)} = <b>${toRoman(n)}</b> (${A} ${op} ${B} = ${n})`); next(ok); },true); }
+    const n=pick([rnd(51,200),rnd(100,600),rnd(10,100)*10]); $('#q').innerHTML=`<span class="rn big">${toRoman(n)}</span>`; say('Break it into parts: hundreds, tens and ones.');
+    choices($('#opts'),uniqOpts(n,()=>{ const x=n+pick([-100,-50,-10,10,50,100]); return x>=1?x:null; },4,v=>String(v)),n,ok=>{ if(!ok) say(`<b>${toRoman(n)}</b> = ${n}`); next(ok); },true);
   });
 }
 
