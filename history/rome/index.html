@@ -1086,7 +1086,7 @@ function playNumerals(){
   runQuiz('numerals',N,(i,next)=>{ $('#vis').innerHTML='';
     if(lv==='junior'){ const n=rnd(1,12); $('#q').innerHTML=`<span class="rn big">${toRoman(n)}</span>`; say('How many is this? Count the I\'s, and remember V is 5 and X is 10.');
       return choices($('#opts'),uniqOpts(n,()=>{ const x=n+pick([-2,-1,1,2]); return x>=1&&x<=12?x:null; },4,v=>String(v)),n,ok=>{ if(!ok) say(`<b>${toRoman(n)}</b> = ${n}`); next(ok); }); }
-    if(lv==='senior'){ const n=rnd(1,50), rev=i%2===1;
+    if(lv==='senior'||i<3){ const n=rnd(1,50), rev=i%2===1;   // Senior warms up with three numbers up to L (50)
       if(rev){ $('#q').innerHTML=`Write <b>${n}</b> in Roman numerals`; say('Remember: a small letter before a big one means take away.');
         return choices($('#opts'),uniqOpts(n,()=>{ const x=n+pick([-10,-2,-1,1,2,10]); return x>=1&&x<=60?x:null; },4,v=>`<span class="rn">${toRoman(v)}</span>`),n,ok=>{ if(!ok) say(`${n} = <b>${toRoman(n)}</b>`); next(ok); },true); }
       $('#q').innerHTML=`<span class="rn big">${toRoman(n)}</span>`; say('What number is this?');
