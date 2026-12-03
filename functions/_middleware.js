@@ -9,7 +9,7 @@ const LOCKED = [];
 export async function onRequest(ctx) {
   const url = new URL(ctx.request.url);
   // once a day, the first API call sends any "trial ends in a week" emails (after the reply, so nobody waits)
-  if (url.pathname.startsWith('/api/')) ctx.waitUntil(remindIfDue(ctx.env).catch(() => {}));
+  if (url.pathname.startsWith('/api/')) ctx.waitUntil(remindIfDue(ctx.env, url.origin).catch(() => {}));
   const hit = LOCKED.find(l => l.re.test(url.pathname));
   if (!hit) return ctx.next();
   if (await checkToken(ctx.env, cookie(ctx.request, 'ls_access'))) {

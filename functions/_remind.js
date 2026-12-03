@@ -1,6 +1,6 @@
 import { today } from './_auth.js';
 import { PRICE, LIMIT, plansOpen } from './_pay.js';
-import { sendMail, reminderMail, addDays } from './_mail.js';
+import { send, reminderMail, addDays } from './_mail.js';
 
 // "Your trial ends in a week" emails.
 // When a trial is made, its code goes on the list for the day 7 days before it ends (key remindday:<date>).
@@ -20,7 +20,7 @@ export async function queueReminder(env, code, expires) {
 
 // Send reminders for every day after the last run, up to `upTo` (normally today).
 // With record:false (used by the test check) the last-run date is left alone.
-export async function runReminders(env, upTo = today(), record = true) {
+export async function runReminders(env, upTo = today(), record = true, origin) {
   const last = (await env.LS_KV.get('remind:last')) || addDays(-1, upTo);
   let day = last >= upTo ? upTo : addDays(1, last);
   if (day < addDays(-14, upTo)) day = addDays(-14, upTo);
@@ -32,8 +32,8 @@ export async function runReminders(env, upTo = today(), record = true) {
       const rec = await env.LS_KV.get('code:' + code, 'json');
       // skip codes that were replaced, switched off, already reminded, or are no longer a trial
       if (!rec || rec.plan !== 'trial' || rec.active === false || rec.reminded || !rec.email) { skipped++; continue; }
-      const m = reminderMail(rec.teacher || 'there', code, rec.expires, p);
-      if (await sendMail(env, rec.email, m.subject, m.text)) {
+      const m = reminderMail(rec.teacher || 'there', code, rec.expires, p, origin);
+      if (await send(env, rec.email, m)) {
         rec.reminded = today();
         await env.LS_KV.put('code:' + code, JSON.stringify(rec));
         sent++;
@@ -45,11 +45,11 @@ export async function runReminders(env, upTo = today(), record = true) {
 }
 
 // Called on API visits: runs at most once a day.
-export async function remindIfDue(env) {
+export async function remindIfDue(env, origin) {
   if (!env.LS_KV || !env.RESEND_API_KEY) return;
   const t = today();
   if ((await env.LS_KV.get('remind:last')) === t) return;
   if (await env.LS_KV.get('remind:lock')) return;
   await env.LS_KV.put('remind:lock', '1', { expirationTtl: 300 });   // stops two visits running it together
-  try { await runReminders(env, t); } finally { await env.LS_KV.delete('remind:lock'); }
+  try { await runReminders(env, t, true, origin); } finally { await env.LS_KV.delete('remind:lock'); }
 }

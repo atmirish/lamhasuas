@@ -2,7 +2,7 @@ import { newCode, newManagerKey, managerHash, today, json, sig } from '../_auth.
 import { clean, okEmail, plansOpen } from '../_pay.js';
 import { newsLinks, newsKey } from '../_news.js';
 import { SCHOOLS } from '../_schools.js';
-import { sendMail, trialMail, nice, addDays } from '../_mail.js';
+import { send, trialMail, nice, addDays } from '../_mail.js';
 import { queueReminder } from '../_remind.js';
 
 // Free trial for teachers: POST {name, school, roll, email, teacher:true} → {ok, code, expires, limit}
@@ -68,7 +68,7 @@ export async function onRequestPost({ request, env }) {
       newsLink = (await newsLinks(env, new URL(request.url).origin, email)).confirm;
     }
   }
-  const m = trialMail(name, code, rec.limit, expires, plansOpen(env), newsLink);
-  const emailed = await sendMail(env, email, m.subject, m.text);
+  const m = trialMail(name, code, rec.limit, expires, plansOpen(env), newsLink, new URL(request.url).origin);
+  const emailed = await send(env, email, m);
   return json({ ok: true, code, school: known[0], verified, expires, expiresText: nice(expires), limit: rec.limit, emailed });
 }

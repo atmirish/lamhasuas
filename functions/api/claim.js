@@ -9,7 +9,7 @@ export async function onRequestGet({ request, env }) {
     const d = await env.LS_KV.get('demo:' + sid, 'json');
     const done = await env.LS_KV.get('order:' + sid);
     if (!done && !(d && d.paid)) return json({ ok: false, reason: 'unpaid' }, 402);
-    const r = await fulfil(env, sid, { ...(d || {}), demo: true });
+    const r = await fulfil(env, sid, { ...(d || {}), demo: true, origin: new URL(request.url).origin });
     return json({ ok: true, ...r, email: d ? d.email : '', test: true });
   }
   if (!/^cs_[A-Za-z0-9_]{10,200}$/.test(sid) || !env.STRIPE_SECRET) return json({ ok: false, reason: 'none' }, 404);
@@ -17,6 +17,6 @@ export async function onRequestGet({ request, env }) {
   if (!s || s.id !== sid) return json({ ok: false, reason: 'none' }, 404);
   if (s.payment_status !== 'paid') return json({ ok: false, reason: 'unpaid' }, 402);
   const m = s.metadata || {}, email = (s.customer_details && s.customer_details.email) || s.customer_email || '';
-  const r = await fulfil(env, sid, { plan: m.plan, name: m.name, school: m.school, roll: m.roll, email, amount: s.amount_total });
+  const r = await fulfil(env, sid, { plan: m.plan, name: m.name, school: m.school, roll: m.roll, email, amount: s.amount_total, origin: new URL(request.url).origin });
   return json({ ok: true, ...r, email });
 }

@@ -1,5 +1,5 @@
 import { queueReminder } from '../_remind.js';
-import { sendMail, newCodeMail } from '../_mail.js';
+import { send, newCodeMail } from '../_mail.js';
 import { norm, findCode, usable, json, countDevices, managerHash, same, newCode, deleteDevices, today } from '../_auth.js';
 
 // Manage my school: the principal sends the class code and the school manager key.
@@ -35,8 +35,8 @@ export async function onRequestPost({ request, env }) {
     await env.LS_KV.delete('code:' + code);
     if (r2.plan === 'trial' && !r2.reminded && r2.expires) await queueReminder(env, c2, r2.expires);   // keep the reminder
     // email the new code to the person the code belongs to, so it isn't lost
-    const m = newCodeMail(r2.teacher, r2.school, c2, code, r2.limit, r2.expires);
-    const emailed = r2.email && r2.expires ? await sendMail(env, r2.email, m.subject, m.text) : false;
+    const m = newCodeMail(r2.teacher, r2.school, c2, code, r2.limit, r2.expires, new URL(request.url).origin);
+    const emailed = r2.email && r2.expires ? await send(env, r2.email, m) : false;
     return json({ ...(await info(r2, c2)), done: 'newcode', old: code, emailed });
   }
   return json(await info(rec, code));

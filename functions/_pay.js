@@ -1,5 +1,5 @@
 import { newCode, newManagerKey, managerHash, today, json } from './_auth.js';
-import { sendMail, purchaseMail } from './_mail.js';
+import { send, purchaseMail } from './_mail.js';
 import { SCHOOLS } from './_schools.js';
 
 // Plans bought by card: Teacher (3 devices) and Classroom (a full class set).
@@ -63,8 +63,8 @@ export async function fulfil(env, sid, info) {
   await env.LS_KV.put('order:' + sid, JSON.stringify({ code, created: today() }));
   await env.LS_KV.put('ordkey:' + sid, mkey, { expirationTtl: 7 * 24 * 3600 });   // the thanks page can show it again for a week
   // email the code and manager key to the receipt address (once: a repeat visit returns early above)
-  const m = purchaseMail(name, PLANS[plan].name, code, rec.limit, rec.expires, mkey);
-  const emailed = await sendMail(env, rec.email, m.subject, m.text);
+  const m = purchaseMail(name, PLANS[plan].name, code, rec.limit, rec.expires, mkey, info.origin);
+  const emailed = await send(env, rec.email, m);
   if (emailed) { rec.emailed = today(); await env.LS_KV.put('code:' + code, JSON.stringify(rec)); }
   return { code, managerKey: mkey, expires: rec.expires, limit: rec.limit, plan, planName: PLANS[plan].name, emailed };
 }

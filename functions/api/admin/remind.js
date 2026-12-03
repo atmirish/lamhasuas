@@ -5,5 +5,5 @@ import { runReminders } from '../../_remind.js';
 export async function onRequestPost({ request, env }) {
   if (!(await isAdmin(env, request))) return json({ ok: false }, 401);
   if (!env.LS_KV) return json({ ok: false, reason: 'unavailable' }, 503);
-  return json({ ok: true, ...(await runReminders(env)) });
+  return json({ ok: true, ...(await runReminders(env, undefined, true, new URL(request.url).origin)) });
 }
