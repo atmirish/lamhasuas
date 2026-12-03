@@ -1,3 +1,4 @@
+import { queueReminder } from '../../_remind.js';
 import { isAdmin, json, norm, nextAugust31, today, countDevices, newCode, newManagerKey, managerHash, deleteDevices, sig } from '../../_auth.js';
 // GET: list every school code.  POST {action:'create'|'update'|'delete', ...}: add, change or delete one.
 // never send the manager key's hash to the page (the key itself, mgrKey, is shown to the admin only)
@@ -37,7 +38,11 @@ export async function onRequest({ request, env }) {
     if ('active' in b) rec.active = !!b.active;
     if ('lang' in b) rec.lang = b.lang === 'ga' ? 'ga' : 'en';
     if ('limit' in b) rec.limit = Math.max(0, Math.min(5000, parseInt(b.limit, 10) || 0));
-    if ('expires' in b && /^\d{4}-\d{2}-\d{2}$/.test(b.expires)) rec.expires = b.expires;
+    if ('expires' in b && /^\d{4}-\d{2}-\d{2}$/.test(b.expires) && b.expires !== rec.expires) {
+      rec.expires = b.expires;
+      // a trial with a new end date gets a fresh "ends in a week" reminder
+      if (rec.plan === 'trial') { delete rec.reminded; await queueReminder(env, code, rec.expires); }
+    }
     if ('school' in b && clean(b.school, 80)) rec.school = clean(b.school, 80);
     if (b.resetDevices) { await deleteDevices(env, code); rec.devices = 0; }
     let mkey;

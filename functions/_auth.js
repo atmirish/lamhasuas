@@ -71,10 +71,11 @@ export async function checkToken(env, tok) {
   const p = String(tok || '').split('.');
   if (p.length !== 5 || p[0] !== 'v2') return null;
   const [, exp, code, dev, s] = p;
-  if (+exp < Date.now() / 1000) return null;
   if (!same(await sig(env, ['v2', exp, code, dev].join('.')), s)) return null;
   const rec = await findCode(env, code);
   if (usable(rec) !== 'ok') return null;
+  // the cookie runs out with the code's end date; if the admin has since moved that date later, the device keeps working
+  if (+exp < Date.now() / 1000 && !(rec.expires && Date.parse(rec.expires + 'T23:59:59Z') / 1000 > +exp)) return null;
   if (env && env.LS_KV && !rec.env && !(await env.LS_KV.get(`dev:${code}:${dev}`))) return null;   // device was locked or reset
   return rec;
 }
