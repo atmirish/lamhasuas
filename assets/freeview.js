@@ -14,6 +14,9 @@
     var fl = document.getElementById('freelist');
     if (fl) fl.innerHTML = CAT.apps.map(function(a){ var t = titles(a.path);
       return '<div><b>' + a.icon + ' ' + esc(a.name) + '</b>' + (t.length ? esc(t.join(', ')) : '<i>None just now</i>') + '</div>'; }).join('');
+    // school plans page: total number of free games
+    var total = 0; CAT.apps.forEach(function(a){ total += (free[a.path] || []).length; });
+    Array.prototype.forEach.call(document.querySelectorAll('.fcount'), function(e){ e.textContent = total; });
     // home page: "N free games · 🔒 M more"
     Array.prototype.forEach.call(document.querySelectorAll('.planline[data-paths]'), function(p){
       var n = +p.dataset.n, f = 0; p.dataset.paths.split(',').forEach(function(x){ f += (free[x] || []).length; });

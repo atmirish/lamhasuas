@@ -185,7 +185,7 @@ function loadFree(){api('/api/admin/free').then(function(j){if(!j.ok){$('#freeAp
 document.getElementById('freeApps').addEventListener('change',function(e){var t=e.target;if(!t.dataset||!t.dataset.p)return;var l=FREE[t.dataset.p]=FREE[t.dataset.p]||[];
   var i=l.indexOf(t.dataset.k);if(t.checked&&i<0)l.push(t.dataset.k);if(!t.checked&&i>=0)l.splice(i,1);$('#mFree').className='msg';$('#mFree').textContent='Not saved yet. Press Save free games.';drawFree()});
 document.getElementById('freeSave').addEventListener('click',function(){api('/api/admin/free',{method:'POST',body:JSON.stringify({free:FREE})}).then(function(j){$('#mFree').className='msg '+(j.ok?'ok':'no');$('#mFree').textContent=j.ok?'Saved. The site shows the new free games within about a minute.':"Couldn't save.";if(j.ok){FREE=j.free;drawFree()}})});
-document.getElementById('freeReset').addEventListener('click',function(){if(!confirm('Go back to the usual two free games in each app?'))return;api('/api/admin/free',{method:'POST',body:JSON.stringify({reset:true})}).then(function(j){$('#mFree').className='msg '+(j.ok?'ok':'no');$('#mFree').textContent=j.ok?'Back to the usual free games.':"Couldn't change it.";if(j.ok){FREE=j.free;drawFree()}})});
+document.getElementById('freeReset').addEventListener('click',function(){if(!confirm('Go back to the usual free games (two in each app)?'))return;api('/api/admin/free',{method:'POST',body:JSON.stringify({reset:true})}).then(function(j){$('#mFree').className='msg '+(j.ok?'ok':'no');$('#mFree').textContent=j.ok?'Back to the usual free games.':"Couldn't change it.";if(j.ok){FREE=j.free;drawFree()}})});
 function load(){
   loadFree();
   loadNews();
