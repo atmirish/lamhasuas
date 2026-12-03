@@ -42,7 +42,9 @@ td.code .mk.none{font-family:inherit;white-space:normal;color:#8a7a6a;user-selec
 textarea{width:100%;box-sizing:border-box;min-height:170px;font:15px/1.45 var(--body,system-ui);padding:10px;border:2px solid var(--ink);border-radius:10px}
 .top-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .vok{color:#1e7b34;font-weight:700}.vmany{display:inline-block;margin-top:2px;background:#e8f0ff;border-radius:6px;padding:1px 6px;font-weight:700}.vno{color:#9a6700;font-weight:700}
-</style>
+.freeapp{border-top:2px solid #e3e8ee;padding:12px 0 6px}.freeapp h3{margin:0 0 8px;font-size:18px}.freeapp h3 small{font-weight:400;color:#5b6b7b;font-size:14px;margin-left:6px}
+.fchips{display:flex;flex-wrap:wrap;gap:8px}.fchip{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--ink,#16324f);border-radius:999px;padding:5px 12px 5px 8px;background:#fff;cursor:pointer;font-size:15px}
+.fchip input{width:18px;height:18px;margin:0;accent-color:#1e7b34}.fchip.on{background:#bfe8c4}.fchip.def{box-shadow:inset 0 -3px 0 #ffc933}</style>
 </head>
 <body>
 <div class="wrap">
@@ -120,6 +122,12 @@ textarea{width:100%;box-sizing:border-box;min-height:170px;font:15px/1.45 var(--
           <tbody id="nrows"><tr><td colspan="4">Loading…</td></tr></tbody>
         </table></div>
       </section>
+      <section class="card" id="freecard">
+        <div class="top-row"><h2 style="margin:0">Free games</h2>
+          <div><button class="btn small" id="freeReset" type="button">Back to the usual free games</button> <button class="btn" id="freeSave" type="button">Save free games</button></div></div>
+        <p class="msg" id="mFree" role="status">Tick the games anyone can play without a class code. Every other game opens in Learn mode only. Changes show on the site within about a minute.</p>
+        <div id="freeApps">Loading…</div>
+      </section>
     </div>
   </main>
 </div>
@@ -166,7 +174,20 @@ function loadNews(){
 }
 document.getElementById('copyNews').addEventListener('click',function(){var t=NEWS.map(function(r){return r.email}).join(', ');var b=this;
   (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){b.textContent='Copied '+NEWS.length;setTimeout(function(){b.textContent='Copy email addresses'},2000)}).catch(function(){prompt('Email addresses:',t)});});
+var FREE={},FAPPS=[],FDEF={};
+function drawFree(){
+  $('#freeApps').innerHTML=FAPPS.map(function(a){var on=FREE[a.path]||[];
+    return '<div class="freeapp"><h3>'+a.icon+' '+esc(a.name)+'<small>'+on.length+' free of '+a.games.length+'</small></h3><div class="fchips">'+
+      a.games.map(function(g){var c=on.indexOf(g[0])>=0,d=(FDEF[a.path]||[]).indexOf(g[0])>=0;
+        return '<label class="fchip'+(c?' on':'')+(d?' def':'')+'" title="'+(d?'Free by default':'')+'"><input type="checkbox" data-p="'+esc(a.path)+'" data-k="'+esc(g[0])+'"'+(c?' checked':'')+'> '+esc(g[1])+'</label>'}).join('')+'</div></div>'}).join('');
+}
+function loadFree(){api('/api/admin/free').then(function(j){if(!j.ok){$('#freeApps').textContent="Couldn't load the free games.";return}FREE=j.free;FAPPS=j.apps;FDEF=j.def;drawFree()})}
+document.getElementById('freeApps').addEventListener('change',function(e){var t=e.target;if(!t.dataset||!t.dataset.p)return;var l=FREE[t.dataset.p]=FREE[t.dataset.p]||[];
+  var i=l.indexOf(t.dataset.k);if(t.checked&&i<0)l.push(t.dataset.k);if(!t.checked&&i>=0)l.splice(i,1);$('#mFree').className='msg';$('#mFree').textContent='Not saved yet. Press Save free games.';drawFree()});
+document.getElementById('freeSave').addEventListener('click',function(){api('/api/admin/free',{method:'POST',body:JSON.stringify({free:FREE})}).then(function(j){$('#mFree').className='msg '+(j.ok?'ok':'no');$('#mFree').textContent=j.ok?'Saved. The site shows the new free games within about a minute.':"Couldn't save.";if(j.ok){FREE=j.free;drawFree()}})});
+document.getElementById('freeReset').addEventListener('click',function(){if(!confirm('Go back to the usual two free games in each app?'))return;api('/api/admin/free',{method:'POST',body:JSON.stringify({reset:true})}).then(function(j){$('#mFree').className='msg '+(j.ok?'ok':'no');$('#mFree').textContent=j.ok?'Back to the usual free games.':"Couldn't change it.";if(j.ok){FREE=j.free;drawFree()}})});
 function load(){
+  loadFree();
   loadNews();
   $('#mList').textContent='';
   api('/api/admin/codes').then(function(j){

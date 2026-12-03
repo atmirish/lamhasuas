@@ -1,5 +1,5 @@
 /* Lámha Suas: free games and the school plan.
-   Two games in each app are free. Every other game opens in Learn as a preview;
+   Some games in each app are free (two by default; set on the admin page). Every other game opens in Learn as a preview;
    Play needs a class code. Cloudflare checks the class code (/api/status). */
 (function(){
   var FREE = {
@@ -19,7 +19,8 @@
   var LS = window.LSPLAN = { free: free, unlocked: false, cur: null };
   var ready = fetch('/api/status', { cache: 'no-store', credentials: 'same-origin' })
     .then(function(r){ return r.ok ? r.json() : { unlocked: false }; })
-    .then(function(j){ LS.unlocked = !!j.unlocked; LS.school = j.school || ''; if (window.LSLANG) LSLANG.school(j.unlocked ? j.lang : null); decorate(); })
+    .then(function(j){ if (j.free && Array.isArray(j.free[path])) { free = j.free[path]; LS.free = free; }  // free games set on the admin page
+      LS.unlocked = !!j.unlocked; LS.school = j.school || ''; if (window.LSLANG) LSLANG.school(j.unlocked ? j.lang : null); decorate(); })
     .catch(function(){ LS.unlocked = false; });
 
   function locked(key){ return !LS.unlocked && free.indexOf(key) < 0 && key !== 'passport'; }
@@ -61,7 +62,7 @@
       '<h2>Play is for schools</h2>' +
       '<p>You can explore <b>'+title(key)+'</b> in Learn. To play it, ask your teacher to unlock the games for your class.</p>' +
       '<div class="lsrow"><button class="btn primary" id="lsLearn">📖 Keep learning</button></div>' +
-      '<p style="margin:12px 0 2px;font-size:15px">These games are free to play:</p><div class="lsrow">'+others+'</div>' +
+      (others ? '<p style="margin:12px 0 2px;font-size:15px">These games are free to play:</p><div class="lsrow">'+others+'</div>' : '') +
       '<details class="lsteach"><summary>🍎 Teachers: unlock with a class code</summary>' +
       '<form id="lsForm" autocomplete="off"><label for="lsCode" style="position:absolute;left:-9999px">Class code</label>' +
       '<input id="lsCode" placeholder="ABCD-1234" maxlength="12" autocapitalize="characters" spellcheck="false" required>' +
