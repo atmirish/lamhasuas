@@ -23,5 +23,5 @@ export async function onRequestGet({ request, env }) {
     await env.LS_KV.delete('newsp:' + k);
   }
   const off = (await newsLinks(env, u.origin, email)).off;
-  return page('Thanks, you’re on the list', `<p>We’ll email you now and then with news, such as when the Teacher and Classroom plans open. You can stop at any time: <a href="${off}">take me off the list</a>.</p>`);
+  return page('Thanks, you’re on the list', `<p>We’ll email you now and then with news, such as when the paid plans open. You can stop at any time: <a href="${off}">take me off the list</a>.</p>`);
 }
