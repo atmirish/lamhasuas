@@ -50,6 +50,22 @@ export async function onRequest({ request, env }) {
     await env.LS_KV.put('code:' + code, JSON.stringify(rec));
     return json({ ok: true, code: safe(rec), managerKey: mkey });
   }
+  if (b.action === 'wipe') {
+    // TEST SITE ONLY: clear every school, device, trial and order record. Keeps TEST-8472 (switched back on),
+    // the news list, the free-games choice and the admin sign-in. Refused on the live site.
+    const host = new URL(request.url).hostname;
+    if (!host.endsWith('.lamhasuas.pages.dev')) return json({ ok: false, reason: 'Only on the test site' }, 403);
+    const keep = k => /^(news|config:|admin:|remind:)/.test(k) || k === 'code:TEST-8472';
+    let cursor, n = 0;
+    do {
+      const l = await env.LS_KV.list({ cursor });
+      for (const k of l.keys) if (!keep(k.name)) { await env.LS_KV.delete(k.name); if (k.name.startsWith('code:')) n++; }
+      cursor = l.list_complete ? null : l.cursor;
+    } while (cursor);
+    const t = await env.LS_KV.get('code:TEST-8472', 'json');
+    if (t) { t.active = true; t.devices = 0; if (t.expires && t.expires < today()) t.expires = nextAugust31(); await env.LS_KV.put('code:TEST-8472', JSON.stringify(t)); }
+    return json({ ok: true, removed: n });
+  }
   if (b.action === 'delete') {
     // free trials only: removes the code, its devices and its place in the school's trial count,
     // and lets that email address start a new trial. The news list (their own consent) is left alone.

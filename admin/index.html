@@ -107,7 +107,7 @@ textarea{width:100%;box-sizing:border-box;min-height:170px;font:15px/1.45 var(--
       </section>
 
       <section class="card">
-        <div class="top-row"><h2 style="margin:0">All schools</h2><button class="btn small" id="reload" type="button">Refresh</button></div>
+        <div class="top-row"><h2 style="margin:0">All schools</h2><span><button class="btn small" id="reload" type="button">Refresh</button> <button class="btn small del" id="wipe" type="button" hidden>Clear all schools</button></span></div>
         <p class="msg" id="mList" role="status"></p>
         <div class="tscroll"><table>
           <thead><tr><th>Code and manager key</th><th>School</th><th>Plan</th><th>Devices</th><th>Works until</th><th>Status</th><th>Actions</th></tr></thead>
@@ -236,6 +236,9 @@ function load(){
   });
 }
 $('#reload').onclick=load;
+if(/\.lamhasuas\.pages\.dev$/.test(location.hostname)){var W=$('#wipe');W.hidden=false;W.onclick=function(){
+  if(!confirm('Clear every school, trial and device from the TEST site?\n\nTEST-8472 stays (switched back on). The news list and free-games choice stay. This cannot be undone.'))return;
+  W.disabled=true;api('/api/admin/codes',{method:'POST',body:JSON.stringify({action:'wipe'})}).then(function(j){W.disabled=false;$('#mList').className='msg '+(j.ok?'ok':'no');$('#mList').textContent=j.ok?'Cleared '+j.removed+' school'+(j.removed===1?'':'s')+'. TEST-8472 is on again.':(j.reason||"Couldn't clear them.");load()})}}
 $('#rows').onclick=function(e){
   var b=e.target.closest('button[data-a]');if(!b)return;var c=b.dataset.c,body={action:'update',code:c};
   if(b.dataset.a==='toggle'){var on=b.dataset.on==='true';if(on&&!confirm('Switch off '+c+'? Every device using it will be locked again.'))return;body.active=!on}
