@@ -212,6 +212,10 @@ section{padding:0 0 84px}
 .closing .ctas{grid-template-columns:repeat(5,minmax(0,1fr))!important;max-width:1200px}
 @media (max-width:820px){.closing .ctas{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 @media (max-width:560px){.hero .ctas{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+/* closing row: six subjects (Science added) */
+.closing .ctas{grid-template-columns:repeat(6,minmax(0,1fr))!important;max-width:1200px}
+@media (max-width:1100px){.closing .ctas{grid-template-columns:repeat(3,minmax(0,1fr))!important;max-width:760px}}
+@media (max-width:600px){.closing .ctas{grid-template-columns:repeat(2,minmax(0,1fr))!important}.closing .ctas .big{font-size:20px;padding-left:8px;padding-right:8px}}
 
 .hhead{display:flex;align-items:flex-end;gap:14px;margin-bottom:6px}.hhead h1{margin:0 0 10px}.hhead .kid{width:132px;height:auto;flex:none}.kid-arm{transform-box:view-box;transform-origin:72px 140px;animation:kidwave 2.2s ease-in-out .3s 1}@keyframes kidwave{0%,100%{transform:rotate(0)}20%,50%{transform:rotate(-10deg)}35%,65%{transform:rotate(6deg)}}@media (max-width:560px){.hhead{gap:8px}.hhead .kid{width:70px}.hhead h1{font-size:clamp(40px,12vw,56px)}}@media (prefers-reduced-motion:reduce){.kid-arm{animation:none}}
 
