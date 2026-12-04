@@ -115,7 +115,7 @@ textarea{width:100%;box-sizing:border-box;min-height:170px;font:15px/1.45 var(--
         </table></div>
       </section>
       <section class="card">
-        <div class="top-row"><h2 style="margin:0">News list</h2><button class="btn small" id="copyNews" type="button">Copy email addresses</button></div>
+        <div class="top-row"><h2 style="margin:0">News list</h2><span><button class="btn small" id="copyNews" type="button">Copy email addresses</button> <button class="btn small del" id="clearNews" type="button" hidden>Clear news list</button></span></div>
         <p class="msg" id="mNews" role="status">Teachers who ticked the news box on the trial form and confirmed from the email.</p>
         <div class="tscroll"><table>
           <thead><tr><th>Email</th><th>Name</th><th>School</th><th>Confirmed</th></tr></thead>
@@ -188,6 +188,9 @@ function loadNews(){
     $('#nrows').innerHTML=j.list.length?j.list.map(function(r){return '<tr><td>'+esc(r.email)+'</td><td>'+esc(r.name||'')+'</td><td>'+esc(r.school||'')+(r.roll?'<br><small>Roll '+esc(r.roll)+'</small>':'')+'</td><td>'+(r.pending?'<small class="vno">Waiting for confirmation (asked '+esc(r.asked||'')+')</small>':esc(r.confirmed||''))+'</td></tr>'}).join(''):'<tr><td colspan="4">No one yet.</td></tr>';
   });
 }
+if(/\.lamhasuas\.pages\.dev$/.test(location.hostname)){var CN=document.getElementById('clearNews');CN.hidden=false;CN.onclick=function(){
+  if(!confirm('Clear the whole news list on the TEST site, confirmed and waiting?\n\nThis cannot be undone.'))return;
+  CN.disabled=true;api('/api/admin/news',{method:'POST',body:JSON.stringify({action:'clear'})}).then(function(j){CN.disabled=false;$('#mNews').className='msg '+(j.ok?'ok':'no');$('#mNews').textContent=j.ok?'Cleared '+j.removed+' from the news list.':(j.reason||"Couldn't clear it.");if(j.ok){NEWS=[];$('#nrows').innerHTML='<tr><td colspan="4">No one yet.</td></tr>'}})}}
 document.getElementById('copyNews').addEventListener('click',function(){var t=NEWS.map(function(r){return r.email}).join(', ');var b=this;
   (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){b.textContent='Copied '+NEWS.length;setTimeout(function(){b.textContent='Copy email addresses'},2000)}).catch(function(){prompt('Email addresses:',t)});});
 var EXPC='',EXPBASE='';
