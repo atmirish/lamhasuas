@@ -1389,12 +1389,30 @@ const TOOL_Q=[['How long is your book?','length'],['How heavy is a pumpkin?','we
 const fmtN=v=>(+v).toLocaleString('en-IE');
 
 // A ruler with an object lying on it. len and start in mm.
-function rulerSVG(lenMM, startMM=0, maxCM=15, color='#ffc933', em='', showMM=true){
+// Draws the object itself (not a bar) between x=a and x=b, centred on y=50
+function objSVG(em,a,b,color){ const L=b-a, K=INK, st=`stroke="${K}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
+  const dk='rgba(0,0,0,.18)';
+  switch(em){
+    case '✏️': { const t=Math.min(34,L*.22); return `<path d="M${a} 36 H${b-t} L${b} 50 L${b-t} 64 H${a}Z" fill="${color}" ${st}/><path d="M${a} 36 h14 v28 h-14Z" fill="#f29ab0" ${st}/><path d="M${a+14} 36 h8 v28 h-8Z" fill="#b8c4cf" ${st}/><path d="M${b-t} 36 L${b} 50 L${b-t} 64Z" fill="#f3d3a6" ${st}/><path d="M${b-t*.35} 45 L${b} 50 L${b-t*.35} 55Z" fill="${K}"/><path d="M${a+22} 45 H${b-t} M${a+22} 55 H${b-t}" stroke="${dk}" stroke-width="2"/>`; }
+    case '🖍️': { const t=Math.min(26,L*.2); return `<path d="M${a+4} 38 H${b-t} L${b} 46 V54 L${b-t} 62 H${a+4} Q${a} 62 ${a} 58 V42 Q${a} 38 ${a+4} 38Z" fill="${color}" ${st}/><rect x="${a+L*.25}" y="38" width="${L*.4}" height="24" fill="#fff" stroke="${K}" stroke-width="2"/><path d="M${a+L*.3} 50 h${L*.3}" stroke="${color}" stroke-width="4"/>`; }
+    case '📎': return `<path d="M${a+8} 58 V42 a8 8 0 0 1 8 -8 H${b-8} a8 8 0 0 1 0 16 H${a+18} a4 4 0 0 0 0 8 H${b-6}" fill="none" stroke="#7d8d9c" stroke-width="5" stroke-linecap="round"/>`;
+    case '🔑': { const r=Math.min(16,L*.2); return `<circle cx="${a+r}" cy="50" r="${r}" fill="${color}" ${st}/><circle cx="${a+r*.75}" cy="50" r="${r*.35}" fill="#fffdf6" ${st}/><path d="M${a+2*r-2} 45 H${b} V55 H${b-6} V63 H${b-14} V55 H${b-20} V61 H${b-26} V55 H${a+2*r-2}Z" fill="${color}" ${st}/>`; }
+    case '🥄': { const w=Math.min(56,L*.35); return `<path d="M${a} 45 H${b-w} Q${b-w+6} 42 ${b-w+10} 42 L${b-w+10} 58 Q${b-w+6} 58 ${b-w} 55 H${a} Q${a-4} 50 ${a} 45Z" fill="${color}" ${st}/><ellipse cx="${b-w/2+4}" cy="50" rx="${w/2-4}" ry="15" fill="${color}" ${st}/><ellipse cx="${b-w/2+6}" cy="46" rx="${w/4}" ry="5" fill="#fff" opacity=".7"/>`; }
+    case '🪶': return `<path d="M${a+L*.12} 50 C${a+L*.3} 32 ${b-L*.25} 32 ${b} 46 C${b-L*.2} 66 ${a+L*.35} 68 ${a+L*.12} 50Z" fill="${color}" ${st}/><path d="M${a} 54 L${b-4} 46" stroke="${K}" stroke-width="3" stroke-linecap="round"/>${[.3,.45,.6,.75].map(f=>`<path d="M${a+L*f} ${52-f*6} l${L*.07} -14 M${a+L*f} ${52-f*6} l${L*.05} 14" stroke="${dk}" stroke-width="2"/>`).join('')}`;
+    case '🍃': return `<path d="M${a+L*.12} 50 C${a+L*.3} 30 ${b-L*.15} 32 ${b} 50 C${b-L*.15} 68 ${a+L*.3} 70 ${a+L*.12} 50Z" fill="${color}" ${st}/><path d="M${a} 50 H${b-6}" stroke="${K}" stroke-width="2.5" stroke-linecap="round"/>${[.35,.55,.75].map(f=>`<path d="M${a+L*f} 50 l${L*.1} -9 M${a+L*f} 50 l${L*.1} 9" stroke="${K}" stroke-width="1.6" opacity=".55"/>`).join('')}`;
+    case '🧽': return `<rect x="${a}" y="36" width="${L}" height="28" rx="6" fill="${color}" ${st}/><path d="M${a+L*.55} 36 V64" stroke="${K}" stroke-width="3"/><rect x="${a+L*.55}" y="36" width="${L*.45}" height="28" rx="6" fill="#7fb8e6" ${st}/>`;
+    case '🪱': { let d=`M${a+6} 50`; const n=4, seg=(L-12)/n; for(let k=0;k<n;k++) d+=` q${seg/2} ${k%2?12:-12} ${seg} 0`; return `<path d="${d}" fill="none" stroke="${K}" stroke-width="15" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${color}" stroke-width="10" stroke-linecap="round"/><circle cx="${b-8}" cy="47" r="1.8" fill="${K}"/>`; }
+    case '🚗': { const r=Math.min(9,L*.1); return `<path d="M${a} 60 V48 Q${a} 44 ${a+6} 44 L${a+L*.25} 44 L${a+L*.35} 32 H${a+L*.68} L${a+L*.8} 44 H${b-4} Q${b} 44 ${b} 50 V60Z" fill="${color}" ${st}/><path d="M${a+L*.38} 36 H${a+L*.5} V44 H${a+L*.31}Z M${a+L*.54} 36 H${a+L*.65} L${a+L*.73} 44 H${a+L*.54}Z" fill="#cfe8f5" stroke="${K}" stroke-width="2"/><circle cx="${a+L*.24}" cy="62" r="${r}" fill="${K}"/><circle cx="${b-L*.24}" cy="62" r="${r}" fill="${K}"/><circle cx="${a+L*.24}" cy="62" r="${r*.4}" fill="#b8c4cf"/><circle cx="${b-L*.24}" cy="62" r="${r*.4}" fill="#b8c4cf"/>`; }
+    default: return `<rect x="${a}" y="38" width="${L}" height="24" rx="10" fill="${color}" ${st}/>`; } }
+function bigObj(em,a,b,color){ const z=1.7, c=(a+b)/2, h=(b-a)/(2*z);
+  return `<g transform="translate(${c} 50) scale(${z}) translate(${-c} -50)" style="stroke-width:2">${objSVG(em,c-h,c+h,color).replace(/stroke-width="3"/g,'stroke-width="2"')}</g>`; }
+function rulerSVG(lenMM, startMM=0, maxCM=null, color='#ffc933', em='', showMM=true){
+  if(!maxCM) maxCM=Math.min(15,Math.max(6,Math.ceil((startMM+lenMM)/10)+2));
   const px=36, x0=24, W=x0+maxCM*px+46, y=96;
-  let s=`<svg viewBox="0 0 ${W} 150" style="width:100%;max-width:${W}px" role="img" aria-label="A ruler measuring in centimetres">`;
+  let s=`<svg viewBox="0 0 ${W} 150" style="width:100%;max-width:${Math.round(W*1.5)}px" role="img" aria-label="A ruler measuring in centimetres">`;
   const a=x0+startMM/10*px, b=a+lenMM/10*px;
-  s+=`<rect x="${a}" y="40" width="${b-a}" height="30" rx="10" fill="${color}" stroke="${INK}" stroke-width="3"/>`;
-  if(em) s+=`<text x="${(a+b)/2}" y="64" text-anchor="middle" font-size="22">${em}</text>`;
+  s+=`<path d="M${a} 72 V${y}M${b} 72 V${y}" stroke="${INK}" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+  s+=`<ellipse cx="${(a+b)/2}" cy="80" rx="${(b-a)/2}" ry="4" fill="rgba(0,0,0,.08)"/>`+bigObj(em,a,b,color);
   s+=`<path d="M${a} 72 V${y}M${b} 72 V${y}" stroke="${INK}" stroke-width="1.5" stroke-dasharray="3 3"/>`;
   s+=`<rect x="6" y="${y}" width="${W-12}" height="46" rx="6" fill="#fff6d6" stroke="${INK}" stroke-width="3"/>`;
   for(let m=0;m<=maxCM*10;m++){ const X=x0+m/10*px, cm=m%10===0, half=m%5===0;
@@ -1408,9 +1426,9 @@ function rulerSVG(lenMM, startMM=0, maxCM=15, color='#ffc933', em='', showMM=tru
 function scaleSVG(g, max=1000, em=''){
   const cx=130, cy=150, r=92, steps=max<=1000?10:max/100, a0=-120, a1=120, ang=v=>a0+(a1-a0)*v/max;
   const pt=(deg,rr)=>[cx+rr*Math.sin(deg*Math.PI/180), cy-rr*Math.cos(deg*Math.PI/180)];
-  let s=`<svg viewBox="0 0 260 270" style="width:100%;max-width:260px" role="img" aria-label="Kitchen scales">`;
+  let s=`<svg viewBox="0 -14 260 284" style="width:100%;max-width:360px" role="img" aria-label="Kitchen scales">`;
   s+=`<path d="M70 52 H190 L176 70 H84Z" fill="#cfd8e0" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;
-  if(em) s+=`<text x="130" y="46" text-anchor="middle" font-size="40">${em}</text>`;
+  if(em) s+=`<text x="130" y="50" text-anchor="middle" font-size="58">${em}</text>`;
   s+=`<rect x="30" y="70" width="200" height="190" rx="28" fill="#e5604e" stroke="${INK}" stroke-width="3"/>`;
   s+=`<circle cx="${cx}" cy="${cy}" r="${r+8}" fill="#fff" stroke="${INK}" stroke-width="3"/>`;
   const minor=max<=1000?50:max<=2000?100:250, major=max<=1000?100:max<=2000?500:1000;
@@ -1422,6 +1440,12 @@ function scaleSVG(g, max=1000, em=''){
   s+=`<path d="M${cx} ${cy} L${nx} ${ny}" stroke="#e5604e" stroke-width="4" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="7" fill="${INK}"/>`;
   return s+`</svg>`; }
 
+function bigJug(ml,max){ const h=150, lvl=Math.round(ml/max*h);
+  let s=`<svg width="190" height="320" viewBox="0 0 120 200" role="img" aria-label="A measuring jug"><path d="M22 ${188-lvl} H78 V180 Q78 188 70 188 H30 Q22 188 22 180Z" fill="#7cc4ec"/><path d="M22 ${188-lvl} H78" stroke="#1f7fb8" stroke-width="2.5"/>`;
+  s+=`<path d="M20 20 H80 V180 Q80 190 70 190 H30 Q20 190 20 180Z" fill="rgba(255,255,255,.25)" stroke="${INK}" stroke-width="3"/><path d="M80 50 Q100 52 100 80 Q100 110 80 112" fill="none" stroke="${INK}" stroke-width="3"/>`;
+  for(let k=1;k<=20;k++){ const y=188-k*h/20, big=k%2===0; s+=`<path d="M20 ${y} h${big?12:6}" stroke="${INK}" stroke-width="${big?2:1.2}"/>`;
+    if(big) s+=`<text x="35" y="${y+3.5}" font-size="9.5" font-family="Fredoka Variable,sans-serif" font-weight="700" fill="${INK}">${k*max/20}</text>`; }
+  return s+`</svg>`; }
 function learnMeasure(){
   let tab='len';
   shell('Measure length with a ruler, weight with scales and capacity with a jug. Then choose the right unit.',
@@ -1430,12 +1454,12 @@ function learnMeasure(){
   let bar=null;
   $$('#mtab .btn').forEach(b=>b.onclick=()=>{ tab=b.dataset.t; bar&&bar.jump(e=>e[0]===tab); });
   function draw([t,x]){ tab=t; $$('#mtab .btn').forEach(b=>b.classList.toggle('on',b.dataset.t===t)); const V=$('#mvis');
-    if(t==='len'){ V.innerHTML=rulerSVG(x[2]*10,0,15,x[3],x[1])+`<p class="working"><b>${x[0].replace(/^an? /,'The ')}</b> is <b>${x[2]} cm</b> long.<br><small>Start at 0, then read the number at the end. 1 cm = 10 mm.</small></p>`;
+    if(t==='len'){ V.innerHTML=rulerSVG(x[2]*10,0,null,x[3],x[1])+`<p class="working"><b>${x[0].replace(/^an? /,'The ')}</b> is <b>${x[2]} cm</b> long.<br><small>Start at 0, then read the number at the end. 1 cm = 10 mm.</small></p>`;
       say(`Line it up with <b>0</b> on the ruler, then read the number at the other end: <b>${x[2]} cm</b>.`); }
     else if(t==='wt'){ const max=x[2]>1000?3000:1000; V.innerHTML=scaleSVG(x[2],max,x[1])+`<p class="working"><b>${x[0].replace(/^an? /,'The ')}</b> weighs <b>${x[2]>=1000?(x[2]/1000)+' kg':x[2]+' g'}</b>${x[2]>=1000?` (${fmtN(x[2])} g)`:''}.<br><small>1 kg = 1,000 g</small></p>`;
       say(max>1000?'These scales count in kilograms. Each small mark is <b>250 g</b>.':'These scales count in grams. Each small mark is <b>50 g</b>.'); }
-    else if(t==='cap'){ V.innerHTML=`<div style="display:flex;align-items:center;gap:20px"><span style="font-size:64px">${x[1]}</span>${jugSVG(x[2],1000)}</div><p class="working"><b>${x[0].replace(/^an? /,'The ')}</b> holds <b>${x[2]} ml</b>.<br><small>1 litre = 1,000 ml</small></p>`;
-      say('Read the jug at the top of the liquid. Each mark is <b>100 ml</b>.'); }
+    else if(t==='cap'){ V.innerHTML=`<div style="display:flex;align-items:center;gap:20px"><span style="font-size:96px">${x[1]}</span>${bigJug(x[2],1000)}</div><p class="working"><b>${x[0].replace(/^an? /,'The ')}</b> holds <b>${x[2]} ml</b>.<br><small>1 litre = 1,000 ml</small></p>`;
+      say('Read the jug at the top of the liquid. Each numbered mark is <b>100 ml</b>.'); }
     else { const groups={len:[['mm','millimetre','very small things: a coin, an ant'],['cm','centimetre','small things: a pencil, your hand'],['m','metre','bigger things: a door, a room, a pitch'],['km','kilometre','long distances: a walk to town, a road trip']],
         wt:[['g','gram','light things: a pencil, an apple'],['kg','kilogram','heavy things: a bag of potatoes, a dog, you']],
         cap:[['ml','millilitre','small amounts: a spoon of medicine, a cup'],['l','litre','big amounts: a bucket, a bath, a car\'s fuel tank']]}[x];
@@ -1453,24 +1477,24 @@ function playMeasure(){
   const srTypes=shuffle(['rulermm','rulerstart','scale','scale','jug','unit','unit','convert','convert','estimate']);
   function ask(){ markProg(i,'now'); $('#vis').innerHTML=''; const type=jr?jrTypes[i]:srTypes[i];
     if(type==='longer'){ const [A,B]=shuffle(LEN_ITEMS).slice(0,2); if(A[2]===B[2]) return ask(); const big=A[2]>B[2]?A:B;
-      $('#q').textContent='Which is longer?'; $('#vis').innerHTML=`<div style="width:100%;max-width:600px">${rulerSVG(A[2]*10,0,15,A[3],A[1],false)}${rulerSVG(B[2]*10,0,15,B[3],B[1],false)}</div>`; say('Look at where each one ends.');
+      $('#q').textContent='Which is longer?'; $('#vis').innerHTML=`<div style="width:100%;max-width:600px">${rulerSVG(A[2]*10,0,Math.max(A[2],B[2])+2,A[3],A[1],false)}${rulerSVG(B[2]*10,0,Math.max(A[2],B[2])+2,B[3],B[1],false)}</div>`; say('Look at where each one ends.');
       return choices($('#opts'),[A,B].map(x=>({label:`${x[1]} ${x[0]}`,value:x[0]})),big[0],next,true); }
-    if(type==='ruler'){ const x=pick(LEN_ITEMS); $('#q').innerHTML=`How long is ${x[0]}?`; $('#vis').innerHTML=rulerSVG(x[2]*10,0,15,x[3],x[1],false); say('Start at 0 and read the number at the end.');
+    if(type==='ruler'){ const x=pick(LEN_ITEMS); $('#q').innerHTML=`How long is ${x[0]}?`; $('#vis').innerHTML=rulerSVG(x[2]*10,0,null,x[3],x[1],false); say('Start at 0 and read the number at the end.');
       return choices($('#opts'),uniqOpts(x[2],()=>x[2]+pick([-2,-1,1,2]),3,v=>`${v} cm`),x[2],next); }
     if(type==='tool'){ const [q,k]=pick(TOOL_Q); $('#q').textContent=`${q} What would you use?`; say('Length, weight or how much it holds?');
       return choices($('#opts'),TOOLS.map(([e,n,kk])=>({label:`${e} ${n}`,value:kk})),k,next,true); }
-    if(type==='jug' && !jr){ const ml=rnd(1,9)*100+pick([0,0,50]); $('#q').textContent='How much water is in the jug?'; $('#vis').innerHTML=`<div class="jugs">${jugSVG(ml,1000)}</div>`; say('Each mark is <b>100 ml</b>. If the water is between two marks, it is halfway: <b>50 ml</b> more.');
+    if(type==='jug' && !jr){ const ml=rnd(1,9)*100+pick([0,0,50]); $('#q').textContent='How much water is in the jug?'; $('#vis').innerHTML=`<div class="jugs">${bigJug(ml,1000)}</div>`; say('Each numbered mark is <b>100 ml</b>, and the small marks in between are <b>50 ml</b>.');
       return choices($('#opts'),uniqOpts(ml,()=>{const w=ml+pick([-100,100,-50,50,200]); return w>0&&w<=1000?w:undefined;},4,v=>`${v} ml`),ml,next); }
-    if(type==='jug'){ const a=rnd(1,4)*100, b=a+rnd(1,4)*100; const [x,y]=shuffle([a,b]); $('#q').textContent='Which jug holds more water?'; $('#vis').innerHTML=`<div class="jugs">${[x,y].map(v=>jugSVG(v,1000)).join('')}</div>`; say('Look at how high the water comes.');
+    if(type==='jug'){ const a=rnd(1,4)*100, b=a+rnd(1,4)*100; const [x,y]=shuffle([a,b]); $('#q').textContent='Which jug holds more water?'; $('#vis').innerHTML=`<div class="jugs">${[x,y].map(v=>bigJug(v,1000)).join('')}</div>`; say('Look at how high the water comes.');
       return choices($('#opts'),[x,y].map(v=>({label:`${v} ml`,value:v})),b,next,true); }
-    if(type==='rulermm'){ const x=pick(LEN_ITEMS), mm=x[2]*10+pick([5,2,7,3]); $('#q').innerHTML=`How long is ${x[0]}, in millimetres?`; $('#vis').innerHTML=rulerSVG(mm,0,15,x[3],x[1]); say('Count the whole centimetres, then the small millimetre marks. 1 cm = 10 mm.');
+    if(type==='rulermm'){ const x=pick(LEN_ITEMS), mm=x[2]*10+pick([5,2,7,3]); $('#q').innerHTML=`How long is ${x[0]}, in millimetres?`; $('#vis').innerHTML=rulerSVG(mm,0,null,x[3],x[1]); say('Count the whole centimetres, then the small millimetre marks. 1 cm = 10 mm.');
       return choices($('#opts'),uniqOpts(mm,()=>mm+pick([-10,10,-5,5,-1,1]),4,v=>`${v} mm`),mm,next); }
-    if(type==='rulerstart'){ const x=pick(LEN_ITEMS.filter(z=>z[2]<=11)), st=rnd(1,3); $('#q').innerHTML=`${x[0].replace(/^an? /,'This ')} does not start at 0. How long is it?`; $('#vis').innerHTML=rulerSVG(x[2]*10,st*10,15,x[3],x[1],false); say(`It starts at <b>${st}</b>. Take that away from the number at the end.`);
+    if(type==='rulerstart'){ const x=pick(LEN_ITEMS.filter(z=>z[2]<=11)), st=rnd(1,3); $('#q').innerHTML=`${x[0].replace(/^an? /,'This ')} does not start at 0. How long is it?`; $('#vis').innerHTML=rulerSVG(x[2]*10,st*10,null,x[3],x[1],false); say(`It starts at <b>${st}</b>. Take that away from the number at the end.`);
       return choices($('#opts'),uniqOpts(x[2],()=>pick([x[2]+st,x[2]+1,x[2]-1,x[2]+st-1]),4,v=>`${v} cm`),x[2],next); }
     if(type==='scale'){ const big=Math.random()<.5, g=big?rnd(2,11)*250:rnd(1,19)*50, max=big?3000:1000;
       $('#q').innerHTML='What do the scales show?'; $('#vis').innerHTML=scaleSVG(g,max,pick(['🛍️','🥔','🍎','📦'])); say(big?'Each small mark is <b>250 g</b>. 1,000 g = 1 kg.':'Each small mark is <b>50 g</b>.');
-      const f=v=>big?(v%1000===0?`${v/1000} kg`:`${(v/1000).toLocaleString('en-IE')} kg`):`${v} g`;
-      return choices($('#opts'),uniqOpts(g,()=>g+pick(big?[-250,250,500,-500]:[-50,50,100,-100]),4,f),g,next); }
+      const f=v=>big?(v%1000===0?`${v/1000} kg`:`${(v/1000).toLocaleString('en-IE')} kg`):`${fmtN(v)} g`;
+      return choices($('#opts'),uniqOpts(g,()=>{const w=g+pick(big?[-250,250,500,-500]:[-50,50,100,-100]); return w>0&&w<=max?w:undefined;},4,f),g,next); }
     if(type==='unit'){ const [thing,em,u,wr]=pick(UNIT_ITEMS); const opts=shuffle([u,...wr]).slice(0,Math.min(3,1+wr.length)); if(!opts.includes(u)) opts[0]=u;
       $('#q').innerHTML=`${em} Which unit would you use to measure <b>${thing}</b>?`; say('Small things get small units, big things get big units.');
       return choices($('#opts'),shuffle(opts).map(v=>({label:v,value:v})),u,next); }
