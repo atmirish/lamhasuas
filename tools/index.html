@@ -165,7 +165,7 @@ dialog .row{justify-content:flex-start}
         <input class="num" id="gNum" type="number" min="2" max="15" value="4" aria-label="How many">
         <button class="tb" type="button" id="gNames" aria-pressed="true">🦊 Animal names as Gaeilge</button>
       </div>
-      <div class="row"><button class="tb go big" id="gGo" type="button">👥 Make groups</button></div>
+      <div class="row"><button class="tb go big" id="gGo" type="button">👥 Make groups</button><button class="tb" id="gReset" type="button" hidden>↺ Clear groups</button></div>
       <p class="note" id="gNote"></p>
       <div class="grid-g" id="gOut"></div>
     </section>
@@ -222,7 +222,7 @@ let AC=null; function beep(freqs,len=.18,gap=.2){ try{ AC=AC||new (window.AudioC
 // ---------- classes ----------
 function pupils(){ const c=cur(); if(c&&c.pupils.length) return c.pupils; const n=S.count||28; return Array.from({length:n},(_,i)=>String(i+1)); }
 function drawClasses(){ const sel=$('#cls'); sel.innerHTML=(S.classes.length?'':'<option value="">No class yet: numbers 1 to '+(S.count||28)+'</option>')+S.classes.map(c=>`<option value="${c.id}" ${c.id===S.cur?'selected':''}>${esc(c.name)} (${c.pupils.length})</option>`).join(''); $('#editCls').hidden=!S.classes.length; }
-$('#cls').onchange=e=>{ S.cur=e.target.value; save(); away.clear(); resetPick(); };
+$('#cls').onchange=e=>{ S.cur=e.target.value; save(); away.clear(); resetPick(); $('#gReset').click(); };
 let editing=null;
 function openEdit(c){ editing=c; $('#dlgH').textContent=c?'Edit class':'New class'; $('#dName').value=c?c.name:''; $('#dList').value=c?c.pupils.join('\n'):''; $('#dDel').hidden=!c; $('#dlg').showModal(); $('#dName').focus(); }
 $('#editCls').onclick=()=>openEdit(cur()); $('#newCls').onclick=()=>openEdit(null);
@@ -289,7 +289,8 @@ $('#gGo').onclick=()=>{ const kids=shuffle(pupils().filter(n=>!away.has(n))), v=
   const groups=Array.from({length:g},()=>[]); kids.forEach((k,i)=>groups[i%g].push(k));
   const names=shuffle(ANIMALS);
   $('#gOut').innerHTML=groups.map((m,i)=>`<div class="gcard"><h3>${gAnimals?`<span class="e" aria-hidden="true">${names[i][0]}</span><span>${names[i][1]}<br><small>${names[i][2]}</small></span>`:`Grúpa ${i+1}<small> · Group ${i+1}</small>`}</h3><ul>${m.map(n=>`<li>${esc(n)}</li>`).join('')}</ul></div>`).join('');
-  $('#gNote').textContent=`${kids.length} pupils in ${g} groups.`+(away.size?` ${away.size} marked away today.`:''); beep([440,554],.12,.1); };
+  $('#gNote').textContent=`${kids.length} pupils in ${g} groups.`+(away.size?` ${away.size} marked away today.`:''); beep([440,554],.12,.1); $('#gGo').textContent='🔀 Mix them up again'; $('#gReset').hidden=false; };
+$('#gReset').onclick=()=>{ $('#gOut').innerHTML=''; $('#gNote').textContent=''; $('#gGo').textContent='👥 Make groups'; $('#gReset').hidden=true; };
 
 // ---------- noise meter ----------
 let mic=null, raf=0, lvl=0;
