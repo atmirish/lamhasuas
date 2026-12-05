@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://gc.zgo.at; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://atmirish.goatcounter.com; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://atmirish.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="manifest" href="../icons/manifest.webmanifest">
+<meta name="theme-color" content="#16324f">
+<meta name="apple-mobile-web-app-title" content="Lámha Suas">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Classroom tools: name picker, timer, groups and noise meter · Lámha Suas</title>
+<meta name="description" content="Free classroom tools for Irish primary teachers: a name picker, a countdown timer, a group maker and a noise meter, with a touch of Gaeilge. Class lists stay on your computer.">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+.tl-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;margin:6px 0 16px}
+.tl-head h1{font-family:var(--display);font-weight:400;font-size:clamp(34px,4.6vw,52px);line-height:1;margin:0}
+.tl-head p{margin:6px 0 0;font-size:18px;max-width:620px}
+.classbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#fff;border:var(--line);border-radius:18px;box-shadow:0 4px 0 var(--ink);padding:10px 14px}
+.classbar label{font-weight:700}
+.classbar select{font:600 17px var(--body);border:3px solid var(--ink);border-radius:12px;padding:6px 10px;background:#fff;color:var(--ink);max-width:220px}
+.tb{font-family:var(--display);font-size:18px;background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:14px;box-shadow:0 3px 0 var(--ink);padding:7px 14px;cursor:pointer;line-height:1.1}
+.tb.go{background:var(--gold)}.tb.big{font-size:26px;padding:12px 28px;box-shadow:0 5px 0 var(--ink)}
+.tb:hover{filter:brightness(1.04)}.tb:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.tb:focus-visible,.tab:focus-visible,select:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+.tb[aria-pressed="true"]{background:var(--ink);color:#fff}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 14px}
+.tab{display:flex;align-items:center;gap:10px;background:#fff;border:var(--line);border-radius:18px;box-shadow:0 4px 0 var(--ink);padding:10px 14px;cursor:pointer;font:inherit;color:var(--ink);text-align:left}
+.tab .ic{font-size:30px;line-height:1}.tab b{display:block;font-family:var(--display);font-weight:400;font-size:21px;line-height:1.05}.tab small{font-size:14px;color:var(--ink-soft)}
+.tab[aria-selected="true"]{background:var(--ink);color:#fff}.tab[aria-selected="true"] small{color:#d6e4f0}
+.panel{position:relative;background:var(--paper);border:var(--line);border-radius:26px;box-shadow:var(--ledge);padding:22px;min-height:440px;display:flex;flex-direction:column;align-items:center;gap:18px}
+.panel[hidden]{display:none}
+.fs{position:absolute;top:14px;right:14px}
+.panel:fullscreen{border-radius:0;border:0;box-shadow:none;justify-content:center;padding:40px;background:var(--paper)}
+.ga{display:block;font-size:.62em;color:var(--ink-soft);font-family:var(--body);font-weight:600;letter-spacing:0}
+.note{font-size:15px;color:var(--ink-soft);text-align:center;margin:0}
+/* name picker */
+.pickname{font-family:var(--display);font-size:clamp(54px,9vw,120px);line-height:1.05;text-align:center;min-height:1.2em;margin:18px 0 4px;word-break:break-word}
+.panel:fullscreen .pickname{font-size:min(16vw,220px)}
+.pickname.spin{color:var(--ink-soft)}.pickname.land{animation:pop .4s ease}
+@keyframes pop{0%{transform:scale(.8)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:900px}
+.chip{border:2px solid var(--ink);border-radius:999px;padding:3px 11px;background:#fff;font:600 15px var(--body);color:var(--ink);cursor:pointer}
+.chip.done{background:#d5ece2;text-decoration:line-through;text-decoration-thickness:2px}
+.chip.away{background:#eee;color:#8a97a5;border-style:dashed}
+.left{font-weight:700;font-size:17px}
+/* timer */
+.ring{position:relative;width:min(360px,70vw);aspect-ratio:1}
+.panel:fullscreen .ring{width:min(70vh,80vw)}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .t{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--display);font-size:clamp(56px,10vw,96px);line-height:1}
+.panel:fullscreen .ring .t{font-size:min(16vh,180px)}
+.ring .t small{font-family:var(--body);font-size:18px;font-weight:600;color:var(--ink-soft);margin-top:6px}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
+.done-msg{font-family:var(--display);font-size:clamp(30px,5vw,54px);text-align:center;color:var(--red);min-height:1.1em}
+/* groups */
+.grid-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;width:100%}
+.gcard{background:#fff;border:var(--line);border-radius:18px;box-shadow:0 4px 0 var(--ink);padding:12px 14px}
+.gcard h3{margin:0 0 6px;font-family:var(--display);font-weight:400;font-size:22px;display:flex;gap:8px;align-items:center}
+.gcard h3 .e{font-size:28px}.gcard h3 small{font-family:var(--body);font-size:13px;color:var(--ink-soft);font-weight:600}
+.gcard ul{margin:0;padding-left:18px;font-size:19px;line-height:1.45}
+.panel:fullscreen .gcard ul{font-size:26px}
+.num{font:700 22px var(--body);width:70px;text-align:center;border:3px solid var(--ink);border-radius:12px;padding:6px}
+/* noise */
+.meter{width:min(820px,100%);height:72px;border:var(--line);border-radius:999px;background:linear-gradient(90deg,#9bd8a8 0 45%,#ffd866 45% 72%,#f29a8a 72% 100%);position:relative;overflow:hidden;box-shadow:0 4px 0 var(--ink)}
+.meter .fill{position:absolute;inset:0 auto 0 0;width:0;background:rgba(22,50,79,.78);border-right:4px solid var(--ink);transition:width .12s linear}
+.meter .mark{position:absolute;top:0;bottom:0;width:4px;background:var(--ink)}
+.face{font-size:clamp(90px,14vw,170px);line-height:1}
+.nlabel{font-family:var(--display);font-size:clamp(34px,5vw,60px);text-align:center;line-height:1.05}
+.panel:fullscreen .meter{height:120px}
+input[type=range]{accent-color:var(--ink);width:220px}
+/* class editor */
+dialog{border:var(--line);border-radius:22px;box-shadow:var(--ledge);padding:22px;max-width:560px;width:calc(100% - 32px);background:var(--paper);color:var(--ink)}
+dialog::backdrop{background:rgba(22,50,79,.45)}
+dialog h2{font-family:var(--display);font-weight:400;margin:0 0 10px;font-size:28px}
+dialog label{display:grid;gap:4px;font-weight:700;margin-bottom:12px}
+dialog input,dialog textarea{font:600 17px/1.35 var(--body);border:3px solid var(--ink);border-radius:12px;padding:8px 10px;color:var(--ink)}
+dialog textarea{min-height:220px;resize:vertical}
+dialog .row{justify-content:flex-start}
+.priv{background:#d6f1e0;border:2px solid var(--ink);border-radius:14px;padding:8px 12px;font-size:15px;margin:0 0 12px}
+@media (max-width:760px){.tabs{grid-template-columns:repeat(2,1fr)}.tab small{display:none}.panel{padding:16px 12px;min-height:380px}.fs{position:static;align-self:flex-end}}
+@media (prefers-reduced-motion:reduce){.pickname.land{animation:none}.meter .fill{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="../" aria-label="Lámha Suas home"><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="26" r="20" fill="#16324f"/><circle cx="24" cy="24" r="20" fill="#ffc933" stroke="#16324f" stroke-width="3"/><path d="M17 36 L17 22 Q17 19 19.5 19 Q22 19 22 22 V14 Q22 11 24.5 11 Q27 11 27 14 V15 Q27 12.5 29.5 12.5 Q32 12.5 32 15 V18 Q32 15.5 34 15.5 Q36 15.5 36 18 V28 Q36 36 28 37 L23 37 Q19 37 17 33 L12 26 Q11 24 13 23 Q15 22 16.5 24 Z" fill="#f2c49c" stroke="#16324f" stroke-width="2.2" stroke-linejoin="round"/><path d="M22 22 V26 M27 15 V25 M32 18 V25" stroke="#16324f" stroke-width="1.6" stroke-linecap="round"/><path d="M8 12 l3 3 M24 3 v4 M40 12 l-3 3" stroke="#16324f" stroke-width="2.4" stroke-linecap="round"/></svg>Lámha Suas</a>
+    <nav class="nav" aria-label="Main">
+      <a class="pill" href="../english/">✏️ English</a>
+      <a class="pill" href="../gaeilge/">☘️ Gaeilge</a>
+      <a class="pill" href="../maths/">🔢 Maths</a>
+      <a class="pill" href="../geography/">🌍 Geography</a>
+      <a class="pill" href="../history/">🏛️ History</a>
+      <a class="pill" href="../science/">🔬 Science</a>
+      <a class="pill hide-s" href="../teachers/">For teachers</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="tl-head">
+      <div>
+        <h1>Classroom tools</h1>
+        <p>A name picker, timer, group maker and noise meter for your whiteboard, with a cúpla focal. Your class list stays on this computer.</p>
+      </div>
+      <div class="classbar">
+        <label for="cls">Rang · Class</label>
+        <select id="cls"></select>
+        <button class="tb" id="editCls" type="button">Edit class</button>
+        <button class="tb" id="newCls" type="button">+ New</button>
+      </div>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Tools">
+      <button class="tab" role="tab" id="t-pick" aria-controls="p-pick" data-p="pick"><span class="ic" aria-hidden="true">🎯</span><span><b>Name picker</b><small>Cé atá ann?</small></span></button>
+      <button class="tab" role="tab" id="t-timer" aria-controls="p-timer" data-p="timer"><span class="ic" aria-hidden="true">⏳</span><span><b>Timer</b><small>Amadóir</small></span></button>
+      <button class="tab" role="tab" id="t-groups" aria-controls="p-groups" data-p="groups"><span class="ic" aria-hidden="true">👥</span><span><b>Group maker</b><small>Grúpaí</small></span></button>
+      <button class="tab" role="tab" id="t-noise" aria-controls="p-noise" data-p="noise"><span class="ic" aria-hidden="true">🔊</span><span><b>Noise meter</b><small>Ciúnas, le do thoil</small></span></button>
+    </div>
+
+    <!-- NAME PICKER -->
+    <section class="panel" id="p-pick" role="tabpanel" aria-labelledby="t-pick">
+      <button class="tb fs" type="button" data-fs>⛶ Full screen</button>
+      <div class="pickname" id="pName" aria-live="polite">Cé atá ann?<span class="ga">Who's next?</span></div>
+      <div class="row">
+        <button class="tb go big" id="pGo" type="button">🎯 Pick a name</button>
+        <button class="tb" id="pReset" type="button">Start again</button>
+      </div>
+      <p class="left" id="pLeft"></p>
+      <div class="chips" id="pChips"></div>
+      <p class="note" id="pNote">Everyone gets a turn before anyone is picked twice. Tap a name to mark them away today.</p>
+    </section>
+
+    <!-- TIMER -->
+    <section class="panel" id="p-timer" role="tabpanel" aria-labelledby="t-timer" hidden>
+      <button class="tb fs" type="button" data-fs>⛶ Full screen</button>
+      <div class="ring"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="88" fill="#fff" stroke="#e4f2ee" stroke-width="16"/><circle id="tArc" cx="100" cy="100" r="88" fill="none" stroke="#2fa66a" stroke-width="16" stroke-linecap="round" stroke-dasharray="553" stroke-dashoffset="0"/><circle cx="100" cy="100" r="97" fill="none" stroke="#16324f" stroke-width="3"/></svg>
+        <div class="t" role="timer" aria-live="off"><span id="tTime">5:00</span><small id="tSub">Amadóir · Timer</small></div></div>
+      <div class="done-msg" id="tDone" aria-live="assertive"></div>
+      <div class="row">
+        <button class="tb go big" id="tGo" type="button">▶ Start</button>
+        <button class="tb" id="tReset" type="button">↺ Reset</button>
+      </div>
+      <div class="row" id="tPresets">
+        <button class="tb" type="button" data-s="30">30 sec</button>
+        <button class="tb" type="button" data-s="60">1 min</button>
+        <button class="tb" type="button" data-s="120">2 min</button>
+        <button class="tb" type="button" data-s="300">5 min</button>
+        <button class="tb" type="button" data-s="600">10 min</button>
+        <button class="tb" type="button" data-s="900">15 min</button>
+        <button class="tb" type="button" id="tMinus">− 1 min</button>
+        <button class="tb" type="button" id="tPlus">+ 1 min</button>
+      </div>
+      <div class="row"><label><input type="checkbox" id="tSound" checked> Play a sound at the end</label></div>
+    </section>
+
+    <!-- GROUPS -->
+    <section class="panel" id="p-groups" role="tabpanel" aria-labelledby="t-groups" hidden>
+      <button class="tb fs" type="button" data-fs>⛶ Full screen</button>
+      <div class="row" style="margin-top:6px">
+        <button class="tb" type="button" id="gModeN" aria-pressed="true">Number of groups</button>
+        <button class="tb" type="button" id="gModeS" aria-pressed="false">Pupils per group</button>
+        <input class="num" id="gNum" type="number" min="2" max="15" value="4" aria-label="How many">
+        <button class="tb" type="button" id="gNames" aria-pressed="true">🦊 Animal names as Gaeilge</button>
+      </div>
+      <div class="row"><button class="tb go big" id="gGo" type="button">👥 Make groups</button></div>
+      <p class="note" id="gNote"></p>
+      <div class="grid-g" id="gOut"></div>
+    </section>
+
+    <!-- NOISE -->
+    <section class="panel" id="p-noise" role="tabpanel" aria-labelledby="t-noise" hidden>
+      <button class="tb fs" type="button" data-fs>⛶ Full screen</button>
+      <div class="face" id="nFace" aria-hidden="true">🤫</div>
+      <div class="nlabel" id="nLabel">Ciúnas, le do thoil<span class="ga">Quiet, please</span></div>
+      <div class="meter" aria-hidden="true"><div class="fill" id="nFill"></div></div>
+      <div class="row">
+        <button class="tb go big" id="nGo" type="button">🎤 Start listening</button>
+        <label>Sensitivity <input type="range" id="nSens" min="1" max="10" value="5"></label>
+      </div>
+      <p class="note" id="nNote">Uses your microphone only to measure how loud the room is. Nothing is recorded, saved or sent anywhere.</p>
+    </section>
+
+    <p class="note" style="margin:18px 0 6px">🔒 Class lists are saved in this web browser only. Lámha Suas never sees them. Use <b>Edit class → Save to a file</b> to take a list to another computer.</p>
+  </main>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlgH">
+  <form method="dialog" id="dlgForm">
+    <h2 id="dlgH">Your class</h2>
+    <p class="priv">🔒 These names stay on this computer. Nothing is sent to Lámha Suas. First names or numbers are plenty.</p>
+    <label>Class name <input id="dName" maxlength="40" placeholder="e.g. 4th class"></label>
+    <label>Names, one per line <small style="font-weight:400">(you can paste a list from a spreadsheet)</small><textarea id="dList" placeholder="Aoife&#10;Cian&#10;Saoirse&#10;Oisín"></textarea></label>
+    <div class="row">
+      <button class="tb go" value="save" id="dSave">Save</button>
+      <button class="tb" value="cancel" formnovalidate>Cancel</button>
+      <button class="tb" type="button" id="dExport">⬇ Save to a file</button>
+      <button class="tb" type="button" id="dImport">⬆ Load from a file</button>
+      <button class="tb" type="button" id="dDel" style="margin-left:auto">Delete class</button>
+    </div>
+    <input type="file" id="dFile" accept=".json,.txt,.csv" hidden>
+  </form>
+</dialog>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const KEY='ls.tools.v1';
+const store={get(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}},set(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}};
+let S=store.get(); S.classes=S.classes||[]; S.tab=S.tab||'pick';
+const save=()=>store.set(S);
+const cur=()=>S.classes.find(c=>c.id===S.cur)||null;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let away=new Set(); // marked away today (not saved)
+
+// ---------- sound ----------
+let AC=null; function beep(freqs,len=.18,gap=.2){ try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); freqs.forEach((f,i)=>{ const o=AC.createOscillator(),g=AC.createGain(); o.type='sine'; o.frequency.value=f; o.connect(g); g.connect(AC.destination); const t=AC.currentTime+i*gap; g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(.25,t+.02); g.gain.exponentialRampToValueAtTime(0.0001,t+len); o.start(t); o.stop(t+len+.05); }); }catch(e){} }
+
+// ---------- classes ----------
+function pupils(){ const c=cur(); if(c&&c.pupils.length) return c.pupils; const n=S.count||28; return Array.from({length:n},(_,i)=>String(i+1)); }
+function drawClasses(){ const sel=$('#cls'); sel.innerHTML=(S.classes.length?'':'<option value="">No class yet: numbers 1 to '+(S.count||28)+'</option>')+S.classes.map(c=>`<option value="${c.id}" ${c.id===S.cur?'selected':''}>${esc(c.name)} (${c.pupils.length})</option>`).join(''); $('#editCls').hidden=!S.classes.length; }
+$('#cls').onchange=e=>{ S.cur=e.target.value; save(); away.clear(); resetPick(); };
+let editing=null;
+function openEdit(c){ editing=c; $('#dlgH').textContent=c?'Edit class':'New class'; $('#dName').value=c?c.name:''; $('#dList').value=c?c.pupils.join('\n'):''; $('#dDel').hidden=!c; $('#dlg').showModal(); $('#dName').focus(); }
+$('#editCls').onclick=()=>openEdit(cur()); $('#newCls').onclick=()=>openEdit(null);
+const parse=t=>[...new Set(t.split(/[\n\r,\t;]+/).map(x=>x.trim()).filter(Boolean))].slice(0,60);
+$('#dlg').addEventListener('close',()=>{ if($('#dlg').returnValue!=='save') return;
+  const name=$('#dName').value.trim()||'My class', list=parse($('#dList').value);
+  if(editing){ editing.name=name; editing.pupils=list; } else { const c={id:'c'+Date.now().toString(36),name,pupils:list}; S.classes.push(c); S.cur=c.id; }
+  save(); drawClasses(); away.clear(); resetPick(); });
+$('#dDel').onclick=()=>{ if(!editing||!confirm('Delete "'+editing.name+'" from this computer?')) return; S.classes=S.classes.filter(c=>c!==editing); S.cur=S.classes[0]?S.classes[0].id:''; save(); $('#dlg').close(); drawClasses(); resetPick(); };
+$('#dExport').onclick=()=>{ const name=$('#dName').value.trim()||'My class', list=parse($('#dList').value);
+  const blob=new Blob([JSON.stringify({lamhasuas:'class',name,pupils:list},null,1)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=(name.replace(/[^\w\- ]+/g,'').trim()||'class')+'.lamhasuas.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); };
+$('#dImport').onclick=()=>$('#dFile').click();
+$('#dFile').onchange=e=>{ const f=e.target.files[0]; if(!f) return; f.text().then(t=>{ let name='',list=[]; try{ const j=JSON.parse(t); name=j.name||''; list=Array.isArray(j.pupils)?j.pupils:[]; }catch(_){ list=parse(t); }
+  if(name) $('#dName').value=name; $('#dList').value=parse(list.join('\n')).join('\n'); e.target.value=''; }); };
+
+// ---------- tabs and full screen ----------
+function showTab(p){ S.tab=p; save(); $$('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.p===p)); $$('.panel').forEach(x=>x.hidden=x.id!=='p-'+p); if(p!=='noise') stopNoise(); }
+$$('.tab').forEach(t=>t.onclick=()=>showTab(t.dataset.p));
+$$('[data-fs]').forEach(b=>b.onclick=()=>{ const p=b.closest('.panel'); if(document.fullscreenElement) document.exitFullscreen(); else if(p.requestFullscreen) p.requestFullscreen(); });
+document.addEventListener('fullscreenchange',()=>$$('[data-fs]').forEach(b=>b.textContent=document.fullscreenElement?'✕ Exit full screen':'⛶ Full screen'));
+
+// ---------- name picker ----------
+let picked=[];
+function poolLeft(){ return pupils().filter(n=>!picked.includes(n)&&!away.has(n)); }
+function drawChips(){ const all=pupils(); $('#pChips').innerHTML=all.map(n=>`<button class="chip ${picked.includes(n)?'done':''} ${away.has(n)?'away':''}" type="button" data-n="${esc(n)}" title="${away.has(n)?'Away today: tap to bring back':'Tap to mark away today'}">${esc(n)}</button>`).join('');
+  const left=poolLeft().length; $('#pLeft').textContent=left?`${left} still to go`:'Everyone has had a turn! Maith sibh!';
+  $$('#pChips .chip').forEach(c=>c.onclick=()=>{ const n=c.dataset.n; away.has(n)?away.delete(n):away.add(n); drawChips(); });
+  $('#pNote').innerHTML=cur()&&cur().pupils.length?'Everyone gets a turn before anyone is picked twice. Tap a name to mark them away today.':'No class list yet, so it picks numbers. <button class="tb" type="button" id="pAdd">Add your class</button> or use <input class="num" id="pCount" type="number" min="2" max="40" value="'+(S.count||28)+'" aria-label="How many pupils" style="width:64px;font-size:17px;padding:3px"> numbers.';
+  const pa=$('#pAdd'); if(pa) pa.onclick=()=>openEdit(null);
+  const pc=$('#pCount'); if(pc) pc.onchange=()=>{ S.count=Math.max(2,Math.min(40,+pc.value||28)); save(); drawClasses(); resetPick(); }; }
+function resetPick(){ spinTok++; spinning=false; picked=[]; $('#pName').innerHTML='Cé atá ann?<span class="ga">Who\'s next?</span>'; $('#pName').className='pickname'; drawChips(); }
+let spinning=false, spinTok=0;
+$('#pGo').onclick=()=>{ if(spinning) return; let pool=poolLeft(); if(!pool.length){ picked=[]; pool=poolLeft(); if(!pool.length) return; }
+  const win=pool[Math.floor(Math.random()*pool.length)], el=$('#pName'), all=pupils().filter(n=>!away.has(n));
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches; spinning=true; const tok=++spinTok; el.className='pickname spin'; let k=0, steps=reduce?1:18;
+  (function tick(){ if(tok!==spinTok) return; if(k<steps-1){ el.textContent=all[Math.floor(Math.random()*all.length)]; beep([300+(k%4)*40],.05,0); k++; setTimeout(tick,30+k*6); }
+    else { el.textContent=win; el.className='pickname land'; picked.push(win); beep([523,659,784],.16,.1); spinning=false; drawChips(); } })(); };
+$('#pReset').onclick=resetPick;
+
+// ---------- timer ----------
+let total=S.tsecs||300, left=total, run=null, endAt=0;
+const fmt=s=>{ s=Math.max(0,Math.ceil(s)); const m=Math.floor(s/60); return m+':'+String(s%60).padStart(2,'0'); };
+function drawT(){ $('#tTime').textContent=fmt(left); const f=total?left/total:0; $('#tArc').setAttribute('stroke-dashoffset',553*(1-f)); $('#tArc').setAttribute('stroke',f>.5?'#2fa66a':f>.2?'#f2a541':'#e5604e'); }
+function setT(s){ stopT(); total=left=Math.max(5,Math.min(5940,s)); S.tsecs=total; save(); $('#tDone').textContent=''; $('#tSub').textContent='Amadóir · Timer'; drawT(); }
+function stopT(){ if(run){ clearInterval(run); run=null; } $('#tGo').textContent='▶ Start'; }
+$('#tGo').onclick=()=>{ if(run){ stopT(); $('#tSub').textContent='Sos · Paused'; return; } if(left<=0) left=total; $('#tDone').textContent=''; $('#tSub').textContent='Amadóir · Timer'; endAt=Date.now()+left*1000; $('#tGo').textContent='⏸ Pause';
+  run=setInterval(()=>{ left=(endAt-Date.now())/1000; if(left<=0){ left=0; stopT(); $('#tDone').innerHTML='Tá an t-am istigh!<span class="ga">Time\'s up!</span>'; if($('#tSound').checked) beep([784,659,784,659,1047],.25,.28); } drawT(); },200); };
+$('#tReset').onclick=()=>setT(total);
+$$('#tPresets [data-s]').forEach(b=>b.onclick=()=>setT(+b.dataset.s));
+$('#tPlus').onclick=()=>{ if(run){ endAt+=60000; total+=60; left+=60; drawT(); } else setT(total+60); };
+$('#tMinus').onclick=()=>{ if(run){ const d=Math.min(60,left-1); endAt-=d*1000; left-=d; drawT(); } else setT(total-60); };
+
+// ---------- groups ----------
+const ANIMALS=[['🦊','Na Sionnaigh','The Foxes'],['🦡','Na Broic','The Badgers'],['🦔','Na Gráinneoga','The Hedgehogs'],['🐇','Na Coiníní','The Rabbits'],['🦭','Na Rónta','The Seals'],['🦅','Na hIolair','The Eagles'],['🦦','Na Dobharchúnna','The Otters'],['🦢','Na hEalaí','The Swans'],['🐬','Na Deilfeanna','The Dolphins'],['🦌','Na Fianna','The Deer'],['🐝','Na Beacha','The Bees'],['🦉','Na Ceannchait','The Owls'],['🐟','Na Bradáin','The Salmon'],['🐞','Na Bóíní Dé','The Ladybirds'],['🐸','Na Froganna','The Frogs']];
+let gMode=S.gmode||'n', gAnimals=S.ganimals!==false;
+function drawGModes(){ $('#gModeN').setAttribute('aria-pressed',gMode==='n'); $('#gModeS').setAttribute('aria-pressed',gMode==='s'); $('#gNames').setAttribute('aria-pressed',gAnimals); $('#gNames').textContent=gAnimals?'🦊 Animal names as Gaeilge':'🔢 Numbered groups'; $('#gNum').value=gMode==='n'?(S.gn||4):(S.gs||4); }
+$('#gModeN').onclick=()=>{ gMode='n'; S.gmode=gMode; save(); drawGModes(); };
+$('#gModeS').onclick=()=>{ gMode='s'; S.gmode=gMode; save(); drawGModes(); };
+$('#gNames').onclick=()=>{ gAnimals=!gAnimals; S.ganimals=gAnimals; save(); drawGModes(); };
+$('#gNum').onchange=()=>{ const v=Math.max(2,Math.min(15,+$('#gNum').value||4)); $('#gNum').value=v; if(gMode==='n') S.gn=v; else S.gs=v; save(); };
+$('#gGo').onclick=()=>{ const kids=shuffle(pupils().filter(n=>!away.has(n))), v=Math.max(2,Math.min(15,+$('#gNum').value||4));
+  let g=gMode==='n'?Math.min(v,kids.length):Math.max(1,Math.round(kids.length/v)); g=Math.min(g,15);
+  const groups=Array.from({length:g},()=>[]); kids.forEach((k,i)=>groups[i%g].push(k));
+  const names=shuffle(ANIMALS);
+  $('#gOut').innerHTML=groups.map((m,i)=>`<div class="gcard"><h3>${gAnimals?`<span class="e" aria-hidden="true">${names[i][0]}</span><span>${names[i][1]}<br><small>${names[i][2]}</small></span>`:`Grúpa ${i+1}<small> · Group ${i+1}</small>`}</h3><ul>${m.map(n=>`<li>${esc(n)}</li>`).join('')}</ul></div>`).join('');
+  $('#gNote').textContent=`${kids.length} pupils in ${g} groups.`+(away.size?` ${away.size} marked away today.`:''); beep([440,554],.12,.1); };
+
+// ---------- noise meter ----------
+let mic=null, raf=0, lvl=0;
+const LEVELS=[[25,'😊','Ciúin','Nice and quiet'],[45,'🙂','Go maith','Good working noise'],[72,'😬','Beagán ard','Getting loud'],[101,'🙉','Ró-ard!','Too loud!']];
+async function startNoise(){ try{ const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') await AC.resume();
+    const src=AC.createMediaStreamSource(stream), an=AC.createAnalyser(); an.fftSize=1024; src.connect(an); mic={stream,an,buf:new Float32Array(an.fftSize)};
+    $('#nGo').textContent='⏹ Stop listening'; loop(); }
+  catch(e){ $('#nNote').textContent='The microphone could not be used. Check that this browser is allowed to use it (look for the microphone icon in the address bar), then try again.'; } }
+function stopNoise(){ if(!mic) return; cancelAnimationFrame(raf); mic.stream.getTracks().forEach(t=>t.stop()); mic=null; lvl=0; $('#nFill').style.width='0'; $('#nGo').textContent='🎤 Start listening'; $('#nFace').textContent='🤫'; $('#nLabel').innerHTML='Ciúnas, le do thoil<span class="ga">Quiet, please</span>'; }
+function loop(){ if(!mic) return; mic.an.getFloatTimeDomainData(mic.buf); let s=0; for(const v of mic.buf) s+=v*v; const rms=Math.sqrt(s/mic.buf.length);
+  const sens=+$('#nSens').value, target=Math.min(100,Math.max(0,(20*Math.log10(rms+1e-6)+60+sens*3.5)*1.6));
+  lvl=lvl+(target-lvl)*(target>lvl?.25:.06); $('#nFill').style.width=lvl.toFixed(1)+'%';
+  const L=LEVELS.find(x=>lvl<x[0]); if($('#nFace').textContent!==L[1]){ $('#nFace').textContent=L[1]; $('#nLabel').innerHTML=esc(L[2])+'<span class="ga">'+esc(L[3])+'</span>'; }
+  raf=requestAnimationFrame(loop); }
+$('#nGo').onclick=()=>mic?stopNoise():startNoise();
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) stopNoise(); });
+
+// ---------- start ----------
+if(!cur()&&S.classes[0]) S.cur=S.classes[0].id;
+drawClasses(); resetPick(); drawT(); drawGModes(); showTab(S.tab);
+})();
+</script>
+<div id="lsTestBan" style="position:fixed;left:0;bottom:0;z-index:99999;background:#c0392b;color:#fff;font:700 13px/1 system-ui,sans-serif;padding:7px 12px;border-top-right-radius:10px;pointer-events:none">TEST SITE</div>
+</body>
+</html>
