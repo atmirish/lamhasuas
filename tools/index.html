@@ -163,7 +163,7 @@ dialog .row{justify-content:flex-start}
         <button class="tb" type="button" id="gModeN" aria-pressed="true">Number of groups</button>
         <button class="tb" type="button" id="gModeS" aria-pressed="false">Pupils per group</button>
         <input class="num" id="gNum" type="number" min="2" max="15" value="4" aria-label="How many">
-        <button class="tb" type="button" id="gNames" aria-pressed="true">🦊 Animal names as Gaeilge</button>
+        <button class="tb" type="button" id="gNames" aria-pressed="true">🦊 Animal names</button>
       </div>
       <div class="row"><button class="tb go big" id="gGo" type="button">👥 Make groups</button><button class="tb" id="gReset" type="button" hidden>↺ Clear groups</button></div>
       <p class="note" id="gNote"></p>
@@ -279,7 +279,7 @@ $('#tMinus').onclick=()=>{ if(run){ const d=Math.min(60,left-1); endAt-=d*1000; 
 // ---------- groups ----------
 const ANIMALS=[['🦊','Na Sionnaigh','The Foxes'],['🦡','Na Broic','The Badgers'],['🦔','Na Gráinneoga','The Hedgehogs'],['🐇','Na Coiníní','The Rabbits'],['🦭','Na Rónta','The Seals'],['🦅','Na hIolair','The Eagles'],['🦦','Na Dobharchúnna','The Otters'],['🦢','Na hEalaí','The Swans'],['🐬','Na Deilfeanna','The Dolphins'],['🦌','Na Fianna','The Deer'],['🐝','Na Beacha','The Bees'],['🦉','Na Ceannchait','The Owls'],['🐟','Na Bradáin','The Salmon'],['🐞','Na Bóíní Dé','The Ladybirds'],['🐸','Na Froganna','The Frogs']];
 let gMode=S.gmode||'n', gAnimals=S.ganimals!==false;
-function drawGModes(){ $('#gModeN').setAttribute('aria-pressed',gMode==='n'); $('#gModeS').setAttribute('aria-pressed',gMode==='s'); $('#gNames').setAttribute('aria-pressed',gAnimals); $('#gNames').textContent=gAnimals?'🦊 Animal names as Gaeilge':'🔢 Numbered groups'; $('#gNum').value=gMode==='n'?(S.gn||4):(S.gs||4); }
+function drawGModes(){ $('#gModeN').setAttribute('aria-pressed',gMode==='n'); $('#gModeS').setAttribute('aria-pressed',gMode==='s'); $('#gNames').setAttribute('aria-pressed',gAnimals); $('#gNames').textContent=gAnimals?'🦊 Animal names':'🔢 Numbered groups'; $('#gNum').value=gMode==='n'?(S.gn||4):(S.gs||4); }
 $('#gModeN').onclick=()=>{ gMode='n'; S.gmode=gMode; save(); drawGModes(); };
 $('#gModeS').onclick=()=>{ gMode='s'; S.gmode=gMode; save(); drawGModes(); };
 $('#gNames').onclick=()=>{ gAnimals=!gAnimals; S.ganimals=gAnimals; save(); drawGModes(); };
@@ -288,7 +288,7 @@ $('#gGo').onclick=()=>{ const kids=shuffle(pupils().filter(n=>!away.has(n))), v=
   let g=gMode==='n'?Math.min(v,kids.length):Math.max(1,Math.round(kids.length/v)); g=Math.min(g,15);
   const groups=Array.from({length:g},()=>[]); kids.forEach((k,i)=>groups[i%g].push(k));
   const names=shuffle(ANIMALS);
-  $('#gOut').innerHTML=groups.map((m,i)=>`<div class="gcard"><h3>${gAnimals?`<span class="e" aria-hidden="true">${names[i][0]}</span><span>${names[i][1]}<br><small>${names[i][2]}</small></span>`:`Grúpa ${i+1}<small> · Group ${i+1}</small>`}</h3><ul>${m.map(n=>`<li>${esc(n)}</li>`).join('')}</ul></div>`).join('');
+  $('#gOut').innerHTML=groups.map((m,i)=>`<div class="gcard"><h3>${gAnimals?`<span class="e" aria-hidden="true">${names[i][0]}</span><span>${names[i][2]}<br><small>${names[i][1]}</small></span>`:`Group ${i+1}<small> · Grúpa ${i+1}</small>`}</h3><ul>${m.map(n=>`<li>${esc(n)}</li>`).join('')}</ul></div>`).join('');
   $('#gNote').textContent=`${kids.length} pupils in ${g} groups.`+(away.size?` ${away.size} marked away today.`:''); beep([440,554],.12,.1); $('#gGo').textContent='🔀 Mix them up again'; $('#gReset').hidden=false; };
 $('#gReset').onclick=()=>{ $('#gOut').innerHTML=''; $('#gNote').textContent=''; $('#gGo').textContent='👥 Make groups'; $('#gReset').hidden=true; };
 
