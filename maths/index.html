@@ -82,7 +82,7 @@ button.pill:active{transform:translateY(3px);box-shadow:none}
 .mode h3{margin:0;font-size:23px}
 .mode p{margin:0;color:var(--ink-soft);font-size:15.5px;line-height:1.3}
 .mode .tag{position:absolute;top:10px;right:10px;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--paper);border:2px solid var(--ink)}
-.m1{--tint:#fde9c6}.m2{--tint:#fbd9d3}.m3{--tint:#d6ebf8}.m4{--tint:#e6dcfb}.m5{--tint:#d5ece2}.m6{--tint:#f6e7c8}.m7{--tint:#dff2d0}.m8{--tint:#cfe8f5}.m9{--tint:#f3dff0}.m10{--tint:#e2e6fb}.m11{--tint:#d4f0df}.m12{--tint:#dcefe0}.m13{--tint:#fde2e8}.m14{--tint:#fbe3d6}.m15{--tint:#fff1c4}.m16{--tint:#e3f0fb}
+.m1{--tint:#fde9c6}.m2{--tint:#fbd9d3}.m3{--tint:#d6ebf8}.m4{--tint:#e6dcfb}.m5{--tint:#d5ece2}.m6{--tint:#f6e7c8}.m7{--tint:#dff2d0}.m8{--tint:#cfe8f5}.m9{--tint:#f3dff0}.m10{--tint:#e2e6fb}.m11{--tint:#d4f0df}.m12{--tint:#dcefe0}.m13{--tint:#fde2e8}.m14{--tint:#fbe3d6}.m15{--tint:#fff1c4}.m16{--tint:#e3f0fb}.m17{--tint:#e0f3ee}
 
 /* game layout */
 .play{display:grid;grid-template-columns:1fr 360px;gap:20px;align-items:start}
@@ -447,6 +447,7 @@ const ICON={
   focal:`<svg viewBox="0 0 96 96"><path d="M12 16h60a8 8 0 0 1 8 8v30a8 8 0 0 1-8 8H38l-14 12v-12H12a8 8 0 0 1-8-8V24a8 8 0 0 1 8-8z" fill="#2fa66a" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><text x="42" y="47" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="17" fill="#fff">a haon</text><circle cx="78" cy="74" r="13" fill="#ffc933" stroke="${INK}" stroke-width="3"/><text x="78" y="80" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="16" fill="${INK}">1</text></svg>`,
   gaa:`<svg viewBox="0 0 96 96"><g stroke="${INK}" stroke-width="4" stroke-linecap="round"><path d="M20 88V14M76 88V14M20 48H76" fill="none"/></g><path d="M22 50 H74 V86 H22Z" fill="#ffffff" stroke="${INK}" stroke-width="2" opacity=".9"/><path d="M30 50v36M40 50v36M50 50v36M60 50v36M70 50v36M22 60h52M22 70h52M22 80h52" stroke="#9fb3c4" stroke-width="1.2"/><circle cx="62" cy="28" r="10" fill="#fffdf7" stroke="${INK}" stroke-width="3"/><path d="M55 22q7 6 14 0M55 34q7-6 14 0" fill="none" stroke="#e5604e" stroke-width="2"/></svg>`,
   bake:`<svg viewBox="0 0 96 96"><g stroke="${INK}" stroke-width="3" stroke-linejoin="round"><path d="M22 50 L30 86 H66 L74 50Z" fill="#e5a35a"/><path d="M30 52 L36 84M42 52 L44 84M54 52 L52 84M66 52 L60 84" stroke-width="2" fill="none"/><path d="M18 50 Q18 30 34 30 Q38 14 52 18 Q66 12 70 28 Q82 30 78 50Z" fill="#ffd1dc"/><circle cx="48" cy="14" r="6" fill="#e5604e"/></g><circle cx="36" cy="40" r="2.5" fill="#8e6bd8"/><circle cx="56" cy="34" r="2.5" fill="#1f7fb8"/><circle cx="64" cy="44" r="2.5" fill="#2fa66a"/><circle cx="44" cy="44" r="2.5" fill="#ffc933"/></svg>`,
+  measure:`<svg viewBox="0 0 96 96"><g stroke="${INK}" stroke-width="3" stroke-linejoin="round"><rect x="6" y="36" width="84" height="26" rx="4" fill="#ffc933" transform="rotate(-18 48 49)"/><g transform="rotate(-18 48 49)" stroke-width="2">${[0,1,2,3,4,5,6,7,8,9,10].map(k=>`<path d="M${12+k*7.2} 36v${k%5?7:12}"/>`).join('')}</g></g></svg>`,
   calendar:`<svg viewBox="0 0 96 96"><g stroke="${INK}" stroke-width="3" stroke-linejoin="round"><rect x="12" y="18" width="72" height="66" rx="8" fill="#fff"/><path d="M12 26a8 8 0 0 1 8-8h56a8 8 0 0 1 8 8v12H12Z" fill="#e5604e"/><path d="M30 12v14M66 12v14" stroke-linecap="round" stroke-width="5"/></g><text x="48" y="74" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="32" fill="${INK}">17</text><text x="48" y="35" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="11" fill="#fff">MARCH</text><text x="72" y="82" font-size="14">☘️</text></svg>`,
   detect:`<svg viewBox="0 0 96 96"><g stroke="${INK}" stroke-width="3"><rect x="8" y="8" width="58" height="58" rx="6" fill="#fff"/>${[0,1,2].map(r=>[0,1,2].map(c=>`<rect x="${12+c*18}" y="${12+r*18}" width="14" height="14" rx="3" fill="${(r*3+c)%2?'#d6ebf8':'#ffc933'}" stroke-width="1.5"/>`).join('')).join('')}<circle cx="58" cy="58" r="20" fill="#fffdf7cc"/><path d="M72 72 L88 88" stroke-width="8" stroke-linecap="round"/></g><text x="58" y="66" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="22" fill="${INK}">7</text></svg>`,
   sprint:`<svg viewBox="0 0 96 96"><g stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"><circle cx="48" cy="54" r="32" fill="#fff"/><rect x="40" y="10" width="16" height="10" rx="3" fill="#ffc933"/><path d="M48 20v4M72 28l5-5" stroke-linecap="round"/></g><path d="M52 32 L38 58 H48 L44 78 L60 50 H50 Z" fill="#ffc933" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/></svg>`,
@@ -476,6 +477,7 @@ const GAMES={
   focal: {title:'Cúpla Focal', badge:['☘️','Gaeilge Star'], learn:()=>learnFocal(), play:()=>playFocal()},
   gaa:   {title:'GAA Scoreboard', badge:['🏐','Score Keeper'], learn:()=>learnGAA(), play:()=>playGAA()},
   bake:  {title:'Bake Off', badge:['🧁','Star Baker'], learn:()=>learnBake(), play:()=>playBake()},
+  measure:{title:'Measure It', badge:['📏','Measure Master'], learn:()=>learnMeasure(), play:()=>playMeasure()},
   calendar:{title:'Calendar Quest', badge:['📅','Date Detective'], learn:()=>learnCalendar(), play:()=>playCalendar()},
   detect:{title:'Number Detectives', badge:['🔍','Number Sleuth'], learn:()=>learnDetect(), play:()=>playDetect()},
   sprint:{title:'Mental Maths Sprint', badge:['⚡','Speedy Thinker'], learn:()=>learnSprint(), play:()=>playSprint()},
@@ -1358,6 +1360,162 @@ function jugSVG(ml,max){ const h=150, lvl=Math.round(ml/max*h);
   return s+`</svg>`; }
 
 // =====================================================================
+// MEASURE IT: length (ruler), weight (scales) and capacity (jug), and choosing the right unit
+// =====================================================================
+const LEN_ITEMS=[['a crayon','🖍️',9,'#e5604e'],['a pencil','✏️',13,'#ffc933'],['a paperclip','📎',3,'#9aa9b6'],['a key','🔑',6,'#e5a35a'],['a spoon','🥄',14,'#b8c4cf'],
+  ['a feather','🪶',11,'#8e6bd8'],['a leaf','🍃',7,'#2fa66a'],['an eraser','🧽',4,'#f29ab0'],['a worm','🪱',10,'#d98a6a'],['a toy car','🚗',8,'#1f7fb8']];
+const WT_ITEMS=[['an apple','🍎',150],['a bag of sugar','#sugar',1000],['a block of butter','🧈',250],['a bunch of bananas','🍌',600],['a packet of pasta','#pasta',500],
+  ['a pear','🍐',200],['a tin of beans','🥫',400],['a melon','🍈',1500],['a bag of potatoes','#spuds',2500],['a bag of flour','#flour',2000]];
+const CAP_ITEMS=[['a glass of milk','🥛',250],['a mug of tea','☕',300],['a carton of juice','🧃',1000],['a bottle of water','💧',500],['a bowl of soup','🍲',400],['a jug of lemonade','🍋',750]];
+const UNIT_ITEMS=[ // [thing, emoji, right unit, wrong units]
+  ['the thickness of a coin','🪙','mm',['m','km']],['the length of an ant','🐜','mm',['m','km']],['the length of a pencil','✏️','cm',['km','m']],['the width of your hand','✋','cm',['km','m']],
+  ['the height of a door','🚪','m',['mm','km']],['the length of a football pitch','⚽','m',['mm','cm']],['the distance from Dublin to Cork','🚗','km',['cm','mm']],['the length of a marathon','🏃','km',['cm','mm']],
+  ['the weight of an apple','🍎','g',['kg']],['the weight of a pencil','✏️','g',['kg']],['the weight of a bag of potatoes','🥔','kg',['g']],['the weight of a dog','🐕','kg',['g']],
+  ['a spoonful of medicine','🥄','ml',['l']],['a cup of tea','☕','ml',['l']],['a bucket of water','🪣','l',['ml']],['a bath full of water','🛁','l',['ml']]];
+const ESTIMATES=[ // [question, right, wrongs]
+  ['How tall is a classroom door?','about 2 m',['about 2 cm','about 20 m','about 2 km']],
+  ['How long is a new pencil?','about 18 cm',['about 18 mm','about 18 m','about 1 cm']],
+  ['How heavy is a bag of sugar?','about 1 kg',['about 1 g','about 10 kg','about 100 kg']],
+  ['How much does a can of fizzy drink hold?','about 330 ml',['about 3 ml','about 33 l','about 3 l']],
+  ['How tall is a grown-up?','about 170 cm',['about 17 cm','about 17 m','about 1 km']],
+  ['How heavy is a 10-year-old child?','about 32 kg',['about 32 g','about 320 kg','about 3 kg']],
+  ['How long is a football pitch?','about 100 m',['about 100 cm','about 10 km','about 10 m']],
+  ['How much water fills a kitchen sink?','about 15 l',['about 15 ml','about 150 l','about 1 ml']]];
+const TOOLS=[['📏','a ruler','length'],['⚖️','scales','weight'],['🥛','a measuring jug','capacity']];
+const TOOL_Q=[['How long is your book?','length'],['How heavy is a pumpkin?','weight'],['How much water is in the bottle?','capacity'],['How wide is your desk?','length'],
+  ['How heavy is your schoolbag?','weight'],['How much milk is in the carton?','capacity'],['How tall is the plant?','length'],['How heavy are the apples?','weight']];
+const fmtN=v=>(+v).toLocaleString('en-IE');
+
+// A ruler with an object lying on it. len and start in mm.
+// Draws the object itself (not a bar) between x=a and x=b, centred on y=50
+function objSVG(em,a,b,color){ const L=b-a, K=INK, st=`stroke="${K}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
+  const dk='rgba(0,0,0,.18)';
+  switch(em){
+    case '✏️': { const t=Math.min(34,L*.22); return `<path d="M${a} 36 H${b-t} L${b} 50 L${b-t} 64 H${a}Z" fill="${color}" ${st}/><path d="M${a} 36 h14 v28 h-14Z" fill="#f29ab0" ${st}/><path d="M${a+14} 36 h8 v28 h-8Z" fill="#b8c4cf" ${st}/><path d="M${b-t} 36 L${b} 50 L${b-t} 64Z" fill="#f3d3a6" ${st}/><path d="M${b-t*.35} 45 L${b} 50 L${b-t*.35} 55Z" fill="${K}"/><path d="M${a+22} 45 H${b-t} M${a+22} 55 H${b-t}" stroke="${dk}" stroke-width="2"/>`; }
+    case '🖍️': { const t=Math.min(26,L*.2); return `<path d="M${a+4} 38 H${b-t} L${b} 46 V54 L${b-t} 62 H${a+4} Q${a} 62 ${a} 58 V42 Q${a} 38 ${a+4} 38Z" fill="${color}" ${st}/><rect x="${a+L*.25}" y="38" width="${L*.4}" height="24" fill="#fff" stroke="${K}" stroke-width="2"/><path d="M${a+L*.3} 50 h${L*.3}" stroke="${color}" stroke-width="4"/>`; }
+    case '📎': return `<path d="M${a+8} 58 V42 a8 8 0 0 1 8 -8 H${b-8} a8 8 0 0 1 0 16 H${a+18} a4 4 0 0 0 0 8 H${b-6}" fill="none" stroke="#7d8d9c" stroke-width="5" stroke-linecap="round"/>`;
+    case '🔑': { const r=Math.min(16,L*.2); return `<circle cx="${a+r}" cy="50" r="${r}" fill="${color}" ${st}/><circle cx="${a+r*.75}" cy="50" r="${r*.35}" fill="#fffdf6" ${st}/><path d="M${a+2*r-2} 45 H${b} V55 H${b-6} V63 H${b-14} V55 H${b-20} V61 H${b-26} V55 H${a+2*r-2}Z" fill="${color}" ${st}/>`; }
+    case '🥄': { const w=Math.min(56,L*.35); return `<path d="M${a} 45 H${b-w} Q${b-w+6} 42 ${b-w+10} 42 L${b-w+10} 58 Q${b-w+6} 58 ${b-w} 55 H${a} Q${a-4} 50 ${a} 45Z" fill="${color}" ${st}/><ellipse cx="${b-w/2+4}" cy="50" rx="${w/2-4}" ry="15" fill="${color}" ${st}/><ellipse cx="${b-w/2+6}" cy="46" rx="${w/4}" ry="5" fill="#fff" opacity=".7"/>`; }
+    case '🪶': return `<path d="M${a+L*.12} 50 C${a+L*.3} 32 ${b-L*.25} 32 ${b} 46 C${b-L*.2} 66 ${a+L*.35} 68 ${a+L*.12} 50Z" fill="${color}" ${st}/><path d="M${a} 54 L${b-4} 46" stroke="${K}" stroke-width="3" stroke-linecap="round"/>${[.3,.45,.6,.75].map(f=>`<path d="M${a+L*f} ${52-f*6} l${L*.07} -14 M${a+L*f} ${52-f*6} l${L*.05} 14" stroke="${dk}" stroke-width="2"/>`).join('')}`;
+    case '🍃': return `<path d="M${a+L*.12} 50 C${a+L*.3} 30 ${b-L*.15} 32 ${b} 50 C${b-L*.15} 68 ${a+L*.3} 70 ${a+L*.12} 50Z" fill="${color}" ${st}/><path d="M${a} 50 H${b-6}" stroke="${K}" stroke-width="2.5" stroke-linecap="round"/>${[.35,.55,.75].map(f=>`<path d="M${a+L*f} 50 l${L*.1} -9 M${a+L*f} 50 l${L*.1} 9" stroke="${K}" stroke-width="1.6" opacity=".55"/>`).join('')}`;
+    case '🧽': return `<rect x="${a}" y="36" width="${L}" height="28" rx="6" fill="${color}" ${st}/><path d="M${a+L*.55} 36 V64" stroke="${K}" stroke-width="3"/><rect x="${a+L*.55}" y="36" width="${L*.45}" height="28" rx="6" fill="#7fb8e6" ${st}/>`;
+    case '🪱': { let d=`M${a+6} 50`; const n=4, seg=(L-12)/n; for(let k=0;k<n;k++) d+=` q${seg/2} ${k%2?12:-12} ${seg} 0`; return `<path d="${d}" fill="none" stroke="${K}" stroke-width="15" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${color}" stroke-width="10" stroke-linecap="round"/><circle cx="${b-8}" cy="47" r="1.8" fill="${K}"/>`; }
+    case '🚗': { const r=Math.min(9,L*.1); return `<path d="M${a} 60 V48 Q${a} 44 ${a+6} 44 L${a+L*.25} 44 L${a+L*.35} 32 H${a+L*.68} L${a+L*.8} 44 H${b-4} Q${b} 44 ${b} 50 V60Z" fill="${color}" ${st}/><path d="M${a+L*.38} 36 H${a+L*.5} V44 H${a+L*.31}Z M${a+L*.54} 36 H${a+L*.65} L${a+L*.73} 44 H${a+L*.54}Z" fill="#cfe8f5" stroke="${K}" stroke-width="2"/><circle cx="${a+L*.24}" cy="62" r="${r}" fill="${K}"/><circle cx="${b-L*.24}" cy="62" r="${r}" fill="${K}"/><circle cx="${a+L*.24}" cy="62" r="${r*.4}" fill="#b8c4cf"/><circle cx="${b-L*.24}" cy="62" r="${r*.4}" fill="#b8c4cf"/>`; }
+    default: return `<rect x="${a}" y="38" width="${L}" height="24" rx="10" fill="${color}" ${st}/>`; } }
+function bigObj(em,a,b,color){ const z=1.7, c=(a+b)/2, h=(b-a)/(2*z);
+  return `<g transform="translate(${c} 50) scale(${z}) translate(${-c} -50)" style="stroke-width:2">${objSVG(em,c-h,c+h,color).replace(/stroke-width="3"/g,'stroke-width="2"')}</g>`; }
+function rulerSVG(lenMM, startMM=0, maxCM=null, color='#ffc933', em='', showMM=true){
+  if(!maxCM) maxCM=Math.min(15,Math.max(6,Math.ceil((startMM+lenMM)/10)+2));
+  const px=36, x0=24, W=x0+maxCM*px+46, y=96;
+  let s=`<svg viewBox="0 0 ${W} 150" style="width:100%;max-width:${Math.round(W*1.5)}px" role="img" aria-label="A ruler measuring in centimetres">`;
+  const a=x0+startMM/10*px, b=a+lenMM/10*px;
+  s+=`<path d="M${a} 72 V${y}M${b} 72 V${y}" stroke="${INK}" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+  s+=`<ellipse cx="${(a+b)/2}" cy="80" rx="${(b-a)/2}" ry="4" fill="rgba(0,0,0,.08)"/>`+bigObj(em,a,b,color);
+  s+=`<path d="M${a} 72 V${y}M${b} 72 V${y}" stroke="${INK}" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+  s+=`<rect x="6" y="${y}" width="${W-12}" height="46" rx="6" fill="#fff6d6" stroke="${INK}" stroke-width="3"/>`;
+  for(let m=0;m<=maxCM*10;m++){ const X=x0+m/10*px, cm=m%10===0, half=m%5===0;
+    if(!cm && !showMM && !half) continue;
+    s+=`<path d="M${X} ${y} v${cm?18:half?12:7}" stroke="${INK}" stroke-width="${cm?2.2:1.2}"/>`;
+    if(cm) s+=`<text x="${X}" y="${y+36}" text-anchor="middle" font-size="13" font-family="Fredoka Variable,sans-serif" font-weight="700" fill="${INK}">${m/10}</text>`; }
+  s+=`<text x="${W-12}" y="${y+36}" text-anchor="end" font-size="12" font-family="Fredoka Variable,sans-serif" fill="${INK}">cm</text>`;
+  return s+`</svg>`; }
+
+// Kitchen scales with a dial. g = weight shown, max = top of the dial (grams).
+const PACKS={'#sugar':['SUGAR','#ffffff','#1f7fb8'],'#flour':['FLOUR','#f6ecd8','#c0392b'],'#pasta':['PASTA','#ffc933','#1f7fb8'],'#spuds':['','#c9a46a','']};
+function packSVG(k){ const [lbl,bg,ink]=PACKS[k]||PACKS['#sugar'];
+  if(k==='#spuds') return `<path d="M96 52 Q90 20 104 6 L156 6 Q170 20 164 52Z" fill="#d9c08a" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M104 6 L156 6" stroke="${INK}" stroke-width="5"/>${[[112,38],[130,30],[148,40],[121,20],[140,16]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="11" ry="8" fill="#b9874c" stroke="${INK}" stroke-width="2"/>`).join('')}<path d="M96 52 Q90 20 104 6 L156 6 Q170 20 164 52Z" fill="none" stroke="${INK}" stroke-width="1.5" stroke-dasharray="2 5"/>`;
+  if(k==='#pasta') return `<rect x="88" y="14" width="84" height="38" rx="5" fill="${bg}" stroke="${INK}" stroke-width="3"/><rect x="100" y="21" width="60" height="16" rx="8" fill="#fff" stroke="${INK}" stroke-width="2"/><text x="130" y="33.5" text-anchor="middle" font-size="11" font-family="Fredoka Variable,sans-serif" font-weight="700" fill="${ink}">${lbl}</text>${[0,1,2,3,4].map(i=>`<path d="M${108+i*11} 41 q4 4 0 8" stroke="#c98a1f" stroke-width="2" fill="none"/>`).join('')}`;
+  return `<path d="M102 52 V10 L110 2 H150 L158 10 V52Z" fill="${bg}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M102 10 H158" stroke="${INK}" stroke-width="2"/><rect x="106" y="20" width="48" height="20" rx="4" fill="${ink}"/><text x="130" y="34.5" text-anchor="middle" font-size="11" font-family="Fredoka Variable,sans-serif" font-weight="700" fill="#fff">${lbl}</text><text x="130" y="48" text-anchor="middle" font-size="7" font-family="Fredoka Variable,sans-serif" fill="${INK}">${k==='#flour'?'2 kg':'1 kg'}</text>`; }
+function scaleSVG(g, max=1000, em=''){
+  const cx=130, cy=150, r=92, steps=max<=1000?10:max/100, a0=-120, a1=120, ang=v=>a0+(a1-a0)*v/max;
+  const pt=(deg,rr)=>[cx+rr*Math.sin(deg*Math.PI/180), cy-rr*Math.cos(deg*Math.PI/180)];
+  let s=`<svg viewBox="0 -24 260 294" style="width:100%;max-width:360px" role="img" aria-label="Kitchen scales">`;
+  s+=`<path d="M70 52 H190 L176 70 H84Z" fill="#cfd8e0" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;
+  if(em) s+=em[0]==='#'?`<g transform="translate(130 53) scale(1.45) translate(-130 -53)">${packSVG(em)}</g>`:`<text x="130" y="50" text-anchor="middle" font-size="58">${em}</text>`;
+  s+=`<rect x="30" y="70" width="200" height="190" rx="28" fill="#e5604e" stroke="${INK}" stroke-width="3"/>`;
+  s+=`<circle cx="${cx}" cy="${cy}" r="${r+8}" fill="#fff" stroke="${INK}" stroke-width="3"/>`;
+  const minor=max<=1000?50:max<=2000?100:250, major=max<=1000?100:max<=2000?500:1000;
+  for(let v=0;v<=max;v+=minor){ const big=v%major===0, d=ang(v), [x1,y1]=pt(d,r), [x2,y2]=pt(d,r-(big?14:7));
+    s+=`<path d="M${x1} ${y1} L${x2} ${y2}" stroke="${INK}" stroke-width="${big?2.4:1.3}"/>`;
+    if(big){ const [tx,ty]=pt(d,r-28); const lbl=max>1000?(v/1000)+(v?' kg':''):v; s+=`<text x="${tx}" y="${ty+4}" text-anchor="middle" font-size="${max>1000?11:10}" font-family="Fredoka Variable,sans-serif" font-weight="700" fill="${INK}">${lbl}</text>`; } }
+  s+=`<text x="${cx}" y="${cy+44}" text-anchor="middle" font-size="12" font-family="Fredoka Variable,sans-serif" fill="${INK}">${max>1000?'kg':'grams'}</text>`;
+  const [nx,ny]=pt(ang(Math.min(g,max)),r-12);
+  s+=`<path d="M${cx} ${cy} L${nx} ${ny}" stroke="#e5604e" stroke-width="4" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="7" fill="${INK}"/>`;
+  return s+`</svg>`; }
+
+function bigJug(ml,max){ const h=150, lvl=Math.round(ml/max*h);
+  let s=`<svg width="190" height="320" viewBox="0 0 120 200" role="img" aria-label="A measuring jug"><path d="M22 ${188-lvl} H78 V180 Q78 188 70 188 H30 Q22 188 22 180Z" fill="#7cc4ec"/><path d="M22 ${188-lvl} H78" stroke="#1f7fb8" stroke-width="2.5"/>`;
+  s+=`<path d="M20 20 H80 V180 Q80 190 70 190 H30 Q20 190 20 180Z" fill="rgba(255,255,255,.25)" stroke="${INK}" stroke-width="3"/><path d="M80 50 Q100 52 100 80 Q100 110 80 112" fill="none" stroke="${INK}" stroke-width="3"/>`;
+  for(let k=1;k<=20;k++){ const y=188-k*h/20, big=k%2===0; s+=`<path d="M20 ${y} h${big?12:6}" stroke="${INK}" stroke-width="${big?2:1.2}"/>`;
+    if(big) s+=`<text x="35" y="${y+3.5}" font-size="9.5" font-family="Fredoka Variable,sans-serif" font-weight="700" fill="${INK}">${k*max/20}</text>`; }
+  return s+`</svg>`; }
+function learnMeasure(){
+  let tab='len';
+  shell('Measure length with a ruler, weight with scales and capacity with a jug. Then choose the right unit.',
+    `<div class="tabs" id="mtab"><button class="btn small" data-t="len">📏 Length</button><button class="btn small" data-t="wt">⚖️ Weight</button><button class="btn small" data-t="cap">🥛 Capacity</button><button class="btn small" data-t="units">🔤 Units</button></div><div id="mvis" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:10px"></div>`);
+  const EX=[...LEN_ITEMS.slice(0,6).map(x=>['len',x]),...WT_ITEMS.map(x=>['wt',x]),...CAP_ITEMS.slice(0,4).map(x=>['cap',x]),['units','len'],['units','wt'],['units','cap']];
+  let bar=null;
+  $$('#mtab .btn').forEach(b=>b.onclick=()=>{ tab=b.dataset.t; bar&&bar.jump(e=>e[0]===tab); });
+  function draw([t,x]){ tab=t; $$('#mtab .btn').forEach(b=>b.classList.toggle('on',b.dataset.t===t)); const V=$('#mvis');
+    if(t==='len'){ V.innerHTML=rulerSVG(x[2]*10,0,null,x[3],x[1])+`<p class="working"><b>${x[0].replace(/^an? /,'The ')}</b> is <b>${x[2]} cm</b> long.<br><small>Start at 0, then read the number at the end. 1 cm = 10 mm.</small></p>`;
+      say(`Line it up with <b>0</b> on the ruler, then read the number at the other end: <b>${x[2]} cm</b>.`); }
+    else if(t==='wt'){ const max=x[2]>1000?3000:1000; V.innerHTML=scaleSVG(x[2],max,x[1])+`<p class="working"><b>${x[0].replace(/^an? /,'The ')}</b> weighs <b>${x[2]>=1000?(x[2]/1000)+' kg':x[2]+' g'}</b>${x[2]>=1000?` (${fmtN(x[2])} g)`:''}.<br><small>1 kg = 1,000 g</small></p>`;
+      say(max>1000?'These scales count in kilograms. Each small mark is <b>250 g</b>.':'These scales count in grams. Each small mark is <b>50 g</b>.'); }
+    else if(t==='cap'){ V.innerHTML=`<div style="display:flex;align-items:center;gap:20px"><span style="font-size:96px">${x[1]}</span>${bigJug(x[2],1000)}</div><p class="working"><b>${x[0].replace(/^an? /,'The ')}</b> holds <b>${x[2]} ml</b>.<br><small>1 litre = 1,000 ml</small></p>`;
+      say('Read the jug at the top of the liquid. Each numbered mark is <b>100 ml</b>.'); }
+    else { const groups={len:[['mm','millimetre','very small things: a coin, an ant'],['cm','centimetre','small things: a pencil, your hand'],['m','metre','bigger things: a door, a room, a pitch'],['km','kilometre','long distances: a walk to town, a road trip']],
+        wt:[['g','gram','light things: a pencil, an apple'],['kg','kilogram','heavy things: a bag of potatoes, a dog, you']],
+        cap:[['ml','millilitre','small amounts: a spoon of medicine, a cup'],['l','litre','big amounts: a bucket, a bath, a car\'s fuel tank']]}[x];
+      const facts={len:'10 mm = 1 cm · 100 cm = 1 m · 1,000 m = 1 km',wt:'1,000 g = 1 kg',cap:'1,000 ml = 1 litre'}[x];
+      V.innerHTML=`<div class="recipe" style="background-image:none"><table>${groups.map(([u,n,e])=>`<tr><td style="font-size:26px;font-weight:700;width:70px">${u}</td><td><b>${n}</b><br><small>${e}</small></td></tr>`).join('')}</table></div><p class="working"><b>${facts}</b></p>`;
+      say('Pick the unit that fits the size: small things get small units, big things get big units.'); } }
+  bar=exampleBar('#stage',EX,draw,([t,x])=>t==='units'?{len:'Units of length',wt:'Units of weight',cap:'Units of capacity'}[x]:`${x[1][0]==='#'?'🛍️':x[1]} ${x[0].replace(/^an? /,'')}`);
+}
+function playMeasure(){
+  const jr=S.level==='junior', N=jr?8:10; let i=0, score=0;
+  shell(jr?'Longer or shorter, read the ruler, and pick the right tool.':'Read rulers, scales and jugs, choose units, convert and estimate.',
+    `<div class="q" id="q" style="font-size:clamp(22px,3.2vw,34px)"></div><div id="vis" style="display:flex;justify-content:center;width:100%"></div><div class="opts" id="opts"></div>`,`<div style="margin-top:10px">${progressDots(N)}</div>`);
+  const next=ok=>{ if(ok) score++; markProg(i,ok?'ok':'no'); if(++i<N) ask(); else finish('measure',score,N); };
+  const jrTypes=shuffle(['longer','ruler','ruler','tool','longer','ruler','tool','jug']);
+  const srTypes=shuffle(['rulermm','rulerstart','scale','scale','jug','unit','unit','convert','convert','estimate']);
+  function ask(){ markProg(i,'now'); $('#vis').innerHTML=''; const type=jr?jrTypes[i]:srTypes[i];
+    if(type==='longer'){ const [A,B]=shuffle(LEN_ITEMS).slice(0,2); if(A[2]===B[2]) return ask(); const big=A[2]>B[2]?A:B;
+      $('#q').textContent='Which is longer?'; $('#vis').innerHTML=`<div style="width:100%;max-width:600px">${rulerSVG(A[2]*10,0,Math.max(A[2],B[2])+2,A[3],A[1],false)}${rulerSVG(B[2]*10,0,Math.max(A[2],B[2])+2,B[3],B[1],false)}</div>`; say('Look at where each one ends.');
+      return choices($('#opts'),[A,B].map(x=>({label:`${x[1]} ${x[0]}`,value:x[0]})),big[0],next,true); }
+    if(type==='ruler'){ const x=pick(LEN_ITEMS); $('#q').innerHTML=`How long is ${x[0]}?`; $('#vis').innerHTML=rulerSVG(x[2]*10,0,null,x[3],x[1],false); say('Start at 0 and read the number at the end.');
+      return choices($('#opts'),uniqOpts(x[2],()=>x[2]+pick([-2,-1,1,2]),3,v=>`${v} cm`),x[2],next); }
+    if(type==='tool'){ const [q,k]=pick(TOOL_Q); $('#q').textContent=`${q} What would you use?`; say('Length, weight or how much it holds?');
+      return choices($('#opts'),TOOLS.map(([e,n,kk])=>({label:`${e} ${n}`,value:kk})),k,next,true); }
+    if(type==='jug' && !jr){ const ml=rnd(1,9)*100+pick([0,0,50]); $('#q').textContent='How much water is in the jug?'; $('#vis').innerHTML=`<div class="jugs">${bigJug(ml,1000)}</div>`; say('Each numbered mark is <b>100 ml</b>, and the small marks in between are <b>50 ml</b>.');
+      return choices($('#opts'),uniqOpts(ml,()=>{const w=ml+pick([-100,100,-50,50,200]); return w>0&&w<=1000?w:undefined;},4,v=>`${v} ml`),ml,next); }
+    if(type==='jug'){ const a=rnd(1,4)*100, b=a+rnd(1,4)*100; const [x,y]=shuffle([a,b]); $('#q').textContent='Which jug holds more water?'; $('#vis').innerHTML=`<div class="jugs">${[x,y].map(v=>bigJug(v,1000)).join('')}</div>`; say('Look at how high the water comes.');
+      return choices($('#opts'),[x,y].map(v=>({label:`${v} ml`,value:v})),b,next,true); }
+    if(type==='rulermm'){ const x=pick(LEN_ITEMS), mm=x[2]*10+pick([5,2,7,3]); $('#q').innerHTML=`How long is ${x[0]}, in millimetres?`; $('#vis').innerHTML=rulerSVG(mm,0,null,x[3],x[1]); say('Count the whole centimetres, then the small millimetre marks. 1 cm = 10 mm.');
+      return choices($('#opts'),uniqOpts(mm,()=>mm+pick([-10,10,-5,5,-1,1]),4,v=>`${v} mm`),mm,next); }
+    if(type==='rulerstart'){ const x=pick(LEN_ITEMS.filter(z=>z[2]<=11)), st=rnd(1,3); $('#q').innerHTML=`${x[0].replace(/^an? /,'This ')} does not start at 0. How long is it?`; $('#vis').innerHTML=rulerSVG(x[2]*10,st*10,null,x[3],x[1],false); say(`It starts at <b>${st}</b>. Take that away from the number at the end.`);
+      return choices($('#opts'),uniqOpts(x[2],()=>pick([x[2]+st,x[2]+1,x[2]-1,x[2]+st-1]),4,v=>`${v} cm`),x[2],next); }
+    if(type==='scale'){ const big=Math.random()<.5, g=big?rnd(2,11)*250:rnd(1,19)*50, max=big?3000:1000;
+      $('#q').innerHTML='What do the scales show?'; $('#vis').innerHTML=scaleSVG(g,max,pick(['🛍️','🥔','🍎','📦'])); say(big?'Each small mark is <b>250 g</b>. 1,000 g = 1 kg.':'Each small mark is <b>50 g</b>.');
+      const f=v=>big?(v%1000===0?`${v/1000} kg`:`${(v/1000).toLocaleString('en-IE')} kg`):`${fmtN(v)} g`;
+      return choices($('#opts'),uniqOpts(g,()=>{const w=g+pick(big?[-250,250,500,-500]:[-50,50,100,-100]); return w>0&&w<=max?w:undefined;},4,f),g,next); }
+    if(type==='unit'){ const [thing,em,u,wr]=pick(UNIT_ITEMS); const opts=shuffle([u,...wr]).slice(0,Math.min(3,1+wr.length)); if(!opts.includes(u)) opts[0]=u;
+      $('#q').innerHTML=`${em} Which unit would you use to measure <b>${thing}</b>?`; say('Small things get small units, big things get big units.');
+      return choices($('#opts'),shuffle(opts).map(v=>({label:v,value:v})),u,next); }
+    if(type==='convert'){ const t=pick(['cm-mm','m-cm','km-m','m-cm2','cm-m']); let q,ans,f;
+      if(t==='cm-mm'){ const c=rnd(2,15); q=`<b>${c} cm</b> = how many millimetres?`; ans=c*10; f=v=>`${v} mm`; }
+      else if(t==='m-cm'){ const m=rnd(2,9); q=`<b>${m} m</b> = how many centimetres?`; ans=m*100; f=v=>`${fmtN(v)} cm`; }
+      else if(t==='km-m'){ const k=pick([1,2,3,5,1.5,2.5]); q=`<b>${k.toLocaleString('en-IE')} km</b> = how many metres?`; ans=k*1000; f=v=>`${fmtN(v)} m`; }
+      else if(t==='m-cm2'){ const m=pick([1.5,2.5,1.2,3.4,0.5]); q=`<b>${m.toLocaleString('en-IE')} m</b> = how many centimetres?`; ans=Math.round(m*100); f=v=>`${fmtN(v)} cm`; }
+      else { const c=pick([200,350,120,500,75]); q=`<b>${c} cm</b> = how many metres?`; ans=c/100; f=v=>`${v.toLocaleString('en-IE')} m`; }
+      $('#q').innerHTML=q; say('10 mm = 1 cm · 100 cm = 1 m · 1,000 m = 1 km');
+      return choices($('#opts'),uniqOpts(ans,()=>pick([ans*10,ans/10,ans*100,ans+ (ans>=100?100:1)]),4,f),ans,next); }
+    const [q,right,wr]=pick(ESTIMATES); $('#q').textContent=q; say('Think about something you know the size of.');
+    return choices($('#opts'),shuffle([right,...wr]).map(v=>({label:v,value:v})),right,next,true);
+  }
+  ask();
+}
+
+// =====================================================================
 // CALENDAR QUEST
 // =====================================================================
 const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -1533,6 +1691,7 @@ const CURR={
   data:{strand:'Data and chance',units:['Data','Chance'],jr:'Reading pictograms: how many, most and least',sr:'Reading bar charts with scales, comparing data, the language of chance'},
   focal:{strand:'All strands',units:['Mathematical language as Gaeilge'],jr:'Number and shape words in Irish',sr:'Operation, time and fraction words in Irish'},
   gaa:{strand:'Number',units:['Sets and operations','Uses of number'],jr:'A goal is 3 points: adding small scores, who is winning',sr:'Multiplying and adding to find totals, winning margins, points needed to draw'},
+  measure:{strand:'Measures',units:['Length','Weight','Capacity'],jr:'Comparing lengths, measuring in centimetres, choosing a ruler, scales or jug',sr:'Reading rulers to the millimetre, scales and jugs with in-between marks, choosing units, converting mm, cm, m and km, estimating'},
   bake:{strand:'Measures',units:['Measuring (weight and capacity)','Time','Sets and operations (Number)'],jr:'Doubling and halving, heavier and lighter, more and less',sr:'Scaling recipes, grams to kilograms, millilitres to litres, baking times'},
   calendar:{strand:'Measures',units:['Time'],jr:'Days of the week, months of the year, seasons',sr:'Reading calendars, days in each month, counting days between dates, leap years'},
   detect:{strand:'Number',units:['Numeration and counting','Sets and operations'],jr:'Odd and even numbers, counting in 2s, 5s and 10s',sr:'Multiples, factors, prime numbers, square numbers, lowest common multiple'},
@@ -1619,6 +1778,7 @@ function home(){
       ${card('m11','focal','Gaeilge','Cúpla Focal','Maths words as Gaeilge: a haon, a dó, cearnóg, móide…')}
       ${card('m12','gaa','Number','GAA Scoreboard','A goal is worth 3 points! Work out the scores and who is winning.')}
       ${card('m13','bake','Measures','Bake Off','Double the pancakes, halve the scones. Grams, kilos and millilitres.')}
+      ${card('m17','measure','Measures','Measure It','Read rulers, scales and jugs, and pick the right unit: cm, kg or ml?')}
       ${card('m14','calendar','Time','Calendar Quest','Days, months and seasons. How many days until Christmas?')}
       ${card('m15','detect','Number','Number Detectives','Odd and even, multiples, factors and prime numbers on a hundred square.')}
       ${card('m16','sprint','Number','Mental Maths Sprint','Clever tricks for quick sums, then race the clock.')}
@@ -1632,8 +1792,8 @@ function home(){
 }
 function help(){
   modal(`<div class="helpbox"><h2>Junior or Senior?</h2>
-    <div class="helpgrid"><div style="background:#fff4cf"><h4>🐣 Junior</h4><p class="helpnote" style="margin:0 0 6px">Infants to 2nd class</p><ul><li><b>Times Table Trail:</b> adding and taking away within 20, with counters to help</li><li><b>Fraction Pizzeria:</b> halves, thirds and quarters</li><li><b>Clock Shop:</b> o'clock, half past, quarter past and quarter to</li><li><b>Number Hop:</b> tens and ones to 99</li><li><b>Euro Shop:</b> count coins and pay exactly</li><li><b>Shape Detective:</b> name 2D shapes, count sides</li><li><b>Treasure Grid:</b> follow arrows</li><li><b>Pattern Machine:</b> what comes next?</li><li><b>Data Detectives:</b> picture charts</li><li><b>Cúpla Focal:</b> numbers and shapes</li><li><b>GAA Scoreboard:</b> small scores, who's winning</li><li><b>Bake Off:</b> doubles, halves, heavier and lighter</li><li><b>Calendar Quest:</b> days, months, seasons</li><li><b>Number Detectives:</b> odd and even, counting in steps</li><li><b>Mental Maths Sprint:</b> 15 quick sums to 20</li><li>Answers to pick from</li></ul></div>
-    <div style="background:#dcefff"><h4>🦅 Senior</h4><p class="helpnote" style="margin:0 0 6px">3rd to 6th class</p><ul><li><b>Times Table Trail:</b> 20 times-table questions against the clock, typed in</li><li><b>Fraction Pizzeria:</b> equal fractions, fractions of amounts, decimals and percentages</li><li><b>Clock Shop:</b> 5-minute times, setting the clock, 24-hour time and train timetables</li><li><b>Number Hop:</b> place value to thousands, rounding, decimals</li><li><b>Euro Shop:</b> totals, change and budgets</li><li><b>Shape Detective:</b> faces, edges, vertices, angles, symmetry</li><li><b>Treasure Grid:</b> coordinates and compass points</li><li><b>Pattern Machine:</b> sequences, rules, missing numbers</li><li><b>Data Detectives:</b> bar charts and chance</li><li><b>Cúpla Focal:</b> sums and words as Gaeilge</li><li><b>GAA Scoreboard:</b> totals, margins, points to draw</li><li><b>Bake Off:</b> scaling recipes, kg and litres, baking times</li><li><b>Calendar Quest:</b> reading calendars, days between dates, leap years</li><li><b>Number Detectives:</b> multiples, factors, primes, squares</li><li><b>Mental Maths Sprint:</b> 20 mixed questions, typed, against the clock</li></ul></div></div>
+    <div class="helpgrid"><div style="background:#fff4cf"><h4>🐣 Junior</h4><p class="helpnote" style="margin:0 0 6px">Infants to 2nd class</p><ul><li><b>Times Table Trail:</b> adding and taking away within 20, with counters to help</li><li><b>Fraction Pizzeria:</b> halves, thirds and quarters</li><li><b>Clock Shop:</b> o'clock, half past, quarter past and quarter to</li><li><b>Number Hop:</b> tens and ones to 99</li><li><b>Euro Shop:</b> count coins and pay exactly</li><li><b>Shape Detective:</b> name 2D shapes, count sides</li><li><b>Treasure Grid:</b> follow arrows</li><li><b>Pattern Machine:</b> what comes next?</li><li><b>Data Detectives:</b> picture charts</li><li><b>Cúpla Focal:</b> numbers and shapes</li><li><b>GAA Scoreboard:</b> small scores, who's winning</li><li><b>Bake Off:</b> doubles, halves, heavier and lighter</li><li><b>Measure It:</b> longer and shorter, read a ruler in cm, pick the right tool</li><li><b>Calendar Quest:</b> days, months, seasons</li><li><b>Number Detectives:</b> odd and even, counting in steps</li><li><b>Mental Maths Sprint:</b> 15 quick sums to 20</li><li>Answers to pick from</li></ul></div>
+    <div style="background:#dcefff"><h4>🦅 Senior</h4><p class="helpnote" style="margin:0 0 6px">3rd to 6th class</p><ul><li><b>Times Table Trail:</b> 20 times-table questions against the clock, typed in</li><li><b>Fraction Pizzeria:</b> equal fractions, fractions of amounts, decimals and percentages</li><li><b>Clock Shop:</b> 5-minute times, setting the clock, 24-hour time and train timetables</li><li><b>Number Hop:</b> place value to thousands, rounding, decimals</li><li><b>Euro Shop:</b> totals, change and budgets</li><li><b>Shape Detective:</b> faces, edges, vertices, angles, symmetry</li><li><b>Treasure Grid:</b> coordinates and compass points</li><li><b>Pattern Machine:</b> sequences, rules, missing numbers</li><li><b>Data Detectives:</b> bar charts and chance</li><li><b>Cúpla Focal:</b> sums and words as Gaeilge</li><li><b>GAA Scoreboard:</b> totals, margins, points to draw</li><li><b>Bake Off:</b> scaling recipes, kg and litres, baking times</li><li><b>Measure It:</b> rulers in mm, scales and jugs, choosing units, converting and estimating</li><li><b>Calendar Quest:</b> reading calendars, days between dates, leap years</li><li><b>Number Detectives:</b> multiples, factors, primes, squares</li><li><b>Mental Maths Sprint:</b> 20 mixed questions, typed, against the clock</li></ul></div></div>
     <p class="helpnote">📖 <b>Learn mode</b> is the same at both levels. The level changes 🎮 <b>Play mode</b> only.</p>
     <div style="text-align:center;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn" id="helpCurr">📚 Curriculum links</button><button class="btn primary" id="helpOk">Got it!</button></div></div>`);
   $('#helpOk').onclick=closeModal; $('#helpCurr').onclick=curriculum;
