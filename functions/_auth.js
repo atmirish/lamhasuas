@@ -121,3 +121,40 @@ export async function deleteDevices(env, code) {
     cursor = l.list_complete ? null : l.cursor;
   } while (cursor);
 }
+
+// ---- teacher codes: a second code for teacher-only things (the classroom tools). Never typed into pupils' devices. ----
+// Stored on the code record as tchKey, with a lookup  tch:<KEY> -> class code.
+export const normTeacher = k => { const s = String(k || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^TCH/, ''); return s ? 'TCH-' + s : ''; };
+export function newTeacherKey() {
+  const b = crypto.getRandomValues(new Uint8Array(6));
+  return 'TCH-' + Array.from(b, x => KEYCH[x % KEYCH.length]).join('');
+}
+// give a record a teacher code (or a new one), and point the lookup at its class code. Does not save the record.
+export async function setTeacherKey(env, rec, fresh = false) {
+  if (rec.tchKey && !fresh) { await env.LS_KV.put('tch:' + rec.tchKey, rec.code); return rec.tchKey; }
+  if (rec.tchKey) await env.LS_KV.delete('tch:' + rec.tchKey);
+  let k;
+  for (let i = 0; i < 20; i++) { k = newTeacherKey(); if (!(await env.LS_KV.get('tch:' + k))) break; }
+  rec.tchKey = k;
+  await env.LS_KV.put('tch:' + k, rec.code);
+  return k;
+}
+const tkh = async (env, key) => (await sig(env, 'tk:' + normTeacher(key))).slice(0, 12);
+export async function makeTeacherToken(env, code, key, expires) {
+  let exp = Math.floor(Date.now() / 1000) + 365 * 86400;
+  if (expires) exp = Math.min(exp, Math.floor(Date.parse(expires + 'T23:59:59Z') / 1000));
+  const kh = await tkh(env, key);
+  return `t1.${exp}.${code}.${kh}.${await sig(env, ['t1', exp, code, kh].join('.'))}`;
+}
+// the teacher cookie is good while the code is on and its teacher code hasn't been changed
+export async function checkTeacher(env, tok) {
+  const p = String(tok || '').split('.');
+  if (p.length !== 5 || p[0] !== 't1') return null;
+  const [, exp, code, kh, s] = p;
+  if (!same(await sig(env, ['t1', exp, code, kh].join('.')), s)) return null;
+  const rec = await findCode(env, code);
+  if (usable(rec) !== 'ok' || !rec.tchKey) return null;
+  if (+exp < Date.now() / 1000 && !(rec.expires && Date.parse(rec.expires + 'T23:59:59Z') / 1000 > +exp)) return null;
+  if (!same(kh, await tkh(env, rec.tchKey))) return null;
+  return rec;
+}

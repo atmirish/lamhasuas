@@ -91,6 +91,13 @@
     </div>
 
     <div class="act">
+      <h3>🧰 Teacher code</h3>
+      <p>Teachers use this code to open the classroom tools (name picker, timer, group maker and noise meter). Share it with staff only, never with pupils. If it gets out, make a new one: the old code stops working straight away.</p>
+      <p class="newc" style="display:inline-block;margin:0 0 10px"><b id="sTch"></b></p><br>
+      <button class="mbtn plain" id="bTch" type="button">Get a new teacher code</button>
+    </div>
+
+    <div class="act">
       <h3>🔒 Lock all devices</h3>
       <p>Every computer, tablet and whiteboard using the code is locked, and the count goes back to 0. Teachers unlock again with the same code. Useful if you've replaced computers or reached your limit.</p>
       <button class="mbtn plain" id="bLock" type="button">Lock all devices</button>
@@ -100,7 +107,7 @@
       <h3>🔁 Get a new class code</h3>
       <p>If the code has been shared outside the school, get a new one. The old code stops working everywhere straight away, so you'll need to give staff the new code.</p>
       <button class="mbtn plain" id="bNew" type="button">Get a new class code</button>
-      <div class="newc" id="newBox" hidden><p style="margin:0 0 4px">Your new class code:</p><b id="newCode"></b><p style="margin:8px 0 0;font-size:15px">Your manager key stays the same.</p></div>
+      <div class="newc" id="newBox" hidden><p style="margin:0 0 4px">Your new class code:</p><b id="newCode"></b><p style="margin:8px 0 0;font-size:15px">Your manager key and teacher code stay the same.</p></div>
     </div>
 
     <div class="act">
@@ -126,6 +133,7 @@ function render(j){
   $('#sDev').textContent=j.devices+(j.limit?' of '+j.limit:'');
   $('#sBar').style.width=(j.limit?Math.min(100,Math.round(100*j.devices/j.limit)):0)+'%';
   $('#sExp').textContent=fmt(j.expires);
+  $('#sTch').textContent=j.teacherCode||'';
   var n={off:'This code has been switched off. Contact Lámha Suas.',expired:'This code has expired. Contact Lámha Suas to renew.'}[j.status]||(j.lastUsed?'Last unlocked on a new device: '+fmt(j.lastUsed)+'.':'');
   if(j.limit&&j.devices>=j.limit&&j.status==='ok') n='The code is full, so no more devices can be unlocked. Lock all devices, or email us for more.';
   $('#sNote').textContent=n;
@@ -145,6 +153,11 @@ $('#bLock').onclick=function(){
   if(!confirm(T('Lock every device using '+S.code+'? Teachers will need to type the code again on each device.')))return;
   var m=$('#mp'); m.className='mmsg'; m.textContent='Locking…';
   call('lockall').then(function(j){ if(j.ok){render(j); m.className='mmsg ok'; m.textContent='All devices locked. The count is back to 0.';} else {m.className='mmsg no'; m.textContent="That didn't work. Try again.";} });
+};
+$('#bTch').onclick=function(){
+  if(!confirm(T('Get a new teacher code? The old one stops working straight away, and teachers will need the new one to open the classroom tools.')))return;
+  var m=$('#mp'); m.className='mmsg'; m.textContent='Making a new teacher code…';
+  call('newteacher').then(function(j){ if(j.ok){render(j); m.className='mmsg ok'; m.textContent='Done. Your new teacher code is '+j.teacherCode+'. Give it to your teachers.';} else {m.className='mmsg no'; m.textContent="That didn't work. Try again.";} });
 };
 $('#bNew').onclick=function(){
   if(!confirm(T('Get a new class code? '+S.code+' stops working everywhere straight away.')))return;

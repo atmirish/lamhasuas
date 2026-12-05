@@ -1,5 +1,5 @@
 import { queueReminder } from '../../_remind.js';
-import { isAdmin, json, norm, nextAugust31, today, countDevices, newCode, newManagerKey, managerHash, deleteDevices, sig } from '../../_auth.js';
+import { isAdmin, json, norm, nextAugust31, today, countDevices, newCode, newManagerKey, managerHash, deleteDevices, sig, setTeacherKey } from '../../_auth.js';
 // GET: list every school code.  POST {action:'create'|'update'|'delete', ...}: add, change or delete one.
 // never send the manager key's hash to the page (the key itself, mgrKey, is shown to the admin only)
 const safe = r => { const o = { ...r, hasManagerKey: !!r.mgrHash }; delete o.mgrHash; return o; };
@@ -11,7 +11,9 @@ export async function onRequest({ request, env }) {
     const out = []; let cursor;
     do {
       const l = await env.LS_KV.list({ prefix: 'code:', cursor });
-      for (const k of l.keys) { const r = await env.LS_KV.get(k.name, 'json'); if (r) { r.devices = await countDevices(env, r.code); out.push(safe(r)); } }
+      for (const k of l.keys) { const r = await env.LS_KV.get(k.name, 'json'); if (r) {
+        if (!r.tchKey && r.code) { await setTeacherKey(env, r); await env.LS_KV.put(k.name, JSON.stringify(r)); }   // older codes get a teacher code
+        r.devices = await countDevices(env, r.code); out.push(safe(r)); } }
       cursor = l.list_complete ? null : l.cursor;
     } while (cursor);
     out.sort((a, b) => (b.created || '').localeCompare(a.created || ''));
@@ -29,8 +31,9 @@ export async function onRequest({ request, env }) {
     const rec = { code, school, roll: clean(b.roll, 12).toUpperCase(), email: clean(b.email, 120), plan: clean(b.plan, 20) || 'school',
       limit: Math.max(0, Math.min(5000, parseInt(b.limit, 10) || 0)), devices: 0, active: true,
       expires: /^\d{4}-\d{2}-\d{2}$/.test(b.expires || '') ? b.expires : nextAugust31(), created: today(), note: clean(b.note, 200), lang: b.lang === 'ga' ? 'ga' : 'en', mgrHash: await managerHash(env, mkey), mgrKey: mkey };
+    await setTeacherKey(env, rec);
     await env.LS_KV.put('code:' + code, JSON.stringify(rec));
-    return json({ ok: true, code: safe(rec), managerKey: mkey });
+    return json({ ok: true, code: safe(rec), managerKey: mkey, teacherCode: rec.tchKey });
   }
   if (b.action === 'update') {
     const code = norm(b.code), rec = await env.LS_KV.get('code:' + code, 'json');
@@ -47,6 +50,7 @@ export async function onRequest({ request, env }) {
     if (b.resetDevices) { await deleteDevices(env, code); rec.devices = 0; }
     let mkey;
     if (b.newManagerKey) { mkey = newManagerKey(); rec.mgrHash = await managerHash(env, mkey); rec.mgrKey = mkey; }
+    if (b.newTeacherKey) await setTeacherKey(env, rec, true);
     await env.LS_KV.put('code:' + code, JSON.stringify(rec));
     return json({ ok: true, code: safe(rec), managerKey: mkey });
   }
@@ -63,7 +67,7 @@ export async function onRequest({ request, env }) {
       cursor = l.list_complete ? null : l.cursor;
     } while (cursor);
     const t = await env.LS_KV.get('code:TEST-8472', 'json');
-    if (t) { t.active = true; t.devices = 0; if (t.expires && t.expires < today()) t.expires = nextAugust31(); await env.LS_KV.put('code:TEST-8472', JSON.stringify(t)); }
+    if (t) { t.active = true; t.devices = 0; if (t.expires && t.expires < today()) t.expires = nextAugust31(); await setTeacherKey(env, t); await env.LS_KV.put('code:TEST-8472', JSON.stringify(t)); }
     return json({ ok: true, removed: n });
   }
   if (b.action === 'delete') {
@@ -74,6 +78,7 @@ export async function onRequest({ request, env }) {
     if (rec.plan !== 'trial') return json({ ok: false, reason: 'Only free trials can be deleted. Switch other codes off instead.' }, 400);
     await deleteDevices(env, code);
     await env.LS_KV.delete('code:' + code);
+    if (rec.tchKey) await env.LS_KV.delete('tch:' + rec.tchKey);
     if (rec.email) {
       const mk = 'trialmail:' + (await sig(env, 'mail:' + rec.email)).slice(0, 24), m = await env.LS_KV.get(mk, 'json');
       if (!m || m.code === code) await env.LS_KV.delete(mk);

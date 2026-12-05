@@ -151,7 +151,8 @@
       <p class="trcode" id="trcode"></p>
       <p id="trinfo" style="margin:6px 0 12px"></p>
       <p style="margin:0 0 12px"><button class="ubtn" id="trunlock" type="button">Unlock this device now</button></p>
-      <p style="font-size:15px;margin:0">📝 Write the code down. On each other computer, tablet or whiteboard, go to <a href="../unlock/">lamhasuas.ie/unlock</a> and type it in once.</p>
+      <div id="trtch" hidden style="background:#fff;border:2px solid var(--ink);border-radius:14px;padding:10px 14px;margin:0 0 12px"><p style="margin:0 0 4px;font-weight:700">🧰 Your teacher code (just for you)</p><p class="trcode" id="trtk" style="font-size:30px!important"></p><p style="font-size:15px;margin:4px 0 0">This opens the <a href="../tools/">classroom tools</a>: name picker, timer, group maker and noise meter. Don't type it into pupils' tablets.</p></div>
+      <p style="font-size:15px;margin:0">📝 Write the codes down. On each other computer, tablet or whiteboard, go to <a href="../unlock/">lamhasuas.ie/unlock</a> and type it in once.</p>
     </div>
     <p style="font-size:15px">Every teacher can have their own free trial. We keep your name, school, roll number and email to look after your trial and to tell you when it's ending. If you tick the news box and confirm, we'll also send you news now and then. We use them for nothing else.</p>
   </section>
@@ -192,7 +193,7 @@ $('trf').addEventListener('submit',function(e){e.preventDefault();var b=$('trgo'
 if(!$('trteach').checked){m.className='tmsg no';m.textContent='Please tick the box to say you teach at this school.';return;}
 b.disabled=true;m.textContent='Making your code…';
 fetch('/api/trial',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:$('trname').value,school:$('trschool').value,roll:$('trroll').value,email:$('tremail').value,website:$('trweb').value,teacher:$('trteach').checked,news:$('trnews').checked})})
-.then(function(x){return x.json()}).then(function(r){if(r.ok){m.textContent='';$('trf').hidden=true;$('trcode').textContent=r.code;
+.then(function(x){return x.json()}).then(function(r){if(r.ok){m.textContent='';$('trf').hidden=true;$('trcode').textContent=r.code;if(r.teacherCode){$('trtk').textContent=r.teacherCode;$('trtch').hidden=false;}
 $('trinfo').textContent=r.school+': every game, on up to '+r.limit+' devices, until '+r.expiresText+'.'+(r.emailed?' We have emailed it to you too.':'');$('trdone').hidden=false;$('trdone').scrollIntoView({behavior:'smooth',block:'center'});return;}
 m.className='tmsg no';m.textContent=r.message||r.reason||'Something went wrong. Please try again.';b.disabled=false;})
 .catch(function(){m.className='tmsg no';m.textContent='Something went wrong. Please try again.';b.disabled=false;});});

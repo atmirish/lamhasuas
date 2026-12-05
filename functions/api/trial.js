@@ -1,4 +1,4 @@
-import { newCode, newManagerKey, managerHash, today, json, sig } from '../_auth.js';
+import { newCode, newManagerKey, managerHash, setTeacherKey, today, json, sig } from '../_auth.js';
 import { clean, okEmail, plansOpen } from '../_pay.js';
 import { newsLinks, newsKey } from '../_news.js';
 import { SCHOOLS } from '../_schools.js';
@@ -50,6 +50,7 @@ export async function onRequestPost({ request, env }) {
   const expires = addDays(TRIAL_DAYS(env) - 1);
   const rec = { code, school: known[0], schoolTyped: school, county: known[1], verified, teacher: name, roll, email, plan: 'trial', limit: TRIAL_DEVICES(env), devices: 0, active: true,
     expires, created: today(), note: `Free ${TRIAL_DAYS(env)}-day trial · ${verified ? 'email verified ✓' : 'email not verified'}`, lang: 'en', mgrHash: await managerHash(env, newManagerKey()) };
+  const teacherCode = await setTeacherKey(env, rec);
   await env.LS_KV.put('code:' + code, JSON.stringify(rec));
   const prev = await env.LS_KV.get(rollKey, 'json');                // how many teachers at this school have tried it (for the admin page)
   const codes = (prev && (prev.codes || (prev.code ? [prev.code] : []))) || [];
@@ -68,7 +69,7 @@ export async function onRequestPost({ request, env }) {
       newsLink = (await newsLinks(env, new URL(request.url).origin, email)).confirm;
     }
   }
-  const m = trialMail(name, code, rec.limit, expires, plansOpen(env), newsLink, new URL(request.url).origin);
+  const m = trialMail(name, code, rec.limit, expires, plansOpen(env), newsLink, new URL(request.url).origin, teacherCode);
   const emailed = await send(env, email, m);
-  return json({ ok: true, code, school: known[0], verified, expires, expiresText: nice(expires), limit: rec.limit, emailed });
+  return json({ ok: true, code, teacherCode, school: known[0], verified, expires, expiresText: nice(expires), limit: rec.limit, emailed });
 }

@@ -185,6 +185,7 @@ dialog .row{justify-content:flex-start}
     </section>
 
     <p class="note" style="margin:18px 0 6px">🔒 Class lists are saved in this web browser only. Lámha Suas never sees them. Use <b>Edit class → Save to a file</b> to take a list to another computer.</p>
+    <p class="note" style="margin:0 0 6px">Opened with your teacher code. On a shared computer? <button class="tb" type="button" id="tlOut" style="font-size:15px;padding:4px 10px">🔒 Lock the tools on this computer</button></p>
   </main>
 </div>
 
@@ -314,6 +315,8 @@ function loop(){ if(!mic) return; mic.an.getFloatTimeDomainData(mic.buf); let s=
 $('#nGo').onclick=()=>mic?stopNoise():startNoise();
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) stopNoise(); });
 
+$('#tlOut').onclick=()=>{ if(!confirm('Lock the classroom tools on this computer? You will need your teacher code to open them again. Your class lists stay saved.')) return;
+  fetch('/api/teacher',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'signout'})}).finally(()=>location.reload()); };
 // ---------- start ----------
 if(GA){ $('#pName').innerHTML=bi('Who\'s next?','Cé atá ann?'); $('#nLabel').innerHTML=bi('Quiet, please','Ciúnas, le do thoil'); $('#tSub').textContent=bi1('Timer','Amadóir'); $('label[for=cls]').textContent=bi1('Class','Rang');
   const TG={pick:'Roghnóir ainmneacha',timer:'Amadóir',groups:'Grúpaí',noise:'Méadar torainn'};

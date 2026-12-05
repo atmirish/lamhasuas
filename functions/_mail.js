@@ -56,10 +56,15 @@ An online resource for Irish primary schools. No ads, no pupil accounts.<br>
 }
 const link = (o, path, label) => `<a href="${esc((o || SITE) + path)}" style="color:${INK};font-weight:bold">${esc(label)}</a>`;
 
-export const trialMail = (name, code, limit, expires, open, newsLink, origin) => {
+// the teacher code: for the teacher only (classroom tools), never typed into pupils' devices
+const TEACHER_TEXT = k => `Your teacher code is: ${k}\n\nThis one is just for you. It opens the classroom tools (name picker, timer, group maker and noise meter) at lamhasuas.ie/tools. Don't type it into pupils' tablets.\n\n`;
+const TEACHER_PARTS = (k, origin) => k ? [{ key: k, label: 'Your teacher code (just for you)' },
+  { p: `This one is just for you. It opens the classroom tools (name picker, timer, group maker and noise meter) at ${link(origin, '/tools/', 'lamhasuas.ie/tools')}. Don't type it into pupils' tablets.` }] : [];
+export const trialMail = (name, code, limit, expires, open, newsLink, origin, teacherCode) => {
   const text = `Hello ${name},\n\nThanks for trying Lámha Suas with your class.\n\nYour class code is: ${code}\n\n` +
     `It unlocks every game in every subject on up to ${limit} devices until ${nice(expires)}.\n\n` +
     `To use it, go to lamhasuas.ie/unlock on each computer, tablet or whiteboard and type the code in once.\n\n` +
+    (teacherCode ? TEACHER_TEXT(teacherCode) : '') +
     (open ? `If you'd like to keep every game after your trial, you can buy a Teacher or Classroom plan at lamhasuas.ie/schools.`
           : `Teacher, Classroom and School plans are coming soon. If you'd like more time with your class, just reply to this email.`) +
     (newsLink ? `\n\nYou asked us to send you news about Lámha Suas, such as when the paid plans open. Please confirm by opening this link:\n${newsLink}\n\nIf you didn't ask for this, ignore it and we won't send you anything else.` : '') + SIGN;
@@ -70,6 +75,7 @@ export const trialMail = (name, code, limit, expires, open, newsLink, origin) =>
     { p: `It unlocks every game in every subject on up to <b>${esc(limit)} devices</b> until <b>${esc(nice(expires))}</b>.` },
     { p: `On each computer, tablet or whiteboard, go to ${link(origin, '/unlock/', 'lamhasuas.ie/unlock')} and type the code in once. Children never need to log in.` },
     { button: ['Unlock a device', (origin || SITE) + '/unlock/'] },
+    ...TEACHER_PARTS(teacherCode, origin),
     { p: open ? `If you'd like to keep every game after your trial, you can buy a Teacher or Classroom plan at ${link(origin, '/schools/', 'lamhasuas.ie/schools')}.`
               : `Teacher, Classroom and School plans are coming soon. If you'd like more time with your class, just reply to this email.` },
   ];
@@ -103,11 +109,12 @@ export const reminderMail = (name, code, expires, p, origin) => {
   return { subject: 'Your Lámha Suas free trial ends in a week', text, html: layout(origin, { preheader: `Your trial ends on ${nice(expires)}`, heading: 'Your free trial ends in a week', parts }) };
 };
 
-export const purchaseMail = (name, planName, code, limit, expires, managerKey, origin) => {
+export const purchaseMail = (name, planName, code, limit, expires, managerKey, origin, teacherCode) => {
   const text = `Hello ${name || 'there'},\n\nThank you for buying a Lámha Suas ${planName}.\n\nYour class code is: ${code}\n\n` +
     `It unlocks every game in every subject on up to ${limit} devices until ${nice(expires)}.\n\n` +
     `To use it, go to lamhasuas.ie/unlock on each computer, tablet or whiteboard and type the code in once. ` +
     `Children never need to log in.\n\n` +
+    (teacherCode ? TEACHER_TEXT(teacherCode) : '') +
     (managerKey ? `Your manager key is: ${managerKey}\n\nKeep it safe. With your code and this key you can see your devices, ` +
       `lock them all or get a new code at lamhasuas.ie/school.\n\n` : '') +
     `Your card receipt comes separately from the payment company. If you have any questions, just reply to this email.` + SIGN;
@@ -119,6 +126,7 @@ export const purchaseMail = (name, planName, code, limit, expires, managerKey, o
     { p: `On each computer, tablet or whiteboard, go to ${link(origin, '/unlock/', 'lamhasuas.ie/unlock')} and type the code in once. Children never need to log in.` },
     { button: ['Unlock a device', (origin || SITE) + '/unlock/'] },
   ];
+  parts.push(...TEACHER_PARTS(teacherCode, origin));
   if (managerKey) parts.push({ key: managerKey, label: 'Your manager key' },
     { p: `Keep it safe. With your code and this key you can see your devices, lock them all or get a new code at ${link(origin, '/school/', 'lamhasuas.ie/school')}.` });
   parts.push({ small: 'Your card receipt comes separately from the payment company. If you have any questions, just reply to this email.' });

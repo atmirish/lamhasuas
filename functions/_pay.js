@@ -1,4 +1,4 @@
-import { newCode, newManagerKey, managerHash, today, json } from './_auth.js';
+import { newCode, newManagerKey, managerHash, setTeacherKey, today, json } from './_auth.js';
 import { send, purchaseMail } from './_mail.js';
 import { SCHOOLS } from './_schools.js';
 
@@ -49,7 +49,7 @@ export async function fulfil(env, sid, info) {
     const k = await env.LS_KV.get('ordkey:' + sid);
     const rec = await env.LS_KV.get('code:' + done.code, 'json');
     const pl = rec ? planOf(rec.plan) : 'teacher';
-    return { code: done.code, managerKey: k || '', expires: rec ? rec.expires : '', limit: rec ? rec.limit : 0, plan: pl, planName: PLANS[pl].name, emailed: !!(rec && rec.emailed), again: true };
+    return { code: done.code, teacherCode: rec ? rec.tchKey || '' : '', managerKey: k || '', expires: rec ? rec.expires : '', limit: rec ? rec.limit : 0, plan: pl, planName: PLANS[pl].name, emailed: !!(rec && rec.emailed), again: true };
   }
   const name = clean(info.name, 60), { roll, school } = schoolOf(info.roll, info.school);
   const plan = planOf(info.plan);
@@ -59,14 +59,15 @@ export async function fulfil(env, sid, info) {
     limit: LIMIT(env, plan), devices: 0, active: true, expires: teacherExpiry(), created: today(),
     note: `Bought online${info.amount ? ' · €' + (info.amount / 100).toFixed(2) : ''}${info.demo ? ' · TEST payment' : ''}`,
     order: sid, lang: 'en', mgrHash: await managerHash(env, mkey), mgrKey: mkey };
+  const teacherCode = await setTeacherKey(env, rec);
   await env.LS_KV.put('code:' + code, JSON.stringify(rec));
   await env.LS_KV.put('order:' + sid, JSON.stringify({ code, created: today() }));
   await env.LS_KV.put('ordkey:' + sid, mkey, { expirationTtl: 7 * 24 * 3600 });   // the thanks page can show it again for a week
   // email the code and manager key to the receipt address (once: a repeat visit returns early above)
-  const m = purchaseMail(name, PLANS[plan].name, code, rec.limit, rec.expires, mkey, info.origin);
+  const m = purchaseMail(name, PLANS[plan].name, code, rec.limit, rec.expires, mkey, info.origin, teacherCode);
   const emailed = await send(env, rec.email, m);
   if (emailed) { rec.emailed = today(); await env.LS_KV.put('code:' + code, JSON.stringify(rec)); }
-  return { code, managerKey: mkey, expires: rec.expires, limit: rec.limit, plan, planName: PLANS[plan].name, emailed };
+  return { code, teacherCode, managerKey: mkey, expires: rec.expires, limit: rec.limit, plan, planName: PLANS[plan].name, emailed };
 }
 
 export { json };
