@@ -1366,8 +1366,8 @@ function jugSVG(ml,max){ const h=150, lvl=Math.round(ml/max*h);
 // =====================================================================
 const LEN_ITEMS=[['a crayon','🖍️',9,'#e5604e'],['a pencil','✏️',13,'#ffc933'],['a paperclip','📎',3,'#9aa9b6'],['a key','🔑',6,'#e5a35a'],['a spoon','🥄',14,'#b8c4cf'],
   ['a feather','🪶',11,'#8e6bd8'],['a leaf','🍃',7,'#2fa66a'],['an eraser','🧽',4,'#f29ab0'],['a worm','🪱',10,'#d98a6a'],['a toy car','🚗',8,'#1f7fb8']];
-const WT_ITEMS=[['an apple','🍎',150],['a bag of sugar','🍬',1000],['a block of butter','🧈',250],['a bunch of bananas','🍌',600],['a packet of pasta','🍝',500],
-  ['a pear','🍐',200],['a tin of beans','🥫',400],['a melon','🍈',1500],['a bag of potatoes','🥔',2500],['a bag of flour','🌾',2000]];
+const WT_ITEMS=[['an apple','🍎',150],['a bag of sugar','#sugar',1000],['a block of butter','🧈',250],['a bunch of bananas','🍌',600],['a packet of pasta','#pasta',500],
+  ['a pear','🍐',200],['a tin of beans','🥫',400],['a melon','🍈',1500],['a bag of potatoes','#spuds',2500],['a bag of flour','#flour',2000]];
 const CAP_ITEMS=[['a glass of milk','🥛',250],['a mug of tea','☕',300],['a carton of juice','🧃',1000],['a bottle of water','💧',500],['a bowl of soup','🍲',400],['a jug of lemonade','🍋',750]];
 const UNIT_ITEMS=[ // [thing, emoji, right unit, wrong units]
   ['the thickness of a coin','🪙','mm',['m','km']],['the length of an ant','🐜','mm',['m','km']],['the length of a pencil','✏️','cm',['km','m']],['the width of your hand','✋','cm',['km','m']],
@@ -1423,12 +1423,17 @@ function rulerSVG(lenMM, startMM=0, maxCM=null, color='#ffc933', em='', showMM=t
   return s+`</svg>`; }
 
 // Kitchen scales with a dial. g = weight shown, max = top of the dial (grams).
+const PACKS={'#sugar':['SUGAR','#ffffff','#1f7fb8'],'#flour':['FLOUR','#f6ecd8','#c0392b'],'#pasta':['PASTA','#ffc933','#1f7fb8'],'#spuds':['','#c9a46a','']};
+function packSVG(k){ const [lbl,bg,ink]=PACKS[k]||PACKS['#sugar'];
+  if(k==='#spuds') return `<path d="M96 52 Q90 20 104 6 L156 6 Q170 20 164 52Z" fill="#d9c08a" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M104 6 L156 6" stroke="${INK}" stroke-width="5"/>${[[112,38],[130,30],[148,40],[121,20],[140,16]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="11" ry="8" fill="#b9874c" stroke="${INK}" stroke-width="2"/>`).join('')}<path d="M96 52 Q90 20 104 6 L156 6 Q170 20 164 52Z" fill="none" stroke="${INK}" stroke-width="1.5" stroke-dasharray="2 5"/>`;
+  if(k==='#pasta') return `<rect x="88" y="14" width="84" height="38" rx="5" fill="${bg}" stroke="${INK}" stroke-width="3"/><rect x="100" y="21" width="60" height="16" rx="8" fill="#fff" stroke="${INK}" stroke-width="2"/><text x="130" y="33.5" text-anchor="middle" font-size="11" font-family="Fredoka Variable,sans-serif" font-weight="700" fill="${ink}">${lbl}</text>${[0,1,2,3,4].map(i=>`<path d="M${108+i*11} 41 q4 4 0 8" stroke="#c98a1f" stroke-width="2" fill="none"/>`).join('')}`;
+  return `<path d="M102 52 V10 L110 2 H150 L158 10 V52Z" fill="${bg}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M102 10 H158" stroke="${INK}" stroke-width="2"/><rect x="106" y="20" width="48" height="20" rx="4" fill="${ink}"/><text x="130" y="34.5" text-anchor="middle" font-size="11" font-family="Fredoka Variable,sans-serif" font-weight="700" fill="#fff">${lbl}</text><text x="130" y="48" text-anchor="middle" font-size="7" font-family="Fredoka Variable,sans-serif" fill="${INK}">${k==='#flour'?'2 kg':'1 kg'}</text>`; }
 function scaleSVG(g, max=1000, em=''){
   const cx=130, cy=150, r=92, steps=max<=1000?10:max/100, a0=-120, a1=120, ang=v=>a0+(a1-a0)*v/max;
   const pt=(deg,rr)=>[cx+rr*Math.sin(deg*Math.PI/180), cy-rr*Math.cos(deg*Math.PI/180)];
-  let s=`<svg viewBox="0 -14 260 284" style="width:100%;max-width:360px" role="img" aria-label="Kitchen scales">`;
+  let s=`<svg viewBox="0 -24 260 294" style="width:100%;max-width:360px" role="img" aria-label="Kitchen scales">`;
   s+=`<path d="M70 52 H190 L176 70 H84Z" fill="#cfd8e0" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;
-  if(em) s+=`<text x="130" y="50" text-anchor="middle" font-size="58">${em}</text>`;
+  if(em) s+=em[0]==='#'?`<g transform="translate(130 53) scale(1.45) translate(-130 -53)">${packSVG(em)}</g>`:`<text x="130" y="50" text-anchor="middle" font-size="58">${em}</text>`;
   s+=`<rect x="30" y="70" width="200" height="190" rx="28" fill="#e5604e" stroke="${INK}" stroke-width="3"/>`;
   s+=`<circle cx="${cx}" cy="${cy}" r="${r+8}" fill="#fff" stroke="${INK}" stroke-width="3"/>`;
   const minor=max<=1000?50:max<=2000?100:250, major=max<=1000?100:max<=2000?500:1000;
@@ -1450,7 +1455,7 @@ function learnMeasure(){
   let tab='len';
   shell('Measure length with a ruler, weight with scales and capacity with a jug. Then choose the right unit.',
     `<div class="tabs" id="mtab"><button class="btn small" data-t="len">📏 Length</button><button class="btn small" data-t="wt">⚖️ Weight</button><button class="btn small" data-t="cap">🥛 Capacity</button><button class="btn small" data-t="units">🔤 Units</button></div><div id="mvis" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:10px"></div>`);
-  const EX=[...LEN_ITEMS.slice(0,6).map(x=>['len',x]),...WT_ITEMS.slice(0,6).map(x=>['wt',x]),...CAP_ITEMS.slice(0,4).map(x=>['cap',x]),['units','len'],['units','wt'],['units','cap']];
+  const EX=[...LEN_ITEMS.slice(0,6).map(x=>['len',x]),...WT_ITEMS.map(x=>['wt',x]),...CAP_ITEMS.slice(0,4).map(x=>['cap',x]),['units','len'],['units','wt'],['units','cap']];
   let bar=null;
   $$('#mtab .btn').forEach(b=>b.onclick=()=>{ tab=b.dataset.t; bar&&bar.jump(e=>e[0]===tab); });
   function draw([t,x]){ tab=t; $$('#mtab .btn').forEach(b=>b.classList.toggle('on',b.dataset.t===t)); const V=$('#mvis');
@@ -1466,7 +1471,7 @@ function learnMeasure(){
       const facts={len:'10 mm = 1 cm · 100 cm = 1 m · 1,000 m = 1 km',wt:'1,000 g = 1 kg',cap:'1,000 ml = 1 litre'}[x];
       V.innerHTML=`<div class="recipe" style="background-image:none"><table>${groups.map(([u,n,e])=>`<tr><td style="font-size:26px;font-weight:700;width:70px">${u}</td><td><b>${n}</b><br><small>${e}</small></td></tr>`).join('')}</table></div><p class="working"><b>${facts}</b></p>`;
       say('Pick the unit that fits the size: small things get small units, big things get big units.'); } }
-  bar=exampleBar('#stage',EX,draw,([t,x])=>t==='units'?{len:'Units of length',wt:'Units of weight',cap:'Units of capacity'}[x]:`${x[1]} ${x[0].replace(/^an? /,'')}`);
+  bar=exampleBar('#stage',EX,draw,([t,x])=>t==='units'?{len:'Units of length',wt:'Units of weight',cap:'Units of capacity'}[x]:`${x[1][0]==='#'?'🛍️':x[1]} ${x[0].replace(/^an? /,'')}`);
 }
 function playMeasure(){
   const jr=S.level==='junior', N=jr?8:10; let i=0, score=0;
